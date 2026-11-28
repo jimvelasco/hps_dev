@@ -83,8 +83,8 @@ export default function RentersLogin() {
             unitNumbersAFR.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
             unitNumbersAll.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
 
-              console.log('unit numbers array afr',unitNumbersAFR);
-               console.log('unit numbers array all',unitNumbersAll);
+            //  console.log('unit numbers array afr',unitNumbersAFR);
+            //   console.log('unit numbers array all',unitNumbersAll);
             setUnitsAFR(unitNumbersAFR);
             setUnits(unitNumbersAll);
         } catch (err) {
