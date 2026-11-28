@@ -43,7 +43,7 @@ export default function UnitDetails() {
     owner_free_parking: "",
     renter_free_parking: "",
     pincodeary: [],
-    available_for_rent: 1,
+    available_for_rent: 0,
     day_use_only: 0,
     is_resident: 0,
 
