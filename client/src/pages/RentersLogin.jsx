@@ -14,11 +14,13 @@ export default function RentersLogin() {
     const { hoa, loading, error, fetchHoaById } = useHoa();
     const { setAppError } = useError();
     const [units, setUnits] = useState([]);
+    const [unitsAFR, setUnitsAFR] = useState([]);
     const [selectedUnit, setSelectedUnit] = useState("");
     const [pin, setPin] = useState("");
     const [nonownerType, setOtherType] = useState("renter");
     const [loadingUnits, setLoadingUnits] = useState(false);
     const [showTypeMismatch, setShowTypeMismatch] = useState(false);
+    const availableUnits = nonownerType === "renter" ? unitsAFR : nonownerType === "dayuseonly" ? units : [];
 
     useEffect(() => {
         localStorage.removeItem("token");
@@ -69,14 +71,22 @@ export default function RentersLogin() {
         setLoadingUnits(true);
         try {
             const response = await axios.get("/units", { params: { hoaid: hoaId } });
-            // const unitNumbers = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent || unit.day_use_only === 1))
+            // const unitNumbersAFR = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent === 1 || unit.day_use_only === 1))
             //     .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
 
-            const unitNumbers = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent === 1)) 
+            const unitNumbersAFR = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent === 1))
                 .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
-            unitNumbers.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
-            //  console.log('unit numbers array',unitNumbers);
-            setUnits(unitNumbers);
+
+            const unitNumbersAll = response.data
+                .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
+
+            unitNumbersAFR.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
+            unitNumbersAll.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
+
+              console.log('unit numbers array afr',unitNumbersAFR);
+               console.log('unit numbers array all',unitNumbersAll);
+            setUnitsAFR(unitNumbersAFR);
+            setUnits(unitNumbersAll);
         } catch (err) {
             // console.error("Error fetching units:", err);
             setAppError("Failed to load unit numbers");
@@ -97,7 +107,7 @@ export default function RentersLogin() {
             navigate(`/${hoaId}/error`);
             return;
         }
-        if (!units.some(unit => unit.unitnumber === unitNumber)) {
+        if (!availableUnits.some(unit => unit.unitnumber === unitNumber)) {
             setAppError("Please select a valid unit number");
             navigate(`/${hoaId}/error`);
             return;
@@ -242,7 +252,10 @@ export default function RentersLogin() {
                             <select className="standardselect100"
                                 name="nonownerType"
                                 value={nonownerType}
-                                onChange={(e) => setOtherType(e.target.value)}
+                                onChange={(e) => {
+                                    setOtherType(e.target.value);
+                                    setSelectedUnit("");
+                                }}
                                 required
                             >
                                 <option value="">-- Select type --</option>
@@ -265,7 +278,7 @@ export default function RentersLogin() {
                                 required
                             />
                             <datalist id="unit-options">
-                                {units.map((unit) => (
+                                {availableUnits.map((unit) => (
                                     <option key={unit.id} value={unit.unitnumber} />
                                 ))}
                             </datalist>
