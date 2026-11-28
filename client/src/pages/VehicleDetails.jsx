@@ -435,10 +435,12 @@ export default function VehicleDetails() {
         // }
         if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant') ) {
         //  console.log('ownervehicles tenant')
-          let enabled = true;
+          let senabled = true;
+          let eenabled = false;
           let ltype = localStorage.getItem('logonType');
           if (ltype === 'owner') {
-            enabled = false;
+            senabled = false;
+            eenabled = false;
           }
         //   const edate = new Date();
         //   edate.setDate(edate.getDate() - 1);
@@ -448,8 +450,8 @@ export default function VehicleDetails() {
         //   sd = theVehicle.startdate;
         //   ed = theVehicle.enddate;
         // }
-          setDisableInDateField(enabled)
-          setDisableOutDateField(enabled)
+          setDisableInDateField(senabled)
+          setDisableOutDateField(eenabled)
         }
         if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'dayuseonly' || unit.day_use_only === 1 )) {
         //  console.log('rentervehicles dayuseonly')
