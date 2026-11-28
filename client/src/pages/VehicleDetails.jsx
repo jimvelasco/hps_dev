@@ -436,7 +436,7 @@ export default function VehicleDetails() {
         if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant') ) {
         //  console.log('ownervehicles tenant')
           let senabled = true;
-          let eenabled = false;
+          let eenabled = true;
           let ltype = localStorage.getItem('logonType');
           if (ltype === 'owner') {
             senabled = false;
