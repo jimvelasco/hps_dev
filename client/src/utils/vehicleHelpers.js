@@ -225,44 +225,28 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
     
       // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
-       if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count > maxactiveallowed - vehicletoadd) {
+       if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed ) {
          console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
         }
-         if (formvehicle.carownertype === 'tenant' && veh_grp_ary.nonownervehs.count > maxactiveallowed - vehicletoadd) {
+         if (formvehicle.carownertype === 'tenant' && veh_grp_ary.nonownervehs.count >= maxactiveallowed ) {
          console.log('fail 22');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
           return robj;
         }
-   //  console.log('form value carownertype 2',formvehicle.carownertype)
-   //  let alltypesary = ['owner','family','friend','friend/family','tenant'];
-   //   if (alltypesary.includes(formvehicle.carownertype)) {
+  
         if (veh_grp_ary.tenantvehs.count > 0 && formvehicle.carownertype !== 'tenant') {
            console.log('fail 3');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 8 };
           return robj;
         }
-    //  }
      if (veh_grp_ary.rentervehs.count > (0 + overlapbump)) {
        console.log('fail 4');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
           return robj;
         }
-    // console.log('form value carownertype 3',formvehicle.carownertype)
-      // console.log('XX veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
-      // console.log('XX maxactiveallowed',maxactiveallowed)
-      // console.log('XX veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
-      // console.log('XX overlapbump',overlapbump)
-      // console.log('XX formdayusecnt',formdayusecnt)
-      // console.log('')
-
-      //  if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed) {
-      //     robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
-      //     return robj;
-      //   }
-
-
+   
 
         if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
            console.log('fail 5');
