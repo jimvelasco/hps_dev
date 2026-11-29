@@ -209,6 +209,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
       if (dates_span_today) {
               //  console.log('dates DO span today');
+        console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,maxactiveallowed);
+        console.log('dates DO span  AVEH GRP ARY',veh_grp_ary);
+        const vehicletoadd = 1;
+         console.log('dates DO span  vehicletoadd',vehicletoadd,formvehicle.carownertype);
 
         if (formdayusecnt === 1) {  //means we passed in a dayuseonly form
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse ) {
@@ -220,7 +224,6 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           }
         }
     
-        console.log('form value carownertype 1',formvehicle.carownertype)
       // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
        if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed) {
          console.log('fail 2');
@@ -347,20 +350,16 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         return robj;
       }
     //  console.log('WE ARE HERE EXISTING VEHICLE')
-   
+                 console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary);
 
-        if (veh_grp_ary.tenantvehs.count > 0  && theCurrentVehicle.carownertype !== 'tenant') {
+
+        if (veh_grp_ary.tenantvehs.count >= maxactiveallowed  && theCurrentVehicle.carownertype !== 'tenant') {
           console.log('fail 10')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 8 };
            return robj;
         }
-         if (theCurrentVehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehs.count <= maxactiveallowed) {
-          console.log('veh_grp_ary.tenantvehs.count ',veh_grp_ary.tenantvehs.count ,maxactiveallowed)
-           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
-           return robj;
-
-         } else 
-         if (veh_grp_ary.nonownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
+        
+         if (veh_grp_ary.nonownervehs.count >= maxactiveallowed  && theCurrentVehicle.carownertype === 'tenant') {
           console.log('fail 10')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
            return robj;
@@ -399,6 +398,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         } 
        }
       //   console.log('THIS IS WHERE')
+              console.log('(!is_vehicle_active && !dates_span_today  AVEH GRP ARY',veh_grp_ary);
+
       robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
     }
