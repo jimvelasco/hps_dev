@@ -742,19 +742,7 @@ const forgotPasswordSES = async (req, res) => {
 
 
 
-    const sendEmail = async () => {
-      try {
-        const command = new SendEmailCommand(params);
-        const data = await sesClient.send(command);
-        // console.log("Email sent successfully. Message ID:", data.MessageId);
-        return data;
-      } catch (err) {
-        console.error("Failed to send email:", err);
-      }
-    };
-
-    // Call the send function
-    await sendEmail();
+    await sesClient.send(new SendEmailCommand(params));
     res.json({
       message: "Email sent successfully"
     });
