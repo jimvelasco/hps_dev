@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useHoa } from "../context/HoaContext";
-import { useError } from "../context/ErrorContext";
 import { useLoggedInUser } from "../hooks/useLoggedInUser";
 import DashboardNavbar from "../components/DashboardNavbar";
 import HoaInformation from "../components/HoaInformation";
@@ -15,8 +14,11 @@ export default function OwnersDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const { hoa, loading, error, fetchHoaById } = useHoa();
-  const { setAppError } = useError();
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
+
+  useEffect(() => {
+    if (hoaId && hoa?.hoaid !== hoaId) fetchHoaById(hoaId);
+  }, [hoaId, hoa?.hoaid, fetchHoaById]);
   const role = loggedInUser ? loggedInUser.role : null;
   const [stripeStatus, setStripeStatus] = useState({ onboardingComplete: false });
   const [stripeLoading, setStripeLoading] = useState(false);
@@ -74,15 +76,16 @@ export default function OwnersDashboard() {
 
 
 
-  if (loading || userLoading) {
-    return <div style={{ padding: "20px" }}>Loading...</div>;
+  if (error) {
+    return <p className="displayerror" role="alert">Failed to load HOA data: {error}</p>;
   }
 
-  if (error) {
-    setAppError(error);
-    // navigate("/error");
-    navigate(`/${hoaId}/error`);
-    return null;
+  if (loading || userLoading || !hoa || hoa.hoaid !== hoaId) {
+    return <p className="ajaxloader" role="status">Loading dashboard...</p>;
+  }
+
+  if (!loggedInUser) {
+    return <p className="displayerror" role="alert">Unable to load your account. Please log in again.</p>;
   }
 
   const handleCreateUserClick = () => {
@@ -178,7 +181,7 @@ export default function OwnersDashboard() {
     //   which: "standard"
     // },
 
-    if (loggedInUser.role === "admin" || hoa.config_params.onsite_button === 1) {
+    if (loggedInUser.role === "admin" || hoa.config_params?.onsite_button === 1) {
     navButtons.push({
       label: "Onsite",
       onClick: handleOnsiteClick,
@@ -219,7 +222,7 @@ export default function OwnersDashboard() {
   // },
 
 
- if (loggedInUser.role === "admin" ||  hoa.config_params.report_button === 1 ) {
+ if (loggedInUser.role === "admin" ||  hoa.config_params?.report_button === 1 ) {
   navButtons.push({
     label: "Reports",
     onClick: handleReportClick,

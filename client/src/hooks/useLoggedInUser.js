@@ -27,7 +27,7 @@ export function useLoggedInUser() {
 
     const fetchUser = async () => {
       try {
-        const response = await api.get("/users/me");
+        const response = await api.get("/users/me", { timeout: 15000 });
         setUser(response.data);
       } catch (error) {
         console.error("Error fetching user:", error);

@@ -28,7 +28,7 @@ export function HoaProvider({ children }) {
      const url = `/hoas/${hoaId}`;
   // console.log("URL:", url);
     try {
-        const response = await axios.get(url);
+        const response = await axios.get(url, { timeout: 15000 });
       setHoa(response.data);
       localStorage.setItem('cachedHoa', JSON.stringify(response.data));
       return response.data;
