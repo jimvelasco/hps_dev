@@ -798,7 +798,7 @@ const sendEmailFromHoaSES = async (req, res) => {
     //const sesClient = new SESClient({ region: REGION });
 
     const SES_CONFIG = {
-      region: REGION, // Replace with your AWS region (e.g., 'us-west-2')
+      region: AWS_REGION, // Replace with your AWS region (e.g., 'us-west-2')
       credentials: {
         accessKeyId: AWS_ACCESS_KEY_ID, // Replace with your access key ID
         secretAccessKey: AWS_SECRET_ACCESS_KEY // Replace with your secret access key
