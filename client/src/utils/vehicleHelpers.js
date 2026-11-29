@@ -209,10 +209,19 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
       if (dates_span_today) {
               //  console.log('dates DO span today');
-        console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,'max active',maxactiveallowed);
+       
+       
+
+        const tenantvehiclebump = (formvehicle.carownertype === 'tenant') ? 1 : 0;
+        const nontenantvehiclebump = (formvehicle.carownertype !== 'tenant') ? 1 : 0;
+
+         console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,
+          'veh_grp_ary.tenantvehsany.count',veh_grp_ary.tenantvehsany.count,
+          'max active',maxactiveallowed,'bump',tenantvehiclebump);
         console.log('dates DO span  AVEH GRP ARY',veh_grp_ary);
-        const vehicletoadd = 1;
-         console.log('dates DO span  vehicletoadd',vehicletoadd,formvehicle.carownertype);
+
+       //  console.log('dates DO span  vehicletoadd',tenantvehiclebump,formvehicle.carownertype);
+
 
         if (formdayusecnt === 1) {  //means we passed in a dayuseonly form
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse ) {
@@ -225,12 +234,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
     
       // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
-       if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed ) {
+       if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count + tenantvehiclebump) > maxactiveallowed ) {
          console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
         }
-         if (formvehicle.carownertype === 'tenant' && veh_grp_ary.nonownervehs.count >= maxactiveallowed ) {
+         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nonownervehs.count)  > 0 ) {
          console.log('fail 22');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
           return robj;
