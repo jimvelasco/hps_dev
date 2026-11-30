@@ -139,7 +139,6 @@ export default function OwnerVehicles() {
           }
 
           const response = await axios.get(qry);
-          const today = new Date().toLocaleDateString("en-CA");
           const responseData = response.data;
 
           const rawVehiclesWithStatus = responseData.map(v => ({
@@ -244,7 +243,8 @@ export default function OwnerVehicles() {
           //  setAllVehicles(updatedVehicles);
 
        //   setAllVehicles(rawvehicles);
-          setVehicles(rawVehiclesWithStatus)
+         // setVehicles(rawVehiclesWithStatus)
+             setVehicles(rawvehicles)
           setVehiclesError(null);
         } catch (err) {
           setVehiclesError(err.message || "Failed to load vehicles");
