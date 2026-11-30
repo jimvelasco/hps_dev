@@ -85,7 +85,7 @@ export default function RenterVehicles() {
   useEffect(() => {
     setUnitForRenter(null);
     if (!hoaId || !unitNumber) return;
-    //console.log('passed action is ',pincodeAction);
+    // console.log('passed action is ',pincodeAction);
     let cancelled = false;
     const fetchUnit = async () => {
       try {
@@ -262,6 +262,7 @@ export default function RenterVehicles() {
     const vid = vehicle._id;
     const uid = vehicle.unitnumber;
 
+
     const qry = `/${hoaId}/vehicledetails/modify/${vid}`;
     navigate(qry, {
       state: {
@@ -333,6 +334,7 @@ export default function RenterVehicles() {
     let freepassesallowed = Number(unitForRenter.daypasses_allowed_owner);
    
     let msg = 'now is the time';
+  //  console.log('passed action is showFailureMessage',pincodeAction);
 
 
     if (showFailureMessage() === null) {

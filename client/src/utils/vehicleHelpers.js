@@ -291,10 +291,11 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     let is_day_use_vehicle = theCurrentVehicle.day_use_only === 1;
     const maxdayusemulti = 2;
     let requirespayment = theCurrentVehicle.requires_payment;
-
+  
     /* START **************************** */
     if (is_vehicle_active && dates_span_today) {
        if (is_day_use_vehicle) {
+   //     console.log('it is a day use vehicle')
         if (formvehicle.startdate !== formvehicle.enddate && theCurrentVehicle.multiday === 0) {
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 10 };
           return robj;
@@ -475,6 +476,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     const maxdayusemulti = 2;
     let requirespayment = theCurrentVehicle.requires_payment;
 
+//  console.log('RV theCurrentVehicle',theCurrentVehicle)
 
 
     if (is_vehicle_active && dates_span_today) {
@@ -498,6 +500,14 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           return robj;
         }
       }
+        let daypassesallowed = Number(unit.daypasses_allowed_owner);
+
+
+      if (veh_grp_ary.dayusemultivehs.count >= daypassesallowed) {
+       robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 3 };
+          return robj;
+    }
+
 
       if (allActiveVehiclesCount >= maxactiveallowed + veh_grp_ary.dayusemultivehs.count) {
         robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };

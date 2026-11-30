@@ -108,7 +108,7 @@ export default function UnitDetails() {
         let qry = `/units/${encodeURIComponent(homeownersid)}/${encodeURIComponent(numonunit)}`;
         //   console.log('qry', qry)
         const response = await axios.get(qry);
-        console.log('Unit response is',response.data)
+    //    console.log('Unit response is',response.data)
         if (response.data === null) {
           setError(<div style={{fontSize:"18px"}}>Unit <b>{numonunit}</b> not found. </div>);
           return;
