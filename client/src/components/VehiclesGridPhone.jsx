@@ -9,6 +9,14 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const bgcolor = vehicle => vehicle.enddate === localToday && vehicle.carownertype !== "dayuseonly" ? "vehicle-enddate-today" : "vehicle-enddate-other";
   const buttondisabled = vehicle => vehicle.enddate === localToday  && vehicle.carownertype !== "dayuseonly" ? 1 : 0;
+
+  /*
+  <button className="btns btn-secondary"
+                onClick={() => handleDetailsClick(vehicle)}
+                disabled={buttondisabled(vehicle) === 1}>
+                {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
+              </button>
+              */
   return (
 
     <div style={{
@@ -23,7 +31,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
             <div className="button-grid" style={{ marginBottom: '10px' }}>
               <button className="btns btn-secondary"
                 onClick={() => handleDetailsClick(vehicle)}
-                disabled={buttondisabled(vehicle) === 1}>
+                >
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
             </div>
