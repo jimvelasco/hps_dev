@@ -120,7 +120,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
               <div className="grid-item-normal " style={{ marginTop: "5px" }}>
                 {vehicle.createdbyrole.charAt(0).toUpperCase() + vehicle.createdbyrole.slice(1)}
               </div>
-              <div className="grid-item-normal " style={{ marginTop: "5px" }}>{vehicle.createdbytype}</div>
+              <div className="grid-item-normal " style={{ marginTop: "5px" }}>&nbsp;</div>
             </>
           )}
   
