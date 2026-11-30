@@ -352,7 +352,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
            return robj;
         }
         
-         if (veh_grp_ary.nonownervehs.count >= maxactiveallowed  && theCurrentVehicle.carownertype === 'tenant') {
+         if (veh_grp_ary.nonownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
           console.log('fail 10')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
            return robj;

@@ -436,7 +436,7 @@ export default function VehicleDetails() {
         if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant') ) {
         //  console.log('ownervehicles tenant')
           let senabled = true;
-          let eenabled = true;
+          let eenabled = false;
           let ltype = localStorage.getItem('logonType');
           if (ltype === 'owner') {
             senabled = false;
@@ -447,8 +447,8 @@ export default function VehicleDetails() {
         //   sd = formatLocalDate(edate);
         //   ed = formatLocalDate(edate);
         // } else {
-        //   sd = theVehicle.startdate;
-        //   ed = theVehicle.enddate;
+           sd = theVehicle.startdate;
+           ed = theVehicle.enddate;
         // }
           setDisableInDateField(senabled)
           setDisableOutDateField(eenabled)
