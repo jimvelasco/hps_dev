@@ -30,9 +30,15 @@ export default function VehicleDetails() {
   const [formSubmitting, setFormSubmitting] = useState(false);
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
   const [todayString, setTodayString] = useState("")
+  const [localeTimeInteger] = useState(() => {
+    const now = new Date();
+    return now.getHours() * 100 + now.getMinutes();
+  });
   const location = useLocation();
 
-
+  useEffect(() => {
+   // console.log("VehicleDetails local time:", localeTimeInteger);
+  }, [localeTimeInteger]);
 
   const { nonownerType, unitNumber, role, vehicles, ownerOfUnit, vehid, unit, carownertype,
     createdfrom, pincodeValue, pincodeAction } = location.state || {};

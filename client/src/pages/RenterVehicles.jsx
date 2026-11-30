@@ -37,6 +37,11 @@ export default function RenterVehicles() {
  // const [daypassCount, setDaypassCount] = useState(0);
   const [containsDaypassCount, setContainsDaypassCount] = useState(0)
   const [rawVehicles, setRawVehicles] = useState([]);
+
+   const [localeTimeInteger] = useState(() => {
+      const now = new Date();
+      return now.getHours() * 100 + now.getMinutes();
+    });
   
 
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
@@ -53,6 +58,9 @@ export default function RenterVehicles() {
   //           });
   const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+ useEffect(() => {
+   // console.log("VehicleDetails local time: renter vehicles", localeTimeInteger);
+  }, [localeTimeInteger]);
 
   useEffect(() => {
     if (hoaId && unitNumber) {

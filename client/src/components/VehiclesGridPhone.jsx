@@ -3,7 +3,12 @@ import TableButton from "./TableButton";
 import { formatPhoneNumber } from "../utils/vehicleHelpers";
 
 export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly }) {
- // console.log('role in VehiclesGrid:', vehicles);
+  // console.log('role in VehiclesGrid:', vehicles);
+
+  const today = new Date();
+  const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const bgcolor = vehicle => vehicle.enddate === localToday ? "vehicle-enddate-today" : "vehicle-enddate-other";
+  const buttondisabled = vehicle => vehicle.enddate === localToday ? 1 : 0;
   return (
 
     <div style={{
@@ -13,44 +18,53 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
       justifyContent: 'center'
     }}>
       {vehicles.map((vehicle, index) => (
-        <div className="grid-container-3_oldhoa" key={vehicle._id}>
+        <div className={`grid-container-3_oldhoa ${bgcolor(vehicle)}`} key={vehicle._id} >
           <div className="full-row">
             <div className="button-grid" style={{ marginBottom: '10px' }}>
               <button className="btns btn-secondary"
-                onClick={() => handleDetailsClick(vehicle)}>
+                onClick={() => handleDetailsClick(vehicle)}
+                disabled={buttondisabled(vehicle) === 1}>
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
             </div>
           </div>
 
-          
-            <div className="full-row" style={{ marginBottom: '0px' }}>
-              {vehicle.carownertype === 'dayuseonly' ? 'DAY PASS' : vehicle.carownertype === 'multiday' ? 'CONTRACTOR (Day Pass)' :
-               vehicle.carownertype?.toUpperCase() ?? ""}
-            </div>
-          <div className="full-row" style={{ marginBottom: '0px' }}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}
-           
+
+          <div className={`full-row`}>
+            {vehicle.carownertype === 'dayuseonly' ? 'DAY PASS' : vehicle.carownertype === 'multiday' ? 'CONTRACTOR (Day Pass)' :
+              vehicle.carownertype?.toUpperCase() ?? ""}
           </div>
-          <div className="full-row" style={{ marginBottom: '10px' ,marginTop: '5px',fontSize: '14px',fontStyle:'normal'}}>{vehicle.company || ""}
-           
+
+          {buttondisabled(vehicle) === 1 ? (
+            <div className={`full-row `}>&nbsp;</div>
+          ) : (
+            <div className={`full-row `}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}</div>
+          )}
+
+          <div className="full-row" style={{ marginBottom: '10px', marginTop: '5px', fontSize: '14px', fontStyle: 'normal' }}>{vehicle.company || ""}
+
           </div>
-          
-         
+
+
 
           <div className="grid-item-bold">Unit</div>
-                     {/* <div className="grid-item-bold" style={{marginTop:"15px"}}>{vehicle.carownertype ? 
+          {/* <div className="grid-item-bold" style={{marginTop:"15px"}}>{vehicle.carownertype ? 
                      vehicle.carownertype.charAt(0).toUpperCase() + vehicle.carownertype.slice(1) : ""}
                      </div> */}
 
-           <div className="grid-item-bold" style={{marginTop:"0px"}}>Phone</div>
-           
+          <div className="grid-item-bold" style={{ marginTop: "0px" }}>Phone</div>
+
           <div className="grid-item-bold">Type</div>
 
           <div className="grid-item-normal row-with-gap">{vehicle.unitnumber || "N/A"}</div>
           {/* <div className="grid-item-normal row-with-gap" >cbt {vehicle.createdbytype} */}
-           <div className="grid-item-normal row-with-gap" style={{marginTop:"0px"}}>
-            {vehicle.carownerphone ? vehicle.carownerphone  : ""}
-            </div>
+          {buttondisabled(vehicle) === 1 ? (
+            <div className="grid-item-normal row-with-gap">&nbsp;</div>
+          ) : (
+            <div className="grid-item-normal row-with-gap" style={{ marginTop: "0px" }}>
+              {vehicle.carownerphone ? vehicle.carownerphone : ""}
+            </div>)}
+
           <div className="grid-item-normal row-with-gap">{vehicle.vehicle_type || "N/A"}</div>
 
           <div className="grid-item-bold">Make</div>
@@ -60,22 +74,22 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           <div className="grid-item-normal row-with-gap">{vehicle.make || "N/A"}</div>
           <div className="grid-item-normal row-with-gap">{vehicle.model || "N/A"}</div>
           <div className="grid-item-normal row-with-gap">{vehicle.year || "N/A"}</div>
-   
-          <div className="grid-item-bold">Check In</div>
+
+          <div className="grid-item-bold" >Check In</div>
           <div className="grid-item-bold">Check Out</div>
           <div className="grid-item-bold">Color</div>
 
-        
 
-          
+
+
           {/* <div className="grid-item-normal row-with-gap">{utcDateOnly(vehicle.checkin)}</div>
           <div className="grid-item-normal row-with-gap">{utcDateOnly(vehicle.checkout)}</div>
            <div className="grid-item-normal row-with-gap">{vehicle.color}</div> */}
 
-            <div className="grid-item-normal row-with-gap">{vehicle.startdate}</div>
-          <div className="grid-item-normal row-with-gap">{vehicle.enddate}</div>
-           <div className="grid-item-normal row-with-gap">{vehicle.color}</div>
-        
+          <div className="grid-item-normal row-with-gap" >{vehicle.startdate}</div>
+          <div className={`grid-item-normal row-with-gap `}>{vehicle.enddate}</div>
+          <div className="grid-item-normal row-with-gap"  >{vehicle.color}</div>
+
 
 
 
@@ -84,7 +98,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           <div className="grid-item-normal">
             {vehicle.requires_payment == 1 ? (
               <div className="xbutton-grid">
-                <button className="btnxs btn-primary" style={{width:"80%"}}
+                <button className="btnxs btn-primary" style={{ width: "80%" }}
                   onClick={() => handlePaymentClick(vehicle)}>
                   Pay Now
                 </button>
@@ -95,16 +109,16 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
               <div className="grid-item-bold">Free</div>
             )}
           </div>
-            <div className="grid-item-normal " >
-         
+          <div className="grid-item-normal " >
+
             {getVehicleActiveStatusBoolean(vehicle) ? (
-               <div style={{backgroundColor:"#16A34A",color:"white",padding:"3px",display:"inline-block"}}>Active</div> ) : 
+              <div style={{ backgroundColor: "#16A34A", color: "white", padding: "3px", display: "inline-block" }}>Active</div>) :
               ("Not Active")
-              } 
-            </div>
+            }
+          </div>
           {/* <div><b>{vehicle.carownertype}</b></div> */}
 
-         {/* {role === 'admin' || role === 'owner'  &&  (
+          {/* {role === 'admin' || role === 'owner'  &&  (
              <div className="full-row-left" style={{marginTop:"5px"}}>
                Role: {vehicle.createdbyrole}  &nbsp; cbt: {vehicle.createdbytype} &nbsp; multi: {vehicle.multiday}
            </div>
@@ -123,10 +137,10 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
               <div className="grid-item-normal " style={{ marginTop: "5px" }}>&nbsp;</div>
             </>
           )}
-  
-          
 
-             {/* {(vehicle.day_use_only === 1) && "DAY PASS"}   &nbsp; {vehicle.createdbytype} - {vehicle.carownertype} 
+
+
+          {/* {(vehicle.day_use_only === 1) && "DAY PASS"}   &nbsp; {vehicle.createdbytype} - {vehicle.carownertype} 
             - {vehicle.createdbytype} - {vehicle.carownertype}
               Role: {vehicle.createdbyrole}  &nbsp; cbt: {vehicle.createdbytype} &nbsp; multi: {vehicle.multiday} - {vehicle.carownertype} 
                &nbsp;Type: {vehicle.carownertype}

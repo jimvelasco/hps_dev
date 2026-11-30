@@ -67,6 +67,11 @@ const getVehicleActiveStatusBoolean2 = (sdate, edate) => {
 
 
 
+const getEnddateIsTodayCount = (vehicles) => {
+  const todayStr = formatLocalDate(new Date());
+  return vehicles.filter(vehicle => vehicle.enddate === todayStr).length;
+};
+
 export const getVehicleIsActiveTodayBoolean = (element) => {
 
   const todayUTC = new Date();
@@ -113,6 +118,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   const minstartdaterenters = getMinStartdateOfVehicles(veh_grp_ary.rentervehs.array);
   const minstartdateofgroup =  getMinStartdateOfVehicles (veh_grp_ary.nonownervehs.array);
   const maxenddaterenters = getMaxEnddateOfVehicles(veh_grp_ary.rentervehs.array);
+  const enddateIsTodayCount = getEnddateIsTodayCount(veh_grp_ary.rentervehs.array);
 
   
 
@@ -405,13 +411,15 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
   if (createdfrom === 'rentervehicles') {
-    //  console.log('XXX veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
+     console.log('XXX RENTER VEHICLES veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
     //   console.log('XXX maxactiveallowed',maxactiveallowed)
     //   console.log('XXX veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
     //   console.log('XXX overlapbump',overlapbump)
     //   console.log('XXX formdayusecnt',formdayusecnt)
     //   console.log('')
    // console.log('formvehicle',formvehicle);
+
+   console.log('enddateIsTodayCount',enddateIsTodayCount)
 
     if (!vehicleId) {
       if (!dates_span_today) {
@@ -433,11 +441,15 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           }
         }
 
-      //  console.log('this is where we are')
+      //  console.log('this is where we are overlapbump new vehicle',overlapbump)
         // if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
         //   robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
         //   return robj;
         // } 
+        if (enddateIsTodayCount > 0) {
+          maxactiveallowed = maxactiveallowed * 2 - enddateIsTodayCount
+        }
+        console.log('enddateIsTodayCount',enddateIsTodayCount,'maxactiveallowed',maxactiveallowed)
 
 
         if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
@@ -464,6 +476,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     let requirespayment = theCurrentVehicle.requires_payment;
 
 
+
     if (is_vehicle_active && dates_span_today) {
     // console.log('day use only vacasa room')
       robj = { oktoadd: true, rpflag: 0, currentVehicle: theCurrentVehicle, msgType: 0 };
@@ -475,6 +488,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     }
     if (!is_vehicle_active && dates_span_today) {
      // console.log('we are here at present')
+          console.log('this is where we are overlapbump dates_span_today existing vehicle',overlapbump)
+
       let alltypesary = ['owner', 'family', 'friend', 'friend/family', 'tenant'];
 
       if (alltypesary.includes(theCurrentVehicle.carownertype)) {

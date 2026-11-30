@@ -1473,6 +1473,16 @@ section.standardsectiondashboard {
   overflow: hidden;
 }
 
+.vehicle-enddate-today {
+  /* background-color: #16A34A; */
+  opacity: .7
+}
+
+.vehicle-enddate-other {
+  /* background-color: white; */
+  opacity: 1
+}
+
 .grid-item-normal-highlight {
   background-color: pink;
   /* border-bottom: 1px solid #65598a; */
