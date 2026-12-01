@@ -59,7 +59,7 @@ const updateHoaById = async (req, res) => {
     if (Object.keys(updateData).some((key) => key === "config_params" || key.startsWith("$") || key.includes("."))) {
       return res.status(400).json({ message: "Use the config-params endpoint to update configuration parameters" });
     }
-    console.log("Update HOA data received:", id, updateData);
+   // console.log("Update HOA data received:", id, updateData);
 
     if (updateData.payment_ranges) {
       updateData.payment_ranges = updateData.payment_ranges.map(range => ({

@@ -412,7 +412,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
   if (createdfrom === 'rentervehicles') {
-     console.log('XXX RENTER VEHICLES veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
+  //   console.log('XXX RENTER VEHICLES veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
     //   console.log('XXX maxactiveallowed',maxactiveallowed)
     //   console.log('XXX veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
     //   console.log('XXX overlapbump',overlapbump)
@@ -420,7 +420,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     //   console.log('')
    // console.log('formvehicle',formvehicle);
 
-   console.log('enddateIsTodayCount',enddateIsTodayCount)
+ //  console.log('enddateIsTodayCount',enddateIsTodayCount)
 
     if (!vehicleId) {
       if (!dates_span_today) {
@@ -450,7 +450,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         if (enddateIsTodayCount > 0) {
           maxactiveallowed = maxactiveallowed * 2 - enddateIsTodayCount
         }
-        console.log('enddateIsTodayCount',enddateIsTodayCount,'maxactiveallowed',maxactiveallowed)
+    //   console.log('enddateIsTodayCount',enddateIsTodayCount,'maxactiveallowed',maxactiveallowed)
 
 
         if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
@@ -490,7 +490,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     }
     if (!is_vehicle_active && dates_span_today) {
      // console.log('we are here at present')
-          console.log('this is where we are overlapbump dates_span_today existing vehicle',overlapbump)
+     //     console.log('this is where we are overlapbump dates_span_today existing vehicle',overlapbump)
 
       let alltypesary = ['owner', 'family', 'friend', 'friend/family', 'tenant'];
 
