@@ -46,7 +46,7 @@ const createUser = async (req, res) => {
   try {
     const { first_name, last_name, phone, email, hoaid,
       unitnumber, role, password, handicapped,company} = req.body;
-    console.log('controller ', req.body)
+   // console.log('controller ', req.body)
 
     if (!first_name || !last_name || !phone || !email || !password || !hoaid || !unitnumber) {
       // console.log("create user we failed here");
@@ -73,7 +73,7 @@ const createUser = async (req, res) => {
     //   }
     // }
 
-    console.log('WE ARE CREATING USER')
+   // console.log('WE ARE CREATING USER')
 
     const user = await User.create({
       first_name,
@@ -228,7 +228,7 @@ const loginUser = async (req, res) => {
       return res.status(400).json({ message: "HOA ID, email, and password are required" });
     }
 
-    console.log('loginUser logging in the data is',hoaid,email)
+    //console.log('loginUser logging in the data is',hoaid,email)
 
     const user = await User.findOne({ hoaid, email });
 
@@ -545,7 +545,7 @@ const forgotPassword = async (req, res) => {
       `
     };
 
-    console.log('we have send the message ', msg);
+    //console.log('we have send the message ', msg);
 
     await sgMail.send(msg);
 
@@ -682,7 +682,7 @@ const forgotPasswordSES = async (req, res) => {
     const resetLink3 = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
 
    // console.log('serverUrl',serverUrl)
-     console.log('resetLink3',resetLink3)
+   //  console.log('resetLink3',resetLink3)
 
 
 
@@ -775,7 +775,7 @@ const sendEmailFromHoaSES = async (req, res) => {
       return res.status(400).json({ message: "Message cannot exceed 5000 characters" });
     }
 
-     console.log('sendEmailFromHoaSES toemail', toEmail,'fromwhere',fromwhere)
+   //  console.log('sendEmailFromHoaSES toemail', toEmail,'fromwhere',fromwhere)
 
     const HPS_EMAIL = process.env.HPS_EMAIL || "admin@hoaparkingsolutions.com";
 

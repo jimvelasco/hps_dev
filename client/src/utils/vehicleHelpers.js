@@ -221,10 +221,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         const tenantvehiclebump = (formvehicle.carownertype === 'tenant') ? 1 : 0;
         const nontenantvehiclebump = (formvehicle.carownertype !== 'tenant') ? 1 : 0;
 
-         console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,
-          'veh_grp_ary.tenantvehsany.count',veh_grp_ary.tenantvehsany.count,
-          'max active',maxactiveallowed,'bump',tenantvehiclebump);
-        console.log('dates DO span  AVEH GRP ARY',veh_grp_ary);
+        //  console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,
+        //   'veh_grp_ary.tenantvehsany.count',veh_grp_ary.tenantvehsany.count,
+        //   'max active',maxactiveallowed,'bump',tenantvehiclebump);
+        // console.log('dates DO span  AVEH GRP ARY',veh_grp_ary);
 
        //  console.log('dates DO span  vehicletoadd',tenantvehiclebump,formvehicle.carownertype);
 

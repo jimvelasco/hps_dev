@@ -419,7 +419,7 @@ export default function VehicleDetails() {
 
 
         if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'dayuseonly')) {
-          console.log('ownervehicles dayuseonly')
+       //   console.log('ownervehicles dayuseonly')
           const edate = new Date();
           edate.setDate(edate.getDate() - 0);
           sd = formatLocalDate(edate);
