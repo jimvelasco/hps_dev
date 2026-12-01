@@ -7,8 +7,8 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
 
   const today = new Date();
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const bgcolor = vehicle => vehicle.enddate === localToday && vehicle.carownertype !== "dayuseonly" ? "vehicle-enddate-today" : "vehicle-enddate-other";
-  const buttondisabled = vehicle => vehicle.enddate === localToday  && vehicle.carownertype !== "dayuseonly" ? 1 : 0;
+  const bgcolor = vehicle => vehicle.enddate === localToday && vehicle.carownertype === "renter" ? "vehicle-enddate-today" : "vehicle-enddate-other";
+  const buttondisabled = vehicle => vehicle.enddate === localToday  && vehicle.carownertype !== "renter" ? 1 : 0;
 
   /*
   <button className="btns btn-secondary"
