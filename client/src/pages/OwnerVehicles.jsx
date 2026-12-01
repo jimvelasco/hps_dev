@@ -63,11 +63,11 @@ export default function OwnerVehicles() {
   //     { value: 'dayuseonly', label: 'Day Pass' }
   //   ]
   const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
-  const activeFilterType = filterType === "all" || filterType === "dayuseonly" || vehicleOwnerTypeAry.some(type => type.value === filterType)
+  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  vehicleOwnerTypeAry.some(type => type.value === filterType)
     ? filterType
     : vehicleOwnerTypeAry[0]?.value ?? "all";
 
-  //    console.log('vehicleOwnerTypeAry',vehicleOwnerTypeAry)
+   //  console.log('activeFilterType',activeFilterType)
 
 
   const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -244,7 +244,14 @@ export default function OwnerVehicles() {
 
        //   setAllVehicles(rawvehicles);
          // setVehicles(rawVehiclesWithStatus)
+          if (role === "xadmin") {
+             setVehicles(rawVehiclesWithStatus)
+          //   console.log('rawVehiclesWithStatus',rawVehiclesWithStatus)
+          } else {
              setVehicles(rawvehicles)
+         //     console.log('rawvehicles',rawvehicles)
+
+          }
           setVehiclesError(null);
         } catch (err) {
           setVehiclesError(err.message || "Failed to load vehicles");
@@ -735,6 +742,7 @@ useEffect(() => {
                     {type.label}
                   </option>
                 ))}
+                 <option value="renter" >Renter</option>
                 <option value="dayuseonly" >Day Pass</option>
                 <option value="all" >All</option>
               </select>
@@ -797,6 +805,7 @@ useEffect(() => {
                     {type.label}
                   </option>
                 ))}
+                <option value="renter" >Renter</option>
                  <option value="dayuseonly" >Day Pass</option>
                 <option value="all" >All</option>
 

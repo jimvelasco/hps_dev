@@ -31,6 +31,9 @@ const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth(
 
 // this is the filter used on OwnerVehicles when in admin mode
 export const handleFilterApply = (vehicles, filterType, parkingTypes) => {
+  if (filterType === "renter") {
+    return vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
+  }
   if (filterType === "all" || (filterType !== "dayuseonly" && !parkingTypes?.some(type => type.value === filterType))) {
     return vehicles;
   }
