@@ -183,6 +183,7 @@ export default function OwnersLogin({loginType}) {
               required
             />
             <div style={{ marginTop: "8px", textAlign: "right" }}>
+             
               <a
                 href="#"
                 onClick={(e) => {
@@ -194,6 +195,7 @@ export default function OwnersLogin({loginType}) {
                 Forgot Password?
               </a>
             </div>
+
           </div>
 
           <div className="button-grid">

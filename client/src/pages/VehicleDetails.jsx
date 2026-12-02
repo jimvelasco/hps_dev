@@ -920,6 +920,8 @@ export default function VehicleDetails() {
         // cbt = 'other'
       }
 
+      // isModifyMode is in there in case an admin creates a new record which an admin cannot do at this time
+
 
       const vehiclePayload = {
         ...formData,
@@ -927,7 +929,7 @@ export default function VehicleDetails() {
         ownerid: oid,
         requires_payment: rpflag,
         createdbytype: cbt,
-        createdbyrole: localStorage.getItem('logonType'),
+        ...(!isModifyMode || logonType !== 'admin' ? { createdbyrole: logonType } : {}),
         multiday: multidayveh
 
         // ...(!isModifyMode && {
@@ -1538,7 +1540,7 @@ export default function VehicleDetails() {
               <div className="button-grid">
                 <button className="btn btn-primary"
                   type="submit"
-                  disabled={formSubmitting || !termsAcknowledged}
+                  disabled={formSubmitting || !termsAcknowledged || role==='xadmin'}
                 >
                   {formSubmitting ? (isModifyMode ? "Updating..." : "Creating...") : (isModifyMode ? "Update" : "Create")}
                 </button>
