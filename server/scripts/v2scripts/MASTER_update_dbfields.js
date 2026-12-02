@@ -3,12 +3,12 @@ import { fileURLToPath } from "node:url";
 
 
 
-//  const scripts = [
-//    "createUnitTable.js",
-//    "populateUnitTable.js",
-//   "copyUnitPincodes.js",
-//   "copyUserPincodeToUnitPincodeAry.js"
-//  ];
+ const xscripts = [
+   "createUnitTable.js",
+   "populateUnitTable.js",
+  "copyUnitPincodes.js",
+  "copyUserPincodeToUnitPincodeAry.js"
+ ];
 
 const scripts = [
   "removeUserParkingFields.js",

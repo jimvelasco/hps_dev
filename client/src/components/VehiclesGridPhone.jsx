@@ -134,7 +134,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           )} */}
 
 
-          {localStorage.getItem('logonType') !== 'xadmin' && (
+          {localStorage.getItem('logonType') === 'admin' && (
             <>
               <div className="grid-item-bold" style={{ marginTop: "5px" }}>
                 Role
