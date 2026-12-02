@@ -17,7 +17,7 @@ export default function RentersLogin() {
     const [unitsAFR, setUnitsAFR] = useState([]);
     const [selectedUnit, setSelectedUnit] = useState("");
     const [pin, setPin] = useState("");
-    const [nonownerType, setOtherType] = useState("renter");
+    const [nonownerType, setOtherType] = useState("");
     const [loadingUnits, setLoadingUnits] = useState(false);
     const [showTypeMismatch, setShowTypeMismatch] = useState(false);
     const availableUnits = nonownerType === "renter" ? unitsAFR : nonownerType === "dayuseonly" ? units : [];
