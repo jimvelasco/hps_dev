@@ -5,7 +5,7 @@ import axios from "../services/api";
 export default function HoaSelector() {
   const navigate = useNavigate();
   const [hoas, setHoas] = useState([]);
-  const [selectedHoaId, setSelectedHoaId] = useState("YV");  // this will default the option list to have Yampa View selected
+  const [selectedHoaId, setSelectedHoaId] = useState("");  // this will default the option list to have Yampa View selected
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
