@@ -29,9 +29,9 @@ const getHoas = async (req, res) => {
   // we get it from the environmental variable
   //  console.log('getHoas client url',    curl );
   let qry = {};
-  if (curl === 'hoaparkingsolutions.com') {
-    qry = { hoaid: { $in: ["YV", "TIMBER"] } }
-  }
+  // if (curl === 'hoaparkingsolutions.com') {
+  //   qry = { hoaid: { $in: ["YV", "TIMBER"] } }
+  // }
   try {
     const hoas = await Hoa.find(qry);
     res.json(hoas);
