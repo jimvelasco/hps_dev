@@ -65,7 +65,7 @@ export default function HoaSelector() {
       backgroundColor: "#f5f5f5"
     }}>
       <div className="standardtitlebar_nh">
-        <h3>HOA Parking Solutions</h3>
+        <h3>HOA Parking Solutionsx</h3>
       </div>
 
       <div style={{
