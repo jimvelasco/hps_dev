@@ -1,6 +1,6 @@
 import './styles/global.css';
 import React, { useEffect, useState } from "react";
-import { useParams, Routes, Route, useNavigate } from "react-router-dom";
+import { useParams, Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import axios from "./services/api";
 import { HoaProvider, useHoa } from "./context/HoaContext";
 import { ErrorProvider, useError } from "./context/ErrorContext";
@@ -104,9 +104,21 @@ function AppContent() {
 
 // <Route path="/:hoaId/vehicledetails/:vehicleId" element={<VehicleDetails />} />
 
-
+// the first part ensures that the hoaid passed in will always be upper case.
 
 function App() {
+  const location = useLocation();
+  const hoaId = location.pathname.split("/")[1];
+  const standalonePaths = ["about", "error", "email-from-hoa", "reset-password", "reset-password-error"];
+
+  if (hoaId && !standalonePaths.includes(hoaId.toLowerCase()) && hoaId !== hoaId.toUpperCase()) {
+    return <Navigate to={{
+      pathname: location.pathname.replace(/^\/[^/]+/, `/${hoaId.toUpperCase()}`),
+      search: location.search,
+      hash: location.hash
+    }} state={location.state} replace />;
+  }
+
   return (
     <ErrorProvider>
       <HoaProvider>
