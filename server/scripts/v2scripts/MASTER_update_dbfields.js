@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 
 
- const xscripts = [
+ const yyscripts = [
    "createUnitTable.js",
    "populateUnitTable.js",
   "copyUnitPincodes.js",
