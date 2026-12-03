@@ -28,7 +28,7 @@ export default function HoaSelector() {
         // });
         // tary.push(response.data)
       //  setHoas(tary);
-      //  console.log('all hoas ', response.data)
+        console.log('all hoas ', response.data)
       //  console.log('all tary ', tary)
          setHoas(response.data);
         setError(null);
