@@ -54,7 +54,7 @@ export default function HoaSelector() {
   //https://hoaparking.s3.us-east-1.amazonaws.com/timber_run.jpg
   //https://hoaparking.s3.us-east-1.amazonaws.com/Rockies-Condominiums-08.jpg
   //http://hoaparking.s3.amazonaws.com/yampa_103022.jpg
-  console.log('livehoas',livehoas);
+//  console.log('livehoas',livehoas);
   return (
     <div style={{
       backgroundImage: "url('http://hoaparking.s3.amazonaws.com/steamboat-ski-resort.jpg')",

@@ -30,7 +30,7 @@ const getHoas = async (req, res) => {
   //  console.log('getHoas client url',    curl );
   let qry = {};
   if (curl === 'hoaparkingsolutions.com') {
-    qry = { hoaid: "YV" }
+    qry = { hoaid: { $in: ["YV", "TIMBER"] } }
   }
   try {
     const hoas = await Hoa.find(qry);
