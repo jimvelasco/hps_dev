@@ -30,7 +30,7 @@ export default function OwnersLogin({loginType}) {
 
   useEffect(() => {
     localStorage.removeItem("token");
-    if (hoa && hoa.use_demo_mode) {
+    if (hoa && hoa.use_demo_mode === 1) {
       setPassword("123456");
      // setEmail("jim.velasco@gmail.com");
        setEmail("katherinepvelasco@gmail.com");
