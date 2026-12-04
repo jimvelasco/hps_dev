@@ -21,6 +21,23 @@ connectDB();
 
 const app = express();
 
+app.set("trust proxy", 1);
+
+app.use((req, res, next) => {
+  const hostname = "www.hoaparkingsolutions.com";
+
+  if (process.env.NODE_ENV === "production" &&
+      req.hostname === hostname &&
+      !req.secure) {
+    return res.redirect(308, `https://${hostname}${req.originalUrl}`);
+  }
+
+  next();
+});
+
+
+
+
 app.use(cors());
 app.use(express.json());
 
