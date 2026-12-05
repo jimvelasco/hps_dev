@@ -81,7 +81,17 @@ export default function OwnersDashboard() {
   }
 
   if (loading || userLoading || !hoa || hoa.hoaid !== hoaId) {
-    return <p className="ajaxloader" role="status">Loading dashboard...</p>;
+    // return <p className="ajaxloader" role="status">Loading dashboard...</p>;
+    // return <div className ="standardtitlebar320" ><b>Loading Dashboard...</b></div>
+      const bimage = 'http://hoaparking.s3.amazonaws.com/steamboat-ski-resort.jpg';
+      return (
+      <div style={{ marginTop: "0px", minHeight: "100vh", backgroundColor: "white", backgroundImage: `url('${bimage}')`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
+        <div className="hoa-loading-screen">
+          <div className="standardtitlebar800" style={{ marginTop: "0px" }}>
+            <h2>Loading Dashboard...</h2>
+          </div>
+        </div>
+      </div>)
   }
 
   if (!loggedInUser) {
