@@ -354,7 +354,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         return robj;
       }
     //  console.log('WE ARE HERE EXISTING VEHICLE')
-                 console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary);
+     //            console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary,'maxactiveallowed',maxactiveallowed);
 
 
         if (veh_grp_ary.tenantvehs.count > 0  && theCurrentVehicle.carownertype !== 'tenant') {
@@ -363,7 +363,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
            return robj;
         }
         
-         if (veh_grp_ary.nonownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
+         if (veh_grp_ary.nonownervehs.count >= maxactiveallowed  && theCurrentVehicle.carownertype === 'tenant') {
           console.log('fail 10')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
            return robj;
