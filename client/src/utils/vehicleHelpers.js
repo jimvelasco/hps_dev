@@ -243,12 +243,13 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
     
       // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
+    //  console.log('fail 22 maxactiveallowed',maxactiveallowed,'veh_grp_ary.nonownervehs.count',veh_grp_ary.nonownervehs.count)
        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count + tenantvehiclebump) > maxactiveallowed ) {
          console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
         }
-         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nonownervehs.count)  > 0 ) {
+         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nonownervehs.count)  >= maxactiveallowed ) {
          console.log('fail 22');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
           return robj;
@@ -461,7 +462,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           return robj;
         }
         else if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
-        // console.log('we are here')
+       //  console.log('we are here')
           robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
           return robj;
         } else {
