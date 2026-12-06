@@ -114,7 +114,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   const formsdate = formvehicle.startdate;
   const formedate = formvehicle.enddate;
   const veh_grp_ary = getVehicleTypeGroups(vehiclearray, false);
-//  console.log('veh_grp_ary',veh_grp_ary);
+   // console.log('okToAddUnitVehicle veh_grp_ary',veh_grp_ary);
 //   console.log('vehiclearray',vehiclearray);
 
   const maxenddateofgroup = getMaxEnddateOfVehicles(veh_grp_ary.nonownervehs.array);
@@ -241,15 +241,17 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
             return robj;
           }
         }
+
+        console.log('tenantvehiclebump',tenantvehiclebump,'maxactiveallowed',maxactiveallowed)
     
       // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
     //  console.log('fail 22 maxactiveallowed',maxactiveallowed,'veh_grp_ary.nonownervehs.count',veh_grp_ary.nonownervehs.count)
-       if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count + tenantvehiclebump) > maxactiveallowed ) {
+       if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehs.count ) >= maxactiveallowed ) {
          console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
         }
-         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nonownervehs.count)  >= maxactiveallowed ) {
+         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nontenantvehs.count  )  >= maxactiveallowed ) {
          console.log('fail 22');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
           return robj;
@@ -311,10 +313,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
    //   let alltypesary = ['owner', 'family', 'friend', 'friend/family', 'tenant'];
     //  if (alltypesary.includes(theCurrentVehicle.carownertype)) {
         if (veh_grp_ary.tenantvehs.count > 0  && formvehicle.carownertype !== 'tenant') {
+          console.log('fail 111');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 8 };
           return robj;
         }
         if (veh_grp_ary.rentervehs.count > (0 + overlapbump)) {
+           console.log('fail 222');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
           return robj;
         }
@@ -354,7 +358,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         return robj;
       }
     //  console.log('WE ARE HERE EXISTING VEHICLE')
-     //            console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary,'maxactiveallowed',maxactiveallowed);
+     // console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary,'maxactiveallowed',maxactiveallowed);
 
 
         if (veh_grp_ary.tenantvehs.count > 0  && theCurrentVehicle.carownertype !== 'tenant') {
@@ -363,12 +367,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
            return robj;
         }
         
-         if (veh_grp_ary.nonownervehs.count >= maxactiveallowed  && theCurrentVehicle.carownertype === 'tenant') {
-          console.log('fail 10')
+         if (veh_grp_ary.ownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
+          console.log('fail 100')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
            return robj;
         }
-       
+       // JJVFIX only works if one renter in unit
          if (veh_grp_ary.rentervehs.count > (0 + overlapbump) ) {
           console.log('fail 11')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
@@ -402,7 +406,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         } 
        }
       //   console.log('THIS IS WHERE')
-              console.log('(!is_vehicle_active && !dates_span_today  AVEH GRP ARY',veh_grp_ary);
+       //       console.log('(!is_vehicle_active && !dates_span_today  AVEH GRP ARY',veh_grp_ary);
 
       robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
@@ -458,14 +462,16 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
         if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
+          console.log('RV fail 101')
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
           return robj;
         }
         else if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
-       //  console.log('we are here')
+          console.log('RV fail 102')
           robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
           return robj;
-        } else {
+        } 
+        else {
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
           return robj;
         }
@@ -534,15 +540,15 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
 export const getVehicleTypeGroups = (vehicles, log = false) => {
-  const ownerTypes = ['owner', 'friend', 'family', 'tenant'];
+  const ownerTypes = ['owner', 'friend', 'family', 'friend/family'];
   const todayStr = formatLocalDate(new Date());
 
   // nonownervehs will include active daypass or multi vehicles
   //const allActiveVehicles = vehiclearray.filter(v => v.calculatedActiveFlag === true);
   const groups = [
     { name: 'rentervehs', matches: v => v.carownertype === 'renter' && v.calculatedActiveFlag === true },
-    { name: 'nonownervehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly' && v.calculatedActiveFlag === true },
-    { name: 'nontenantvehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'tenant' && v.calculatedActiveFlag === true },
+    { name: 'nonownervehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly'  && v.calculatedActiveFlag === true },
+    { name: 'nontenantvehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'tenant'  &&  v.carownertype !== 'dayuseonly' && v.calculatedActiveFlag === true },
     { name: 'nonownervehsany', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly'},
     { name: 'ownervehs', matches: v => ownerTypes.includes(v.carownertype) && v.calculatedActiveFlag === true },
     { name: 'dayusevehs', matches: v => v.carownertype === 'dayuseonly' && v.calculatedActiveFlag === true },
