@@ -34,7 +34,8 @@ export default function UserProfile() {
     renter_free_parking: "",
     owner_free_parking: "",
     password: "",
-    passwordConfirm: ""
+    passwordConfirm: "",
+    company: "" 
   });
 
   /*
@@ -72,15 +73,21 @@ export default function UserProfile() {
             last_name: response.data.last_name || "",
             phone: response.data.phone || "",
             email: response.data.email || "",
-            pincode: response.data.pincode || "",
             unitnumber: response.data.unitnumber || "",
-            renter_free_parking: response.data.renter_free_parking || "",
-            owner_free_parking: response.data.owner_free_parking || "",
-            inventory_allowed_owner: response.data.inventory_allowed_owner || "",
-            parking_allowed_owner: response.data.parking_allowed_owner || "",
-            parking_allowed_renter: response.data.parking_allowed_renter || "",
+            company: response.data.company || "",
             password: "",
-            passwordConfirm: ""
+            passwordConfirm: "",
+
+            // these get moved to Unit table
+
+
+            // pincode: response.data.pincode || "",
+            // renter_free_parking: response.data.renter_free_parking || "",
+            // owner_free_parking: response.data.owner_free_parking || "",
+            // inventory_allowed_owner: response.data.inventory_allowed_owner || "",
+            // parking_allowed_owner: response.data.parking_allowed_owner || "",
+            // parking_allowed_renter: response.data.parking_allowed_renter || "",
+           
           });
         } catch (err) {
           setError(err.response?.data?.message || err.message || "Failed to fetch user profile");
@@ -154,14 +161,13 @@ export default function UserProfile() {
         last_name: formData.last_name,
         phone: formData.phone,
         email: formData.email,
-        pincode: formData.pincode,
-        renter_free_parking: formData.renter_free_parking ? parseInt(formData.renter_free_parking) : 1,
-        owner_free_parking: formData.owner_free_parking ? parseInt(formData.owner_free_parking) : 1
+        company: formData.company,
       };
 
       if (formData.password) {
         submitData.password = formData.password;
       }
+    //  console.log('USER PROFILE SUBMIT DATA IS ',submitData)
 
       const response = await axios.put(`/users/profile/${loggedInUser._id}`, submitData);
 
@@ -214,7 +220,7 @@ export default function UserProfile() {
   }
 
   if (loggedInUser && loggedInUser.role === 'admin') {
-    console.log('Admin User');
+  //  console.log('Admin User');
   }
 
   return (
@@ -247,13 +253,14 @@ export default function UserProfile() {
           borderRadius: "8px",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)"
         }}>
-          <h2 style={{ color: "#1976d2", marginTop: 0 }}>Edit Your Profile</h2>
+          <h2 style={{ color: "#1976d2", marginTop: 0,marginBottom: "15px" }}>Edit Your Profile</h2>
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: "15px" }}>
               <label className="input-label">
                 First Name *
               </label>
+          
               <input
                 className="standardinput"
                 type="text"
@@ -303,17 +310,29 @@ export default function UserProfile() {
                 onChange={handleInputChange}
                 required
                 // disabled
-                style={{
-                  width: "100%",
-                  padding: "10px",
-                  border: "1px solid #ddd",
-                  borderRadius: "4px",
-                  fontSize: "14px",
-                  boxSizing: "border-box",
-                  backgroundColor: "#f5f5f5"
-                }}
+                // style={{
+                //   width: "100%",
+                //   padding: "10px",
+                //   border: "1px solid #ddd",
+                //   borderRadius: "4px",
+                //   fontSize: "14px",
+                //   boxSizing: "border-box",
+                //   backgroundColor: "#ffffff"
+                // }}
               />
             </div>
+             <div style={{ marginBottom: "15px" }}>
+                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
+                 Company
+                </label>
+                <input
+                className = "standardinput"
+                  type="text"
+                  name="company"
+                  value={formData.company}
+                  onChange={handleInputChange}
+                />
+              </div>
 
 
             {(loggedInUser && loggedInUser.role !== 'admin') && (
@@ -322,7 +341,7 @@ export default function UserProfile() {
 
               <>
                 <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
+                  {/* <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
                     PIN Code *
                   </label>
                   <input
@@ -332,7 +351,7 @@ export default function UserProfile() {
                     value={formData.pincode}
                     onChange={handleInputChange}
                     required
-                  />
+                  /> */}
                 </div>
                  <div style={{ marginBottom: "15px" }}>
                   <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
@@ -347,76 +366,7 @@ export default function UserProfile() {
                     disabled
                   />
                 </div>
-                  <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                   Inventory Allowed
-                  </label>
-                  <input
-                    className="standardinput"
-                    type="text"
-                    name="inventory_allowed_owner"
-                    value={formData.inventory_allowed_owner}
-                    onChange={handleInputChange}
-                    disabled
-                  />
-                </div>
-
-
-                  <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                  Parking Allowed Owner
-                  </label>
-                  <input
-                    className="standardinput"
-                    type="text"
-                    name="parking_allowed_owner"
-                    value={formData.parking_allowed_owner}
-                    onChange={handleInputChange}
-                    disabled
-                  />
-                </div>
-
-
-                  <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                   Parking Allowed Renter
-                  </label>
-                  <input
-                    className="standardinput"
-                    type="text"
-                    name="parking_allowed_renter"
-                    value={formData.parking_allowed_renter}
-                    onChange={handleInputChange}
-                    disabled
-                  />
-                </div>
-
-                <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                    Owner Free Parking
-                  </label>
-                  <input
-                    className="standardinput"
-                    type="number"
-                     disabled
-                    name="owner_free_parking"
-                    value={formData.owner_free_parking}
-                    onChange={handleInputChange}
-                  />
-                </div>
-                <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                    Renter Free Parking
-                  </label>
-                  <input
-                    className="standardinput"
-                    type="number"
-                    name="renter_free_parking"
-                    value={formData.renter_free_parking}
-                    onChange={handleInputChange}
-                     disabled
-                  />
-                </div>
+                
               </>
 
             )
@@ -430,6 +380,7 @@ export default function UserProfile() {
                 <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
                   New Password
                 </label>
+                 <br />
                 <input
                   type="password"
                   name="password"
@@ -451,6 +402,7 @@ export default function UserProfile() {
                 <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
                   Confirm Password
                 </label>
+                 <br />
                 <input
                   type="password"
                   name="passwordConfirm"

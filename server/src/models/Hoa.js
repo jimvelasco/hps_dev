@@ -29,11 +29,62 @@ const HoaSchema = new mongoose.Schema({
     type: String
   },
 
+  // this is the number of spots that are not reserved for handicapped 
+
   parking_allowed_hoa: {
     type: Number,
     default: 50
   },
+
+   daypasses_allowed_hoa: {
+    type: Number,
+    default: 10
+  },
+
+  // this is the number of spots  reserved for handicapped 
+  parking_handicapped_hoa: {
+    type: Number,
+    default: 0
+  },
+
+  parking_types_array: [{ value: String, label: String }],
+  
+  config_params: {
+    type: Map,
+    of: Number,
+    default: () => ({})
+  },
+
+  daypasses_allowed_owner: {
+    type: Number,
+    default: 1
+  },
+  parking_allowed_tenant: {
+    type: Number,
+    default: 2
+  },
+  tenant_free_parking_spots: {
+    type: Number,
+    default: 2
+  },
+  daypasses_allowed_tenant: {
+    type: Number,
+    default: 0
+  },
+  daypasses_allowed_renter: {
+    type: Number,
+    default: 0
+  },
+
+
+ 
+  // therefore the total spots at the hoa is the sum of
+  // totalspotsavailable = parking_allowed_hoa + parking_handicapped_hoa
+
+  
   /* not used */
+
+  
   // parking_allowed_unit: {
   //   type: Number,
   //   default: 3

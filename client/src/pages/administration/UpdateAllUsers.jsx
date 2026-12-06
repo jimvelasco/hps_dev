@@ -54,7 +54,7 @@ export default function UpdateAllUsers() {
       isOpen: true,
       type: "confirm",
       title: "Confirm Update",
-      message: "Are you sure you want to update these values for ALL users in this HOA? Values left blank will not be modified.",
+      message: "Are you sure you want to update these values for ALL units in this HOA? Values left blank will not be modified.",
       confirmText: "Update All",
       cancelText: "Cancel",
       onConfirm: processUpdate,
@@ -119,18 +119,18 @@ export default function UpdateAllUsers() {
       backgroundPosition: "center",
       backgroundAttachment: "fixed"
     }}>
-      <DashboardNavbar title="Update User Parking" title2={hoa && hoa.name} buttons={navButtons} />
+      <DashboardNavbar title="Update Unit Parking" title2={hoa && hoa.name} buttons={navButtons} />
 
       <div className="page-content">
         <div className="standardtitlebar">
-          <h1 style={{ fontSize: "24px" }}>Batch Update User Parking</h1>
+          <h1 style={{ fontSize: "24px" }}>Batch Update Unit Parking</h1>
         </div>
 
         <div className="grid-flex-container">
           <section className="standardsection" style={{ maxWidth: "500px", margin: "0 auto" }}>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>Update Parking Defaults</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Enter the new free parking values for all users. Leave a field blank if you don't want to update it.
+              Enter the new free parking values for all units. Leave a field blank if you don't want to update it.
             </p>
 
             <form onSubmit={handleSubmit}>
@@ -208,7 +208,7 @@ export default function UpdateAllUsers() {
                   className="btn btn-primary"
                   style={{ width: "100%" }}
                 >
-                  {loading ? "Updating..." : "Update All Users"}
+                  {loading ? "Updating..." : "Update All Units"}
                 </button>
               </div>
             </form>

@@ -8,7 +8,7 @@ import { useError } from "../context/ErrorContext";
 import ForgotPasswordDialog from "../components/ForgotPasswordDialog";
 import { getAWSResource } from "../utils/awsHelper";
 
-export default function OwnersLogin() {
+export default function OwnersLogin({loginType}) {
   const { hoaId } = useParams();
   const navigate = useNavigate();
   const { hoa, loading, error, fetchHoaById } = useHoa();
@@ -23,16 +23,22 @@ export default function OwnersLogin() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [showForgotPasswordDialog, setShowForgotPasswordDialog] = useState(false);
 
+
+  // useEffect(() => {
+  //   localStorage.setItem("logonType", loginType);
+  // }, [loginType]);
+
   useEffect(() => {
     localStorage.removeItem("token");
-    if (hoa && hoa.use_demo_mode) {
+    if (hoa && hoa.use_demo_mode === 1) {
       setPassword("123456");
-      setEmail("jim.velasco@gmail.com");
+     // setEmail("jim.velasco@gmail.com");
+       setEmail("katherinepvelasco@gmail.com");
       if (hoaId === 'LODGE') {
         setEmail('jim.lodge@gmail.com');
       }
        if (hoaId === 'TIMBER') {
-        setEmail('jim.velasco@gmail.com');
+        setEmail('katherinepvelasco@gmail.com');
       }
     //  console.log("OwnersLogin component mounted", hoa);
     }
@@ -66,17 +72,22 @@ export default function OwnersLogin() {
     setIsLoggingIn(true);
     try {
       const response = await axios.post("/users/login", {
+        hoaid: hoaId,
         email,
         password
       });
 
       if (response.status === 200 && response.data.token) {
-        console.log("Login successful", response.data);
+      //  console.log("Login successful", response.data);
         localStorage.setItem("token", response.data.token);
          const user = response.data.user; 
          const unum = user.unitnumber;
-         localStorage.setItem('unitNumber',unum)
+         localStorage.setItem('unitNumber',unum);
+         
         const flag = user.role; 
+
+         localStorage.setItem('logonType',flag)
+      //  console.log('owner login role',flag)
         let nav = `/${hoaId}/ownervehicles/${flag}`;
         if (flag === 'admin') {
           //  nav = `/${hoaId}/onsite`;
@@ -124,6 +135,9 @@ export default function OwnersLogin() {
     // console.log('RTC',getAWSResource(hoa,'RTC'));
   }
 
+  const title = loginType === 'tenant' ? 'Tenant' : 'Owner';
+
+
   return (
     <div style={{
       backgroundImage: `url('${backgroundImage}')`,
@@ -131,19 +145,18 @@ export default function OwnersLogin() {
       backgroundPosition: "center",
       backgroundAttachment: "fixed",
       minHeight: "100vh",
-      padding: "20px"
     }}>
-      <div className="standardtitlebar">
-        <h3 onClick={() => navigate(`/${hoaId}`)}>HOA Parking Solutions </h3>
-        <h3 style={{ marginTop: "5px" }}>{hoa && hoa.name}</h3>
+      <div className="standardtitlebar_nh" onClick={() => navigate(`/${hoaId}`)}>
+        <h3 >HOA Parking Solutions </h3>
+        <h3 style={{ marginTop: "5px" ,color:"#ffffff"}}>{hoa && hoa.name}</h3>
       </div>
 
       <div className="loginboxes">
         <div style={{ marginTop: "10px", textAlign: "center" }}>
-          <h2 >Owner Login</h2>
+          <h2 >{title} Login</h2>
 
         </div>
-        <form onSubmit={handleSubmit} style={{ marginTop: "10px" }}>
+        <form onSubmit={handleSubmit} style={{ marginTop: "10px",marginLeft:"5px" }}>
           <div style={{ marginBottom: "15px" }}>
             <label htmlFor="email" style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
               Email
@@ -170,6 +183,7 @@ export default function OwnersLogin() {
               required
             />
             <div style={{ marginTop: "8px", textAlign: "right" }}>
+             
               <a
                 href="#"
                 onClick={(e) => {
@@ -181,6 +195,7 @@ export default function OwnersLogin() {
                 Forgot Password?
               </a>
             </div>
+
           </div>
 
           <div className="button-grid">

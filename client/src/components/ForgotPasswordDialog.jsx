@@ -85,10 +85,13 @@ export default function ForgotPasswordDialog({ isOpen, hoaId, onClose }) {
           boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
         }}>
           <h2 style={{ marginTop: 0, color: "#333" }}>Forgot Password</h2>
+          
 
           <p style={{ color: "#666", marginBottom: "20px" }}>
             Enter your email address and we'll send you instructions to reset your password.
           </p>
+        
+
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: "15px" }}>
@@ -105,6 +108,12 @@ export default function ForgotPasswordDialog({ isOpen, hoaId, onClose }) {
                 required
               />
             </div>
+              {/* <h3  style={{ marginTop: "10px", marginBottom: "10px", color: "#333" }}>Contact Number</h3>
+              {hoaId === 'TIMBER' ? (
+                <div style={{marginBottom:"20px"}}>970-871-6253</div>
+              ) : (
+                  <div style={{marginBottom:"20px"}}>970-871-6253</div>
+              )} */}
 
             <div className="button-grid"> 
               <button
@@ -124,6 +133,7 @@ export default function ForgotPasswordDialog({ isOpen, hoaId, onClose }) {
               </button>
             </div>
           </form>
+
         </div>
       </div>
 

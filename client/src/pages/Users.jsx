@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "../services/api";
 import { useHoa } from "../context/HoaContext";
@@ -6,7 +8,6 @@ import { useError } from "../context/ErrorContext";
 import DashboardNavbar from "../components/DashboardNavbar";
 import { getAWSResource } from "../utils/awsHelper";
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 
 /*
@@ -128,6 +129,33 @@ export default function Users() {
     navigate(`/${hoaId}/user/${userId}`);
   };
 
+
+  const handleCreateUnitClick = () => {
+   let qry = `/${hoaId}/unitdetailsnav`;
+     navigate(qry, {
+      state: {
+        numonunit: undefined,
+        homeownersid: hoaId,
+        which: "admin"
+      }
+    });
+  };
+
+    const handleEditUnitClick = (unitnumber) => {
+  //  navigate(`/${hoaId}/unit/${encodeURIComponent(unitnumber)}`);
+  //const handleUnitClick = () => {
+    let qry = `/${hoaId}/unitdetailsnav`;
+     navigate(qry, {
+      state: {
+        numonunit: unitnumber,
+        homeownersid: hoaId,
+        which: "admin"
+      }
+    });
+   //  navigate(`/${hoaId}/unitdetailsnav/:unitnumber`);
+  };
+ // /:hoaId/unitdetailsnav/:unitnumber
+
   const handleSort = (column) => {
     let newDirection = "asc";
     if (sortColumn === column && sortDirection === "asc") {
@@ -178,14 +206,28 @@ export default function Users() {
 
       <div className="page-content">
 
-        <div className="flexLayout" style={{justifyContent: "flex-end"}}>
+        {/* <div className="flexLayout" style={{justifyContent: "flex-end"}}> */}
+           <div className="standardtitlebar380" >
+
+              <div className="button-grid">
+            <button className="btns btn-primary"
          
 
-          <button className="standardsubmitbutton"
+         
             onClick={handleCreateUserClick}
           >
-            New User
+             <FontAwesomeIcon
+              icon={faPlus}
+            />  Add User
           </button>
+           <button className="btns btn-primary"
+            onClick={handleCreateUnitClick}
+          >
+             <FontAwesomeIcon
+              icon={faPlus}
+            />  Add Unit
+          </button>
+        </div>
         </div>
 
         <div style={{
@@ -274,8 +316,7 @@ export default function Users() {
 
 
               <div className="standard-table-header standard-table-extra">Role</div>
-               <div className="standard-table-header standard-table-extra">O Free</div>
-                <div className="standard-table-header standard-table-extra">R Free</div>
+               
 
 
               {users.map((user, index) => (
@@ -297,7 +338,18 @@ export default function Users() {
                   </div>
                   <div className="standard-table-cell">{user.email || "—"}</div>
                   <div className="standard-table-cell">{user.phone || "—"}</div>
-                  <div className="standard-table-cell standard-table-extra">{user.unitnumber || "—"}
+                  <div className="standard-table-cell standard-table-extra"
+                   onClick={() => user.unitnumber && handleEditUnitClick(user.unitnumber)}
+                    style={{
+                      cursor: "pointer",
+                      color: "#1976d2",
+                      textDecoration: "underline",
+                      fontWeight: "500"
+                    }}
+                    onMouseEnter={(e) => e.target.style.textDecoration = "underline"}
+                    onMouseLeave={(e) => e.target.style.textDecoration = "underline"}
+                  >
+                    {user.unitnumber || "—"}
                     
                   </div>
                   <div className="standard-table-cell standard-table-extra">
@@ -311,8 +363,7 @@ export default function Users() {
                       {user.role || "—"}
                     </span>
                   </div>
-                  <div className="standard-table-cell">{user.owner_free_parking}</div>
-                   <div className="standard-table-cell">{user.renter_free_parking}</div>
+                 
 
                 </React.Fragment>
               ))}

@@ -117,7 +117,7 @@ export default function PDFUpload() {
       <DashboardNavbar title="Upload PDF" title2={hoa && hoa.name} buttons={navButtons} />
 
       <div className="page-content">
-        <div className="standardtitlebar">
+        <div className="standardtitlebar800">
           <h1 style={{ fontSize: "24px" }}>PDF Upload</h1>
         </div>
 

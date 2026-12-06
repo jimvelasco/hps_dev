@@ -6,12 +6,15 @@ import { useLoggedInUser } from "../hooks/useLoggedInUser";
 
 import DashboardNavbar from "../components/DashboardNavbar";
 import ModalAlert from "../components/ModalAlert";
-import { okToActivateOwnerVehicle, okToActivateRenterVehicle, utcDateOnly } from "../utils/vehicleHelpers";
+import { utcDateOnly, okToAddUnitVehicle } from "../utils/vehicleHelpers";
+import { getHoaContactPhoneNumber } from "../utils/hoaHelpers";
+
 import { getAWSResource } from "../utils/awsHelper";
 //import PlateLookup from "../components/PlateLookup";
 
 import mongoose from "mongoose";
 
+const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export default function VehicleDetails() {
   const ObjectId = mongoose.Schema.Types.ObjectId;
@@ -26,48 +29,188 @@ export default function VehicleDetails() {
   const [error, setError] = useState(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
+  const [todayString, setTodayString] = useState("")
+  const [localeTimeInteger] = useState(() => {
+    const now = new Date();
+    return now.getHours() * 100 + now.getMinutes();
+  });
   const location = useLocation();
-  // the unitNumber is passed via state when navigating to create a vehicle from RenterVehicles.jsx
-  // if we get to the page from OwnerVehicles.jsx the loggedInUser will have the unitnumber so we can use that
-  const { unitNumber, role, vehicles, ownerOfUnit, vehid } = location.state || {};
+
+  useEffect(() => {
+   // console.log("VehicleDetails local time:", localeTimeInteger);
+  }, [localeTimeInteger]);
+
+  const { nonownerType, unitNumber, role, vehicles, ownerOfUnit, vehid, unit, carownertype,
+    createdfrom, pincodeValue, pincodeAction } = location.state || {};
+
+
+
+  let maxactiveallowed = unit.parking_allowed_owner;
+  let maxdayuse = unit.daypasses_allowed_owner;
+  if (localStorage.getItem('logonType') === 'tenant') {
+    maxactiveallowed = unit.parking_allowed_tenant;
+    maxdayuse = unit.daypasses_allowed_tenant
+
+  }
+
+//  console.log('maxactiveallowed', maxactiveallowed)
+//  console.log('maxdayuse', maxdayuse)
+
+
+
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1
+  //   ? ['visitor', 'contractor']
+  //   : ['owner', 'family', 'friend', 'visitor', 'contractor'];
+
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1 || pincodeAction === 'daypass'
+  //   ? ['visitor', 'contractor','dayuseonly']
+  //   : ['owner', 'family', 'friend', 'tenant', 'visitor', 'contractor','dayuseonly','multiday'];
+
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1 || pincodeAction === 'daypass'
+  //   ? [
+  //       { value: 'visitor', label: 'Visitor' },
+  //       { value: 'contractor', label: 'Contractor' },
+  //       { value: 'dayuseonly', label: 'Day Use Only' }
+  //     ]
+  //   : [
+  //       { value: 'owner', label: 'Owner' },
+  //       { value: 'family', label: 'Family' },
+  //       { value: 'friend', label: 'Friend' },
+  //       { value: 'tenant', label: 'Tenant' },
+  //       { value: 'dayuseonly', label: 'Day Use Only' },
+  //       { value: 'multiday', label: 'Multi Day' }
+  //     ];
+
+
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1 || pincodeAction === 'daypass'
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1
+  // ? [
+  //   { value: 'dayuseonly', label: 'Day Pass' }
+  // ]
+  // : loggedInUser?.role === 'rentalmanagerxx'
+  //   ? [
+  //     { value: 'rentalmanager', label: 'Rental Manager' }
+  //   ]
+  //   : [
+  //     { value: 'owner', label: 'Owner' },
+  //     { value: 'family', label: 'Family' },
+  //     { value: 'friend', label: 'Friend' },
+  //     // { value: 'rentalmanager', label: 'Rental Manager' },
+  //     // { value: 'multiday', label: 'Multi Day' },
+  //     // { value: 'dayuseonly', label: 'Day Pass' },
+  //     { value: 'tenant', label: 'Tenant' },
+  //     { value: 'multiday', label: 'Contractor' }
+  //   ];
+
+  // const vehicleOwnerTypeAry = unit?.day_use_only === 1
+  //   ? [
+  //     { value: 'dayuseonly', label: 'Day Pass' }
+  //   ]
+  //   : [
+  //     { value: 'owner', label: 'Owner' },
+  //     { value: 'family', label: 'Family' },
+  //     { value: 'friend', label: 'Friend' },
+  //     { value: 'tenant', label: 'Tenant' },
+  //     { value: 'multiday', label: 'Contractor' }
+  //   ];
+
+  const { hoa, loading: hoaLoading, error: hoaError, fetchHoaById } = useHoa();
+  const logonType = localStorage.getItem('logonType');
+  const vehicleOwnerTypeAry = unit?.day_use_only === 1
+    ? [{ value: 'dayuseonly', label: 'Day Pass' }]
+    : logonType === 'tenant'
+      ? [
+        // { value: 'friend', label: 'Friend' },
+        // { value: 'family', label: 'Family' },
+        { value: 'tenant', label: 'Tenant' }
+
+      ]
+      : logonType === 'owner'
+        ? hoa?.parking_types_array
+        // [
+        //   { value: 'owner', label: 'Owner' },
+        //   { value: 'friend', label: 'Friend/Family' },
+        //   { value: 'tenant', label: 'Tenant' },
+        //   { value: 'dayuseonly', label: 'Day Pass' }
+        // ]
+        : logonType === 'rentalmanager'
+          ? [{ value: 'owner', label: 'Owner' }]
+          : hoa?.parking_types_array ?? [];
+
+
+
+
+
+
+  // const renterOwnerTypeAry = [
+  //     { value: 'multiday', label: 'Multiple Days' },
+  //     { value: 'dayuseonly', label: 'Day Pass' }
+  //   ];
+  const renterOwnerTypeAry = [
+    { value: 'dayuseonly', label: 'Day Pass' }
+  ];
+
+
+  //console.log('VD LOCATION STATE',location.state);
+
+
+
+  // 
+  const selectedOwnerType = carownertype;
+
+  //console.log('VD selectedOwnerType',selectedOwnerType)
+
+
+
   const [userIdForUnit, setUserIdForUnit] = useState();
   const [unitOwner, setUnitOwner] = useState();
-  const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
-  const { hoa, loading: hoaLoading, error: hoaError, fetchHoaById } = useHoa();
+  const [stateUnit, setStateUnit] = useState();
+  const [disableInDateField, setDisableInDateField] = useState(false)
+  const [disableOutDateField, setDisableOutDateField] = useState(false)
+  const [termsAcknowledged, setTermsAcknowledged] = useState(false);
+  const [createdByType, setCreatedByType] = useState("owner");
 
+  const [isDayUseVehicle, setIsDayUseVehicle] = useState(false);
+
+  const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const [isPlateLookupOpen, setIsPlateLookupOpen] = useState(false);
 
-  const handlePlateDetected = (data) => {
-    // Mapping from Plate Recognizer vehicle types to our options
-    console.log('handlePlateDetected jjv data:', data);
-    const typeMapping = {
-      'sedan': 'Car',
-      'suv': 'Car',
-      'van': 'Car',
-      'pickup': 'Truck',
-      'truck': 'Truck',
-      'bus': 'Other',
-      'motorcycle': 'Motorcyle',
-      'rv': 'RV'
-    };
-
-    setFormData(prev => ({
-      ...prev,
-      plate: data.plate || prev.plate,
-      make: data.make ? (data.make.charAt(0).toUpperCase() + data.make.slice(1)) : prev.make,
-      model: data.model ? (data.model.charAt(0).toUpperCase() + data.model.slice(1)) : prev.model,
-      vehicle_type: typeMapping[data.type?.toLowerCase()] || (data.type ? 'Other' : prev.vehicle_type)
-    }));
-  };
-
-  const edate = new Date();
-  edate.setDate(edate.getDate() + 3);
+  //const phonetocall = useHoaContactPhoneNumber("pm_renter");
+  const phonetocall = ""; //getHoaContactPhoneNumber(hoa, "pm_renter");
 
 
-  // console.log('edate is ', edate);
-   // console.log('vehicle details unitNumber is ', unitNumber,role);
 
-  const [termsAcknowledged, setTermsAcknowledged] = useState(false);
+
+  // const handlePlateDetected = (data) => {
+  //   // Mapping from Plate Recognizer vehicle types to our options
+  //   console.log('handlePlateDetected jjv data:', data);
+  //   const typeMapping = {
+  //     'sedan': 'Car',
+  //     'suv': 'Car',
+  //     'van': 'Car',
+  //     'pickup': 'Truck',
+  //     'truck': 'Truck',
+  //     'bus': 'Other',
+  //     'motorcycle': 'Motorcyle',
+  //     'rv': 'RV'
+  //   };
+
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     plate: data.plate || prev.plate,
+  //     make: data.make ? (data.make.charAt(0).toUpperCase() + data.make.slice(1)) : prev.make,
+  //     model: data.model ? (data.model.charAt(0).toUpperCase() + data.model.slice(1)) : prev.model,
+  //     vehicle_type: typeMapping[data.type?.toLowerCase()] || (data.type ? 'Other' : prev.vehicle_type)
+  //   }));
+  // };
+
+  const defaultDayUseOnly = createdfrom === 'rentervehicles'
+    ? unit?.day_use_only === 1 || nonownerType === 'dayuseonly' ? 1 : 0
+    : createdfrom === 'ownervehicles' && (unit?.day_use_only === 1) ? 1 : 0;
+
+
+
+
   const [formData, setFormData] = useState({
     carowner_fname: "",
     carowner_lname: "",
@@ -80,33 +223,114 @@ export default function VehicleDetails() {
     plate: "",
     plate_state: "",
     unitnumber: unitNumber || "",
-    carownertype: role,
-    startdate: new Date().toISOString().split('T')[0],
-    enddate: edate.toISOString().split('T')[0]
+    carownertype: carownertype,
+    pin_code_value: pincodeValue,
+    pin_code_action: pincodeAction,
+    day_use_only: defaultDayUseOnly,
+    handicapped: 0,
+    multiday: 0,
+    startdate: formatLocalDate(new Date()),
+    enddate: formatLocalDate(new Date())
   });
- console.log('vehicle details formData is ', formData);
+
   useEffect(() => {
+
+    let daysplus = 0;
+
+    //  console.log('WE GOT HERE', carownertype)
+
+    if (createdfrom === "rentervehicles") {
+      setCreatedByType("other");
+    }
+    // if (createdfrom === 'rentervehicles' && carownertype === 'visitor') {
+    //   daysplus = 0;
+    //   setDisableInDateField(true);
+    //   setDisableOutDateField(true)
+    // }
+    // if (createdfrom === 'rentervehicles' && carownertype === 'contractor') {
+    //   daysplus = 0;
+    //   setDisableInDateField(true);
+    //   setDisableOutDateField(false)
+    // }
+    if (createdfrom === 'rentervehicles' && carownertype === 'dayuseonly'  ) {
+      daysplus = 0;
+      setDisableInDateField(true);
+      setDisableOutDateField(true)
+    }
+    // if (createdfrom === 'rentervehicles' && carownertype === 'multiday') {
+    //   daysplus = 0;
+    //   setDisableInDateField(true);
+    //   setDisableOutDateField(false)
+    // }
+    if (createdfrom === 'rentervehicles' && carownertype === 'renter') {
+   //   console.log('we should be setting fields')
+      daysplus = 3;
+      setDisableInDateField(true);
+      setDisableOutDateField(false)
+    }
+    if (createdfrom === 'ownervehicles') {
+      daysplus = 3;
+      setDisableInDateField(false);
+      setDisableOutDateField(false)
+    }
+    if (createdfrom === 'ownervehicles' && carownertype === 'tenant') {
+      daysplus = 3;
+      setDisableInDateField(false);
+      setDisableOutDateField(false)
+    }
+    if (createdfrom === 'ownervehicles' && carownertype === 'dayuseonly') {
+      daysplus = -1;
+      setDisableInDateField(true);
+      setDisableOutDateField(true)
+    }
+
+    const edate = new Date();
+    edate.setDate(edate.getDate() + daysplus);
+
+
+    //   console.log("VEHICLE DETAILS LOCATION STATE IS ", location.state);
+    // console.log('vehicles passed into vehicle details state var vehicles ',vehicles)
+
+
+
+
+
     if (hoa && !isModifyMode) {
       let dmode = hoa.use_demo_mode;
-      console.log('dmode:', dmode);
+      // console.log('dmode:', dmode);
       if (dmode === 1) {
         setFormData({
-          carowner_fname: "JJV",
-          carowner_lname: "Velasco",
-          carownerphone: "7777777777",
+          carowner_fname: "Mary",
+          carowner_lname: "Smith",
+          carownerphone: "707-123-5569",
           make: "Lincoln",
           model: "Navigator",
           color: "Green",
           year: "2020",
           vehicle_type: "Car",
           plate: "",
-          plate_state: "TX",
+          plate_state: "CO",
+          company: "",
           unitnumber: unitNumber,
-          carownertype: role,
-          startdate: new Date().toISOString().split('T')[0],
-          enddate: edate.toISOString().split('T')[0],
+          carownertype: selectedOwnerType,
+          pin_code_value: pincodeValue,
+          pin_code_action: pincodeAction,
+          day_use_only: defaultDayUseOnly,
+          handicapped: 0,
+          multiday: 0,
+          startdate: formatLocalDate(new Date()),
+          enddate: formatLocalDate(edate),
+
         }
         )
+        // if (nonownerType === 'dayuseonly') {
+        //   setDisableInDateField(true)
+        //   setDisableOutDateField(true)
+        // } else {
+        //   setDisableInDateField(false)
+        //   setDisableOutDateField(false)
+        // }
+
       }
       if (dmode === 0) {
         setFormData({
@@ -120,12 +344,25 @@ export default function VehicleDetails() {
           vehicle_type: "Car",
           plate: "",
           plate_state: "",
+          company: "",
           unitnumber: unitNumber,
-          carownertype: role,
-          startdate: new Date().toISOString().split('T')[0],
-          enddate: edate.toISOString().split('T')[0],
+          carownertype: selectedOwnerType,
+          pin_code_value: pincodeValue,
+          pin_code_action: pincodeAction,
+          day_use_only: defaultDayUseOnly,
+          handicapped: 0,
+          multiday: 0,
+          startdate: formatLocalDate(new Date()),
+          enddate: formatLocalDate(edate),
         }
         )
+        // if (nonownerType === 'dayuseonly') {
+        //   setDisableInDateField(true)
+        //   setDisableOutDateField(true)
+        // } else {
+        //   setDisableInDateField(false)
+        //   setDisableOutDateField(false)
+        // }
       }
     }
   }, [hoaId]);
@@ -138,46 +375,17 @@ export default function VehicleDetails() {
     if (storedTermsAcknowledged === "true") {
       setTermsAcknowledged(true);
     }
+
   }, []);
 
-  // useEffect(() => {
-  //  console.log('VehicleDetails.jsx useEffect - location.state:', location.state);
-  // }, [location.state]);
-
-
-
-
   useEffect(() => {
-    // if (userLoading) {return}
-    const targetUnit = formData.unitnumber || unitNumber;
 
-   
-
-    if (hoaId && targetUnit) {
-      const fetchUserForUnit = async () => {
-        try {
-          // Use hoaId as param (backend now supports both hoaid and hoaId)
-          const response = await axios.get("/users", { params: { hoaId } });
-          const user = response.data.find(u => u.unitnumber === targetUnit && u.hoaid === hoaId);
-          if (user) {
-            // console.log('we found a user for unit:',unitNumber,user);
-            setUserIdForUnit(user._id);
-            setUnitOwner(user);
-          } else {
-            console.log('No user found for unit:', targetUnit);
-            // Don't clear userIdForUnit if we are in modify mode and it was already loaded
-            if (!isModifyMode) {
-              setUserIdForUnit(null);
-              setUnitOwner(null);
-            }
-          }
-        } catch (err) {
-          // console.error("Error fetching user for unit:", err);
-        }
-      };
-      fetchUserForUnit();
-    }
+    setUserIdForUnit(ownerOfUnit._id);
+    setUnitOwner(ownerOfUnit);
+    setStateUnit(unit);
   }, [hoaId, unitNumber, formData.unitnumber, isModifyMode]);
+
+
 
   useEffect(() => {
     //  if (userLoading) {return}
@@ -187,40 +395,170 @@ export default function VehicleDetails() {
         const qry = `/vehicles/id/${vehid}`;
         // console.log("VehicleDetails.jsx qry:", qry);
         const response = await axios.get(qry);
+        //   console.log('about to set vehicle', response.data)
+        const theVehicle = response.data;
+        setVehicle(response.data);
 
-        const sd = utcDateOnly(response.data.checkin);
-        const ed = utcDateOnly(response.data.checkout);
+
+        let sd = response.data.startdate;
+        let ed = response.data.enddate;
 
 
-        //  console.log("checkin date:", sd,'before local', response.data.checkin);
-        //  console.log("checkout date:", ed, 'before local',response.data.checkout);
-        //  console.log("checkout date:',ed );
-        //  let oid = loggedInUser ? loggedInUser._id : userIdForUnit;
+        // if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'dayuseonly' && theVehicle.createdbytype === 'other')) {
+        //   // sd = theVehicle.startdate;
+        //   // ed = theVehicle.enddate;
+        //   sd = formatLocalDate(new Date());
+        //   ed = formatLocalDate(new Date());
+
+        //   setDisableInDateField(true)
+        //   setDisableOutDateField(true)
+        // }
+
+         //   console.log('unit',unit);
+         //    console.log('createdfrom',createdfrom);
+
+
+        if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'dayuseonly')) {
+       //   console.log('ownervehicles dayuseonly')
+          const edate = new Date();
+          edate.setDate(edate.getDate() - 0);
+          sd = formatLocalDate(edate);
+          ed = formatLocalDate(edate);
+          //  sd = theVehicle.startdate;
+          //  ed = theVehicle.enddate;
+          setDisableInDateField(true)
+          setDisableOutDateField(true)
+        }
+        // if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'multiday')) {
+        //   // const edate = new Date();
+        //   // edate.setDate(edate.getDate() - 1);
+        //   // sd = formatLocalDate(edate);
+        //   // ed = formatLocalDate(edate);
+        //   sd = theVehicle.startdate;
+        //   ed = theVehicle.enddate;
+        //   setDisableInDateField(false)
+        //   setDisableOutDateField(false)
+        // }
+        if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant') ) {
+        //  console.log('ownervehicles tenant')
+          let senabled = true;
+          let eenabled = false;
+          let ltype = localStorage.getItem('logonType');
+          if (ltype === 'owner') {
+            senabled = false;
+            eenabled = false;
+          }
+        //   const edate = new Date();
+        //   edate.setDate(edate.getDate() - 1);
+        //   sd = formatLocalDate(edate);
+        //   ed = formatLocalDate(edate);
+        // } else {
+           sd = theVehicle.startdate;
+           ed = theVehicle.enddate;
+        // }
+          setDisableInDateField(senabled)
+          setDisableOutDateField(eenabled)
+        }
+        if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'dayuseonly' || unit.day_use_only === 1 )) {
+        //  console.log('rentervehicles dayuseonly')
+          //  console.log('we are from rentervehicles clicked on a multiday');
+          sd = formatLocalDate(new Date());
+          ed = formatLocalDate(new Date());
+          setDisableInDateField(true)
+          setDisableOutDateField(true)
+        }
+
+         if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'dayuseonly' || unit.day_use_only === 1 )) {
+        //  console.log('rentervehicles dayuseonly')
+          //  console.log('we are from rentervehicles clicked on a multiday');
+          sd = formatLocalDate(new Date());
+          ed = formatLocalDate(new Date());
+          setDisableInDateField(false)
+          setDisableOutDateField(false)
+        }
+        // if (createdfrom === 'rentervehicles' && (theVehicle.multiday === 1)) {
+        //   console.log('rentervehicles theVehicle.multiday === 1')
+        //   sd = theVehicle.startdate;
+        //   ed = theVehicle.enddate;
+        //   setDisableInDateField(true)
+        //   setDisableOutDateField(false)
+        // }
+        // if (createdfrom === 'ownervehicles' && (theVehicle.multiday === 1)) {
+        //   console.log('ownervehicles theVehicle.multiday === 1')
+        //   sd = theVehicle.startdate;
+        //   ed = theVehicle.enddate;
+        //   setDisableInDateField(false)
+        //   setDisableOutDateField(false)
+        // }
+        if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'renter')) {
+   //       console.log('rentervehicles renter')
+          const edate = new Date();
+          edate.setDate(edate.getDate() + 3);
+
+          sd = formatLocalDate(new Date());
+          ed = formatLocalDate(edate);
+          setDisableInDateField(true)
+          setDisableOutDateField(false)
+        }
+
+        //  if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant')) {
+        //   sd = theVehicle.startdate;
+        //   ed = theVehicle.enddate;
+        //   setDisableInDateField(true)
+        //   setDisableOutDateField(true)
+        // }
+
+       // console.log('setting default dates');
+        // if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'multiday')) {
+        //   //  console.log('we are from rentervehicles clicked on a multiday');
+        //   //  sd = formatLocalDate(new Date());
+        //   const edate = new Date();
+        //   edate.setDate(edate.getDate() + 3);
+        //   //  sd = theVehicle.startdate;
+        //   sd = formatLocalDate(new Date());
+        //   // ed = formatLocalDate(new Date());
+        //   ed = formatLocalDate(edate);
+        //   // ed = theVehicle.enddate;
+        //   setDisableInDateField(false)
+        //   setDisableOutDateField(false)
+        // }
+
+
         setFormData({
           // ownerid: oid || null,
-          carowner_fname: response.data.carowner_fname || "",
-          carowner_lname: response.data.carowner_lname || "",
-          carownerphone: response.data.carownerphone || "",
-             unitnumber: response.data.unitnumber || "",
-         // unitnumber: unitNumber || "",
-          carownertype: response.data.carownertype || "owner",
-          //  carownertype: loggedInUser ? loggedInUser.role : "renter",
-          // carownertype: role,
+          carowner_fname: response.data.carowner_fname || "fname",
+          carowner_lname: response.data.carowner_lname || "lname",
+          carownerphone: response.data.carownerphone || "phone",
+          unitnumber: response.data.unitnumber || "un",
+          carownertype: response.data.carownertype || "cot",
+          createdbytype: response.data.createdbytype || "cbt",
           make: response.data.make || "",
           model: response.data.model || "",
           color: response.data.color || "",
           year: response.data.year || "",
           vehicle_type: response.data.vehicle_type || "",
           plate: response.data.plate || "",
+          company: response.data.company || "",
           plate_state: response.data.plate_state || "",
-          //  active_flag: response.data.active_flag || 0,
-          // startdate: response.data.startdate || "",
           startdate: sd,
           enddate: ed,
           requires_payment: response.data.requires_payment || 0,
+          day_use_only: response.data.day_use_only ?? 0,
+          handicapped: response.data.handicapped ?? 0,
+          multiday: response.data.multiday ?? 0,
+          pin_code_value: pincodeValue,
+          pin_code_action: pincodeAction,
         });
-        // console.log("VehicleDetails.jsx populated from useEffect formData:", formData);
-        
+
+        if (response.data.day_use_only === 1) {
+          setIsDayUseVehicle(true)
+          //  console.log('IS DAY USE IS TRUE')
+        } else {
+          setIsDayUseVehicle(false)
+          //  console.log('IS DAY USE IS FALSE')
+        }
+        //    console.log("VehicleDetails.jsx populated from useEffect formData:", formData);
+
         setError(null);
       } catch (err) {
         setError(err.message || "Failed to load vehicle details");
@@ -230,11 +568,20 @@ export default function VehicleDetails() {
     };
 
     if (isModifyMode && vehid) {
+      //   console.log('we are fetching vehicle')
       fetchVehicle();
     } else if (!isModifyMode) {
       setLoading(false);
     }
   }, [isModifyMode, vehid]);
+
+  // will not run unless new vehid and in modify mode
+
+
+
+
+
+
 
   const handleBackClick = () => {
     // console.log('back clicked in Vehicle Details')
@@ -244,10 +591,59 @@ export default function VehicleDetails() {
 
   const handleFormChange = (e) => {
     const { name, value, type, checked } = e.target;
-    // console.log(`Form change - Name: ${name}, Value: ${value}, Type: ${type}, Checked: ${checked}`);
+  //  console.log(`Form change - Name: ${name}, Value: ${value}, Type: ${type}, Checked: ${checked}`);
+    let dateUpdates = {};
+    let daysplus = 0;
+
+    if (name === 'carownertype' && value === 'dayuseonly') {
+      const edate = new Date();
+      edate.setDate(edate.getDate() - 0);
+      const date = formatLocalDate(edate);
+      dateUpdates = { startdate: date, enddate: date };
+      let enabled = true;
+      if (createdfrom === 'ownervehicles') enabled = false
+      setDisableInDateField(enabled)
+      setDisableOutDateField(enabled)
+    }
+    if (name === 'carownertype' && value !== 'dayuseonly') {
+      daysplus = 3;
+      let sdate = new Date();
+      sdate = formatLocalDate(sdate)
+      let edate = new Date();
+      edate.setDate(edate.getDate() + daysplus);
+      edate = formatLocalDate(edate);
+      dateUpdates = { startdate: sdate, enddate: edate };
+      setDisableInDateField(false)
+      setDisableOutDateField(false)
+    }
+
+    // if (createdfrom === 'ownervehicles' && name === 'carownertype' && value === 'tenant') {
+    //   const edate = new Date();
+    //   edate.setDate(edate.getDate() - 1);
+    //   const date = formatLocalDate(edate);
+    //   dateUpdates = { startdate: date, enddate: date };
+    //   setDisableInDateField(false)
+    //   setDisableOutDateField(false)
+    // }
+    //  if (createdfrom === 'ownervehicles' && name === 'carownertype' && value !== 'tenant') {
+    //   daysplus = 3;
+    //   let sdate = new Date();
+    //   sdate = formatLocalDate(sdate)
+    //   let edate = new Date();
+    //   edate.setDate(edate.getDate() + daysplus);
+    //   edate = formatLocalDate(edate);
+    //   dateUpdates = { startdate: sdate, enddate: edate };
+    //   setDisableInDateField(false)
+    //   setDisableOutDateField(false)
+    // }
+
+
+
     setFormData(prev => ({
       ...prev,
-      [name]: type === "checkbox" ? (checked ? 1 : 0) : value
+      [name]: type === "checkbox" ? (checked ? 1 : 0) : value,
+      ...(name === "carownertype" && { day_use_only: value === "dayuseonly" || value === "multiday" ? 1 : 0 }),
+      ...dateUpdates
     }));
   };
 
@@ -257,8 +653,12 @@ export default function VehicleDetails() {
     sessionStorage.setItem("termsAcknowledged", checked);
   };
 
+
+
+
+
   const handleDeleteClick = () => {
-    console.log('delete button clicked');
+    //   console.log('delete button clicked');
     setModal({
       isOpen: true,
       type: "confirm",
@@ -307,7 +707,26 @@ export default function VehicleDetails() {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    
+    // if (showFailureMessage() === null) {
+    //     return;
+    // };
+
+    const todayUTC = new Date(); // "2025-12-03"
+    const todayStr = formatLocalDate(todayUTC);
+    // showFailureMessage();
+
+    if (!isModifyMode && createdfrom === "rentervehicles" && (!pincodeValue || typeof pincodeAction !== "string")) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Validation Error",
+        message: "PIN information is unavailable. Please log in again.",
+        confirmText: "OK",
+        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+      });
+      return;
+    }
+
     const requiredFields = [
       "carowner_fname",
       "carowner_lname",
@@ -335,95 +754,194 @@ export default function VehicleDetails() {
       return;
     }
 
-    if (role === 'renter') {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const edate = formData.enddate;
-      //  console.log('Renter enddate is:', edate);
-      //  console.log('todayStr is:', todayStr);
-      const startDate = new Date(todayStr).getTime();
-      const endDate = new Date(edate).getTime();
-      if (startDate > endDate) {
-        setModal({
-          isOpen: true,
-          type: "alert",
-          title: "Validation Error",
-          message: "End date must be after current date.",
-          confirmText: "OK",
-          onConfirm: () => {
-            setModal(prev => ({ ...prev, isOpen: false }))
-          }
-        });
-        return;
-      }
+    const datemsg = <>Check In: {formData.startdate}<br />is after <br />Check Out: {formData.enddate}</>;
+
+    //   console.log('VD form data is ',formData);
+
+    if (formData.enddate < formData.startdate) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Validation Error",
+        message: datemsg,
+        confirmText: "OK",
+        onConfirm: () => {
+          setModal(prev => ({ ...prev, isOpen: false }))
+        }
+      });
+      return;
+    }
+    // JJVFIX sdate > today 
+    if (formData.startdate > formatLocalDate(new Date())) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Validation Error",
+        message: <>Checkin date cannot be <br /> later that today {formatLocalDate(new Date())}</>,
+        confirmText: "OK",
+        onConfirm: () => {
+          setModal(prev => ({ ...prev, isOpen: false }))
+        }
+      });
+      return;
     }
 
 
 
 
+    // const renterFreeParking = ownerOfUnit?.renter_free_parking || 0;
+    // const ownerFreeParking = ownerOfUnit?.owner_free_parking || 0;
 
-    const renterFreeParking = ownerOfUnit?.renter_free_parking || 0;
-    const ownerFreeParking = ownerOfUnit?.owner_free_parking || 0;
-    // console.log('renterFreeParking:', renterFreeParking);
-    //  console.log('ownerFreeParking:', ownerFreeParking);
-    // console.log('vehicles:', vehicles);
-    // console.log('role:', role);
-    // console.log('unitOwner:', unitOwner);
-    let msg = ("You are not allowed to have more active vehicles than your parking allowance. \n Please deactivate another vehicle before activating this one.")
 
-    //const oktoaddobj = okToActivateVehicle(formData, vehicles, role, unitOwner,vehid);
-    let oktoaddobj = { oktoadd: false, activecount: 0 };;
+    let oktoaddobj = { oktoadd: false, activecount: 0 };
+    oktoaddobj = okToAddUnitVehicle(formData, vehicles, unitOwner, vehid, stateUnit, createdfrom, pincodeAction);
+
+   //   console.log('VEHICLE DETAILS oktoaddobj formData', formData);
     let rpflag = 0;
-    if (role === 'owner') {
-      // rpflag = 0;
-      oktoaddobj = okToActivateOwnerVehicle(formData, vehicles, role, unitOwner, vehid);
-      console.log('oktoaddobj:', oktoaddobj);
-      if (!oktoaddobj.oktoadd) {
-        setModal({
-          isOpen: true,
-          type: "alert",
-          title: "Validation Error",
-          message: "You are not allowed to have more active vehicles than your parking allowance. \n Please deactivate another vehicle before activating this one.",
-          confirmText: "OK",
-          onConfirm: () => {
-            setModal(prev => ({ ...prev, isOpen: false }))
-          }
-        });
-        return;
-      } else {
-        rpflag = oktoaddobj.rpflag; //0;
+    let msg = "";
+    //console.log('phonetocall',phonetocall)
+
+    if (createdfrom === 'ownervehicles' || createdfrom === 'rentervehicles') {
+      // not used anywhere
+      if (oktoaddobj.msgType === 1) {
+        msg = (<>You are not allowed to have more<br />parking than allowed  {maxactiveallowed}. <br />
+          Please deactivate another vehicle before activating this one.<br />
+          If issues, first adjust your registrations or <br /> contact HOA Management.</>);
       }
-    }
-    if (role === 'renter') {
-      console.log('renter vehid', vehid, vehicles.length);
-      oktoaddobj = okToActivateRenterVehicle(formData, vehicles, role, unitOwner, vehid);
-      rpflag = oktoaddobj.rpflag;
-      // if (vehicles.length < renterFreeParking) {
-      //   rpflag = oktoaddobj.rpflag;;
-      // } else {
-      //   if (!vehid) {
-      //     rpflag = oktoaddobj.rpflag;
-      //   } else {
-      //     rpflag = oktoaddobj.rpflag;
-      //   }
+
+      // message when trying to add third vehicle from form
+      if (oktoaddobj.msgType === 2) {
+        msg = (<>You are not allowed to have more<br />parking than allowed<br />  {maxactiveallowed} <br />
+          If issues, adjust your registrations or <br /> contact HOA Management. <br />{phonetocall}</>);
+      }
+      // owner vehicles tried to add a daypass record when one already exists
+      if (oktoaddobj.msgType === 3) {
+        msg = (<>Day Pass limit reached. <br />
+          You are allowed {maxdayuse} Day Passes.<br />Contact Admin to increase<br /> allowed Day Pass count.</>);
+      }
+      // if (oktoaddobj.msgType === 5) {
+      //   msg = (<>Multi Day and Day Use limit exceded. <br />
+      //     You are allowed 2 Day Passes templates</>);
       // }
+      // renter in unit when adding a new vehicle
+      if (oktoaddobj.msgType === 6) {
+        msg = (<>There may be a Renter in the unit.<br />If issues, first contact your rental manager <br />or HOA Management {phonetocall}</>);
+      }
+      
+      if (oktoaddobj.msgType === 8) {
+        msg = (<>There may be a Tenant in the unit.<br />If issues, first contact the Owner  <br />or HOA Management {phonetocall}</>);
+      }
+      if (oktoaddobj.msgType === 7) {
+        msg = (<>Owner's can only have one tenant</>);
+      }
+       if (oktoaddobj.msgType === 10) {
+        msg = (<>The Day Pass <br />Start Date and End Date<br /> must be the same.</>);
+      }
+       if (oktoaddobj.msgType === 11) {
+        msg = (<>There may be an Owner in the unit.<br />If issues, first contact your rental manager <br />or HOA Management.</>);
+      }
+       if (oktoaddobj.msgType === 12) {
+        msg = (<>There is an Owner in the unit.<br />If issues, first contact your HOA Management.</>);
+      }
+       if (oktoaddobj.msgType === 13) {
+        msg = (<>There may be an Owner in the unit.<br />If issues, first contact your rental manager <br />or HOA Management.</>);
+      }
+        if (oktoaddobj.msgType === 14) {
+        msg = (<>The Owner may only have<br /> {maxactiveallowed} <br /> Tenant vehicle templates.<br /> If issues, please contact your Owner <br />or HOA Management.</>);
+      }
+       if (oktoaddobj.msgType === 15) {
+        msg = (<>There may be an Owner <br />or Tenant in the unit.<br />If issues, first contact your rental manager <br />or HOA Management.</>);
+      }
+
     }
+
+    //   if (role === 'owner') {
+    //      oktoaddobj = okToActivateOwnerVehicle(formData, vehicles, role, unitOwner, vehid, stateUnit, createdfrom, pincodeAction);
+    if (!oktoaddobj.oktoadd) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Validation Error",
+        message: msg,
+        confirmText: "OK",
+        onConfirm: () => {
+          setModal(prev => ({ ...prev, isOpen: false }))
+        }
+      });
+      return;
+    } else {
+      rpflag = oktoaddobj.rpflag; //0;
+    }
+
+
+    //   }
+    // if (role === 'renter') {
+    //   oktoaddobj = okToActivateRenterVehicle(formData, vehicles, role, unitOwner, vehid, stateUnit, createdfrom, pincodeAction);
+    //   rpflag = oktoaddobj.rpflag;
+    // }
+
+
+
 
     setFormSubmitting(true);
 
+    let vehcbt = "";
+    let vehcot = "";
 
+    let cv = oktoaddobj.currentVehicle;
+    if (cv !== null) {
+      vehcbt = cv.createdbytype;
+      vehcot = cv.carownertype;
+    }
+
+    let multidayveh = 0;
+    if (formData.enddate > formData.startdate && formData.carownertype === 'dayuseonly') {
+     // JJVFIX. do not set multiday multidayveh = 1;
+    }
+
+    //console.log('formData is',formData)
+
+    // JJVFIX
     try {
       // Prefer the user associated with the unit, fallback to logged in user (e.g. admin or owner creating for themselves)
       let oid = userIdForUnit || (loggedInUser ? loggedInUser._id : null);
-      
+      let cbt = "other";
+      if (createdfrom === "ownervehicles") {
+        cbt = "owner";
+      } else {
+        if (vehcbt === "owner") {
+          cbt = "owner";
+        }
+      }
+
+      // if they use a daypass template it goes into the other 
+      // bucket and gets zapped and removed from display after day has passed
+      if (role === "" && vehcot === 'dayuseonly') {
+        // cbt = 'other'
+      }
+
+      // isModifyMode is in there in case an admin creates a new record which an admin cannot do at this time
+
+
       const vehiclePayload = {
         ...formData,
         hoaid: hoaId,
         ownerid: oid,
-        requires_payment: rpflag
+        requires_payment: rpflag,
+        createdbytype: cbt,
+        ...(!isModifyMode || logonType !== 'admin' ? { createdbyrole: logonType } : {}),
+        multiday: multidayveh
+
+        // ...(!isModifyMode && {
+        //   pin_code_value: createdfrom === "rentervehicles" ? pincodeValue : "",
+        //   pin_code_action: createdfrom === "rentervehicles" ? pincodeAction : "standard"
+        // })
       };
-      console.log("Submitting vehiclePayload:", isModifyMode,vehiclePayload);
+
+       //  console.log('VD THE VEHICLE CREATION PAYLOAD IS ',vehiclePayload)
 
       if (isModifyMode) {
+        // console.log('we are modifying a vehicle')
         const response = await axios.put(`/vehicles/${vehid}`, vehiclePayload);
 
         if (response.status === 200) {
@@ -458,9 +976,9 @@ export default function VehicleDetails() {
         }
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.errors?.[0]?.message || 
-                          err.response?.data?.message || 
-                          err.message;
+      const errorMessage = err.response?.data?.errors?.[0]?.message ||
+        err.response?.data?.message ||
+        err.message;
 
       setModal({
         isOpen: true,
@@ -525,19 +1043,23 @@ export default function VehicleDetails() {
           borderRadius: "8px",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)"
         }}>
-          <h2 style={{ color: "#333", marginTop: 0 }}>
+          <h2 style={{ color: "#333", marginTop: 0, marginBottom: "10px" }}>
             {pageTitle}
           </h2>
           <form onSubmit={handleFormSubmit}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px" }}>
+            <div className="vehicle-details-grid">
               {/* Owner Information */}
-              <div >
-                <h3 style={{ color: "#1976d2", margin: "10px" }}>Owner</h3>
+
+
+              {/* <h3 style={{ color: "#1976d2", margin: "10px" }}>Owner</h3> */}
+              <fieldset className="input-group">
+                <legend style={{ color: "#1976d2", marginBottom: "5px" }}><b>Owner</b></legend>
 
                 <div style={{ marginBottom: "15px" }}>
                   <label className="input-label">
                     First Name *
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     name="carowner_fname"
@@ -564,6 +1086,7 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Phone *
                   </label>
+
                   <input className="standardinput"
                     type="tel"
                     name="carownerphone"
@@ -573,79 +1096,126 @@ export default function VehicleDetails() {
                   />
                 </div>
 
-
-
                 <div style={{ marginBottom: "15px" }}>
-                  <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-                    Owner Type
-                  </label>
-                  <select
-                    name="carownertype"
-                    value={formData.carownertype}
-                    onChange={handleFormChange}
-                    style={{
-                      width: "100%",
-                      padding: "10px",
-                      borderRadius: "4px",
-                      border: "1px solid #ccc",
-                      boxSizing: "border-box"
-                    }}
-                  >
-                    {role !== 'renter' && (
-                      <>
-                       {/* <option value="">---</option> */}
-                        <option value="owner">Owner</option>
-                        <option value="family">Family</option>
-                        <option value="friend">Friend</option>
-                      </>
-                    )}
-                    {role === 'renter' && (
-                      <>
-                       {/* <option value="">---</option> */}
-
-                      <option value="renter">Renter</option>
-                      </>
-                    )}
-                  </select>
-                </div>
-
-                <div style={{marginLeft:"5px",fontSize:"10pt"}}>
-                {formData.unitnumber}
-                </div>
-
-                 <input
-                  type="hidden"
-                  name="unitnumber"
-                  value={formData.unitnumber}
-                />
-                {/* the hidden filed will have the value for for unit number */}
-
-                {/* <div style={{ marginBottom: "0px" }}>
                   <label className="input-label">
-                    Unit Number *
+                    Company
                   </label>
                   <input className="standardinput"
                     type="text"
-                    name="unitnumber"
-                    value={formData.unitnumber}
+                    name="company"
+                    value={formData.company}
                     onChange={handleFormChange}
-                    required
                   />
-                </div> */}
 
 
-              </div>
+                </div>
 
-              <div>
-                <h3 style={{ color: "#1976d2", margin: "10px" }}>Registration</h3>
 
-              
+
+
+
+                <div style={{ marginBottom: "15px" }}>
+                  <label className="input-label">
+                    Parking Type
+                  </label>
+
+
+
+
+
+                  {createdfrom === "ownervehicles" && (formData.carownertype === 'dayuseonly' || formData.carownertype === 'renter') && (
+                    <div style={{ fontWeight: "normal" }}>
+                      <div style={{ marginLeft: "12px", marginTop: "15px" }}>
+                        {formData.carownertype === 'dayuseonly' ? 'DAY PASS' : formData.carownertype === 'renter' ? 'RENTER' : formData.carownertype?.toUpperCase()}
+                      </div>
+
+                    </div>
+                  )
+                  }
+                   {createdfrom === "rentervehicles" && (formData.carownertype === 'dayuseonly' || formData.carownertype === 'renter') && (
+                    <div style={{ fontWeight: "normal" }}>
+                      <div style={{ marginLeft: "12px", marginTop: "15px" }}>
+                        {formData.carownertype === 'dayuseonly' ? 'DAY PASS' : formData.carownertype === 'renter' ? 'RENTER' : formData.carownertype?.toUpperCase()}
+                      </div>
+
+                    </div>
+                  )
+                  }
+                  {createdfrom !== "rentervehicles" && formData.carownertype !== 'dayuseonly' && formData.carownertype !== 'renter' && (
+                    <select
+                      className="standardselect100"
+                      name="carownertype"
+                      value={formData.carownertype}
+                      onChange={handleFormChange}
+                      disabled={isModifyMode || createdfrom === "rentervehicles"}
+                    >
+                      <option value="" >Select owner type</option>
+                      {vehicleOwnerTypeAry.map(type => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+
+                  {/* {createdfrom === "ownervehicles" && (
+                    <select
+                      className="standardselect100"
+                      name="carownertype"
+                      value={formData.carownertype}
+                      onChange={handleFormChange}
+                     
+                    >
+                      <option value="" >Select owner type</option>
+                      {vehicleOwnerTypeAry.map(type => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                   {createdfrom === "rentervehicles" && (
+                    <select
+                      className="standardselect100"
+                      name="carownertype"
+                      value={formData.carownertype}
+                      onChange={handleFormChange}
+                      // disabled={isModifyMode || createdfrom === "rentervehicles"}
+                    >
+                     
+                      {renterOwnerTypeAry.map(type => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  )} */}
+
+
+
+
+
+
+                </div>
+
+
+              </fieldset>
+
+
+
+              {/* <h3 style={{ color: "#1976d2", margin: "10px" }}>Registration</h3> */}
+              <fieldset className="input-group">
+                <legend style={{ color: "#1976d2", marginBottom: "5px" }}><b>Registration</b></legend>
+
+
 
 
                 <div style={{ marginBottom: "15px" }}>
                   <label className="input-label">
                     License Plate *
                   </label>
+
 
                   <input className="standardinput"
                     type="text"
@@ -662,6 +1232,7 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Plate State *
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     maxLength={2}
@@ -673,21 +1244,22 @@ export default function VehicleDetails() {
                   />
                 </div>
 
-                  <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px" }}>
                   <label className="input-label">
                     Vehicle Type
                   </label>
-                  <select className="xxxstandardinput"
+
+                  <select className="standardselect100"
                     name="vehicle_type"
                     value={formData.vehicle_type}
                     onChange={handleFormChange}
-                    style={{
-                      width: "100%",
-                      padding: "10px",
-                      borderRadius: "4px",
-                      border: "1px solid #ccc",
-                      boxSizing: "border-box"
-                    }}
+                  // style={{
+                  //   width: "100%",
+                  //   padding: "10px",
+                  //   borderRadius: "4px",
+                  //   border: "1px solid #ccc",
+                  //   boxSizing: "border-box"
+                  // }}
 
                   >
                     <option value="">Select Type</option>
@@ -699,19 +1271,32 @@ export default function VehicleDetails() {
                   </select>
                 </div>
 
+                <div style={{ marginBottom: "15px" }}>
+                  <label className="input-label">
+                    Unit
+                  </label>
+
+                  <input className="standardinput"
+                    type="text"
+                    name="unitnumber"
+                    value={formData.unitnumber}
+                    onChange={handleFormChange}
+                    disabled
+                  />
+                </div>
+
+              </fieldset>
 
 
-
-              </div>
 
 
 
               {/* License Plate & Status */}
-              <div>
-                <h3 style={{ color: "#1976d2", margin: "10px" }}>Vehicle</h3>
+              {/* <h3 style={{ color: "#1976d2", margin: "10px" }}>Vehicle</h3> */}
 
 
-
+              <fieldset className="input-group">
+                <legend style={{ color: "#1976d2", marginBottom: "5px" }}><b>Vehicle</b></legend>
 
 
 
@@ -720,12 +1305,12 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Make *
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     name="make"
                     value={formData.make}
                     onChange={handleFormChange}
-                    required
                   />
                 </div>
 
@@ -733,6 +1318,7 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Model
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     name="model"
@@ -744,6 +1330,7 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Color
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     name="color"
@@ -756,6 +1343,7 @@ export default function VehicleDetails() {
                   <label className="input-label">
                     Year
                   </label>
+
                   <input className="standardinput"
                     type="text"
                     name="year"
@@ -764,53 +1352,136 @@ export default function VehicleDetails() {
                   />
                 </div>
 
+              </fieldset>
 
-
-              </div>
 
 
               {/* Vehicle Information */}
-              <div>
-                <h3 style={{ color: "#1976d2", margin: "10px" }}>Stay</h3>
+
+              <fieldset className="input-group">
+                <legend style={{ color: "#1976d2", marginBottom: "5px" }}><b>Stay</b></legend>
+
 
 
                 <div style={{ marginBottom: "15px" }}>
                   <label className="input-label">
                     Check In
                   </label>
-                  <input className="standardinput"
+
+                  <input className="input-date2"
                     type="date"
                     name="startdate"
                     // value={new Date(formData.startdate).toISOString().substring(0, 10)}
                     value={formData.startdate}
-
-
                     onChange={handleFormChange}
+                    disabled={disableInDateField}
                   />
                 </div>
 
 
 
-                <div style={{ marginBottom: "0px" }}>
+                <div style={{ marginBottom: "15px" }}>
                   <label className="input-label">
                     Check Out
                   </label>
-                  <input className="standardinput"
+                  <input className="input-date2"
                     type="date"
                     name="enddate"
                     value={formData.enddate}
                     onChange={handleFormChange}
+                    disabled={disableOutDateField}
                   />
+                </div>
+                {/* <div className="unit-checkbox-row">
+                  <input
+                    type="checkbox"
+                    id="vehicle-multiday"
+                    name="multiday"
+                    checked={formData.multiday === 1}
+                    onChange={handleFormChange}
+                    style={{ width: "18px", height: "18px", cursor: "pointer" }}
+
+
+                  />
+                  <label className="input-label" htmlFor="vehicle-multiday">Multiple Days</label>
+                </div> */}
+
+                <div className="unit-checkbox-row">
+                  <input
+                    type="checkbox"
+                    id="vehicle-handicapped"
+                    name="handicapped"
+                    checked={formData.handicapped === 1}
+                    onChange={handleFormChange}
+                    style={{ width: "18px", height: "18px", cursor: "pointer" }}
+
+
+                  />
+                  <label className="input-label" htmlFor="vehicle-handicapped">Handicapped</label>
                 </div>
 
 
-              </div>
+                {/* <div style={{ marginBottom: "15px", display: "invisible" }}>
+                  <label className="input-label" htmlFor="vehicle-pin-code">
+                    PIN Code
+                  </label>
+                  <input className="standardinput"
+                    id="vehicle-pin-code"
+                    type="text"
+                    value={isModifyMode ? vehicle?.pin_code_value ?? "" : createdfrom === "rentervehicles" ? pincodeValue ?? "" : ""}
+                    readOnly
+                    disabled
+                  />
+                </div>
+
+                <div>
+                  <label className="input-label" htmlFor="vehicle-pin-action">
+                    PIN Code Action
+                  </label>
+                  <input className="standardinput"
+                    id="vehicle-pin-action"
+                    type="text"
+                    value={isModifyMode ? vehicle?.pin_code_action ?? "" : createdfrom === "rentervehicles" ? pincodeAction ?? "" : "standard"}
+                    readOnly
+                    disabled
+                  />
+                </div> */}
+              </fieldset>
+
+
 
 
 
             </div>
 
+            {/* JJVFIX  check box disabled*/}
+
             <div style={{ marginTop: "20px" }}>
+
+              {/* <input className="checkboxhide"
+                  type="checkbox"
+                  id="vehicle-day-use-only"
+                  name="day_use_only"
+                  checked={formData.day_use_only === 1}
+                  onChange={handleFormChange}
+                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                  disabled={true}
+                /> */}
+
+
+              <div className="unit-checkbox-row">
+                <input className="checkboxhide"
+                  type="checkbox"
+                  id="vehicle-day-use-only"
+                  name="day_use_only"
+                  checked={formData.day_use_only === 1}
+                  onChange={handleFormChange}
+                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                  disabled={true}
+                />
+                {/* <label className="input-label" htmlFor="vehicle-day-use-only">Day Pass</label> */}
+              </div>
+
               <div style={{ marginBottom: "15px", display: "flex", alignItems: "center", gap: "10px" }}>
                 <input
                   type="checkbox"
@@ -819,22 +1490,7 @@ export default function VehicleDetails() {
                   onChange={handleTermsAcknowledged}
                   style={{ width: "18px", height: "18px", cursor: "pointer" }}
                 />
-                {/* <label htmlFor="termsCheckbox" style={{ margin: 0, cursor: "pointer", color: "#666" }}>
-                  I have read and acknowledge the{" "}
-                  <a
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate(`/${hoaId}/terms-and-conditions`, {
-                        state: {
-                          role: role,
-                        }
-                      });
-                    }}
-                    href="#"
-                    style={{ color: "#1976d2", textDecoration: "underline", cursor: "pointer" }}>
-                    Terms and Conditions
-                  </a>
-                </label> */}
+
 
                 <label htmlFor="termsCheckbox" style={{ margin: 0, cursor: "pointer", color: "#666" }}>
                   I have read and acknowledge the{" "}
@@ -884,7 +1540,7 @@ export default function VehicleDetails() {
               <div className="button-grid">
                 <button className="btn btn-primary"
                   type="submit"
-                  disabled={formSubmitting || !termsAcknowledged}
+                  disabled={formSubmitting || !termsAcknowledged || role==='xadmin'}
                 >
                   {formSubmitting ? (isModifyMode ? "Updating..." : "Creating...") : (isModifyMode ? "Update" : "Create")}
                 </button>
@@ -895,6 +1551,7 @@ export default function VehicleDetails() {
                 >
                   Cancel
                 </button>
+                {/* {isModifyMode && localStorage.getItem('logonType') !== 'tenant' && ( */}
                 {isModifyMode && (
                   <button className="btn btn-danger"
                     type="button"
@@ -915,7 +1572,9 @@ export default function VehicleDetails() {
                 <button>one</button>
                 <button>two</button>
                 <button>three</button>
-              </div> */}
+              </div>
+              || loggedInUser.role === 'rentalmanager'
+              */}
             </div>
           </form>
         </div>

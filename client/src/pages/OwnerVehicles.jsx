@@ -1,20 +1,26 @@
 import React, { use, useEffect, useState } from "react";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useHoa } from "../context/HoaContext";
 import { useError } from "../context/ErrorContext";
 import { useLoggedInUser } from "../hooks/useLoggedInUser";
 import axios from "../services/api";
 import DashboardNavbar from "../components/DashboardNavbar";
-import VehiclesGrid from "../components/VehiclesGrid";
 import VehiclesGridPhone from "../components/VehiclesGridPhone";
 import VehiclesTableUpdate from "../components/VehiclesTableUpdate";
-import { getVehicleActiveStatusBoolean, utcDateOnly } from "../utils/vehicleHelpers";
+import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
+import { doesUnitHaveDayUse } from "../utils/unitHelpers";
+import { getHoaDayUseOnlyVehicles,getHoaActiveDayUseOnlyVehicles } from "../utils/hoaHelpers";
+
 import ModalAlert from "../components/ModalAlert";
 import { getAWSResource } from "../utils/awsHelper";
+import { vehicleMessageHelper } from "../utils/vehicleMessageHelper";
+
 
 
 export default function OwnerVehicles() {
-  const { hoaId } = useParams();
+  const { hoaId, role: routeRole } = useParams();
   const navigate = useNavigate();
   const { hoa, loading, error, fetchHoaById } = useHoa();
   const { setAppError } = useError();
@@ -26,20 +32,50 @@ export default function OwnerVehicles() {
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
   const [role, setRole] = useState(null);
   const [ownerId, setOwnerId] = useState(null);
-  const [filterType, setFilterType] = useState("owner");
-  const [filterDate, setFilterDate] = useState("");
-  const [allVehicles, setAllVehicles] = useState([]);
+  const [filterType, setFilterType] = useState("all");
+  const [plateSearch, setPlateSearch] = useState("");
+  const [unitSearch, setUnitSearch] = useState("");
+//  const [filterDate, setFilterDate] = useState("");
+ // const [allRawVehicles, setAllRawVehicles] = useState([]);
+ // const [allVehicles, setAllVehicles] = useState([]);
+//  const [allActiveCount, setAllActiveCount] = useState(0);
+//  const [allActiveVehicles, setAllActiveVehicles] = useState([]);
   const [isVisible, setIsVisible] = useState(false);
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const [showTable, setShowTable] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-   const [showUnitId, setShowUnitId] = useState("");
+  const [showUnitId, setShowUnitId] = useState("");
+  const [unitForOwner, setUnitForOwner] = useState(null);
+//  const [logonType, setLogonType] = useState("owner");
+// const [activeVehicles, setActiveVehicles] = useState(0);
+  const [disableAddButton, setDisableAddButton] = useState(false);
+  const [maxDaypassTemplates, setMaxDaypassTemplates] = useState(2);
+  const [countOtherExpired, setCountOtherExpired] = useState(0);
+  const [overActiveLimitMsg, setOverActiveLimitMsg] = useState(null);
+  const [rawVehicles, setRawVehicles] = useState([]);
+
+
+  // const vehicleOwnerTypeAry =
+  //   [
+  //     { value: 'owner', label: 'Owner' },
+  //     { value: 'friend', label: 'Friend/Family' },
+  //     { value: 'tenant', label: 'Tenant' },
+  //     { value: 'dayuseonly', label: 'Day Pass' }
+  //   ]
+  const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
+  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  vehicleOwnerTypeAry.some(type => type.value === filterType)
+    ? filterType
+    : vehicleOwnerTypeAry[0]?.value ?? "all";
+
+   //  console.log('activeFilterType',activeFilterType)
+
+
+  const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 
 
   useEffect(() => {
     if (userLoading) {
-      // console.log("OwnerVehicles.jsx userLoading is true")
       return; // Still loading, wait
     }
     // console.log("Token:", localStorage.getItem("token"));
@@ -47,18 +83,46 @@ export default function OwnerVehicles() {
       setRole(loggedInUser.role);
       setOwnerId(loggedInUser._id);
       setShowUnitId(loggedInUser.unitnumber);
-     //  console.log("OwnerVehicles.jsx loggedInUser:", loggedInUser);
-      //  console.log("OwnerVehicles.jsx loggedInUser unit:", loggedInUser.unitnumber);
+    //  setLogonType(localStorage.getItem('logonType'));
+    //  console.log('localStorage.getItem(logonType)',localStorage.getItem('logonType'))
+      if (localStorage.getItem('logonType') === 'tenant') {
+        setDisableAddButton(true)
+      }
+
+
     } else {
       console.log("owner vehicles loggedInUser is null")
     }
   }, [loggedInUser, userLoading]);
 
   useEffect(() => {
-    //   console.log("Vehicles.jsx role:", role);
-    //   console.log("Vehicles.jsx ownerId:", ownerId);
+    if (userLoading || !hoaId || !loggedInUser?.unitnumber) {
+      setUnitForOwner(null);
+      return;
+    }
+
+    let cancelled = false;
+    const fetchUnit = async () => {
+      try {
+        const response = await axios.get(`/units/${encodeURIComponent(hoaId)}/${encodeURIComponent(loggedInUser.unitnumber)}`);
+        if (!cancelled) {
+          // console.log('the unit is',response.data)
+          setUnitForOwner(response.data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setUnitForOwner(null);
+          console.error("Error fetching unit:", err);
+        }
+      }
+    };
+
+    fetchUnit();
+    return () => { cancelled = true; };
+  }, [hoaId, userLoading, loggedInUser?.unitnumber]);
+
+  useEffect(() => {
     if (userLoading) {
-      //console.log("2nd effect OwnerVehicles.jsx userLoading is true")
       return; // Still loading, wait
     }
     let qry = "";
@@ -66,38 +130,132 @@ export default function OwnerVehicles() {
       const fetchVehicles = async () => {
         try {
           setVehiclesLoading(true);
-          qry = `/vehicles/${hoaId}/allvehicles/${ownerId}`
-          //   console.log("OwnerVehicles.jsx qry:", qry);
-          if (role === "admin" || role === "manager") {
 
+          // we get all vehicles for the unit not just the ownerid
+          qry = `/vehicles/${hoaId}/allvehicles/${showUnitId}`
+          //   console.log("OwnerVehicles.jsx qry:", qry);
+          if (role === "admin") {
             qry = `/vehicles/adminvehicles/${hoaId}`
           }
 
-          //    console.log("OwnerVehicles.jsx qry:", qry);
           const response = await axios.get(qry);
-          //   console.log("fetchVehicles client received:", response.data.length)
-          const updatedVehicles = response.data.map(v => ({
+          const responseData = response.data;
+
+          const rawVehiclesWithStatus = responseData.map(v => ({
             ...v,
             calculatedActiveFlag: getVehicleActiveStatusBoolean(v)
           }));
 
-          //  console.log("updatedVehicles client received:", updatedVehicles.length)
+          setRawVehicles(rawVehiclesWithStatus);
 
-          updatedVehicles.sort((a, b) => {
-            let valueA, valueB;
-            valueA = a.calculatedActiveFlag || "";
-            valueB = b.calculatedActiveFlag || "";
-            return String(valueB).localeCompare(String(valueA));
-          });
+          // console.log('vehicles from fetchVehicles',rawVehiclesWithStatus)
 
-          //console.log("updatedVehicles length about to set", updatedVehicles.length)
+          const veh_grp_ary = getVehicleTypeGroups(responseData);
+          //  console.log('FV 140 veh_grp_ary',veh_grp_ary)
 
-          setVehicles(updatedVehicles);
-          setAllVehicles(updatedVehicles);
+          setCountOtherExpired(veh_grp_ary.otherexpiredvehs.count)
+
+          //     console.log('ALL VEHICLES IN UNIT',responseData);
+
+          // const updatedVehicles = responseData.filter(v => {
+          //   return v.carownertype !== 'renter';
+          // }).map(v => ({
+          //   ...v,
+          //   calculatedActiveFlag: getVehicleActiveStatusBoolean(v)
+          // }));
+
+          const todayStr = formatLocalDate(new Date());
+
+          // this does not filter anything
+          // const rawvehicles = responseData
+          // .filter(v => {
+          //   return true; //v.carownertype !== 'renter';
+          // }).map(v => ({
+          //   ...v,
+          //   calculatedActiveFlag: getVehicleActiveStatusBoolean(v)
+          // }));
+
+          // const rawvehicles = responseData
+          //   .filter(v => v.createdbytype !== 'other' || !['dayuseonly', 'renter'].includes(v.carownertype) || !v.enddate || v.enddate >= todayStr)
+          //   .map(v => ({
+          //     ...v,
+          //     calculatedActiveFlag: getVehicleActiveStatusBoolean(v)
+          //   }));
+
+
+          // this clears out all dayuseonly and renter records that were created on nonowner (other) side
+          const rawvehicles = responseData
+            .filter(v => {
+              const isExpiredOtherVehicle = v.createdbytype === 'other' &&
+                ['dayuseonly', 'renter'].includes(v.carownertype) &&
+                v.enddate && v.enddate < todayStr;
+              return !isExpiredOtherVehicle;
+            })
+            .map(v => ({
+              ...v,
+              calculatedActiveFlag: getVehicleActiveStatusBoolean(v)
+            }));
+
+
+ //console.log('vehicles from fetchVehicles rawvehicles',rawvehicles)
+
+
+        //  setAllRawVehicles(rawvehicles);
+
+          //  console.log('rawvehicles', rawvehicles);
+         // let gpa = getVehicleTypeGroups(rawvehicles);
+          //  console.log('gpa', gpa)
+
+        //  let activeVehicles = rawvehicles.filter(v => v.calculatedActiveFlag === true);
+          //   console.log('activeVehicles', activeVehicles);
+        //  setAllActiveCount(activeVehicles.length);
+        //  setAllActiveVehicles(activeVehicles);
+
+          const updatedVehicles = [...rawvehicles];
+
+
+
+          // console.log('updatedVehicles vehicles', updatedVehicles);
+          let updatedVehicles2 = [...updatedVehicles];
+
+
+        //  if (role === 'tenant') {
+            // or whatever 
+            // updatedVehicles2 = updatedVehicles.filter(v => v.carownertype === "tenant" || v.carownertype === "friend");
+         //   updatedVehicles2 = updatedVehicles.filter(v => v.carownertype === "tenant");
+       //   }
+
+         // let updatedVehicles3 = [...updatedVehicles2]
+
+
+        //  setActiveVehicles(updatedVehicles3);
+          // keep vehicles in order
+          // updatedVehicles2.sort((a, b) => {
+          //   let valueA, valueB;
+          //   valueA = a.calculatedActiveFlag || "";
+          //   valueB = b.calculatedActiveFlag || "";
+          //   return String(valueB).localeCompare(String(valueA));
+          // });
+
+          // console.log('updatedVehicles3', updatedVehicles3);
+          // console.log('WE ARE ABOUT TO SET-ALL-VEHICLES updatedVehicles.  these are vehicles sans renter.  FOR NOW USE RAWVEHICLES',rawvehicles)
+
+          //  setAllVehicles(updatedVehicles);
+
+       //   setAllVehicles(rawvehicles);
+         // setVehicles(rawVehiclesWithStatus)
+          if (role === "xadmin") {
+             setVehicles(rawVehiclesWithStatus)
+          //   console.log('rawVehiclesWithStatus',rawVehiclesWithStatus)
+          } else {
+             setVehicles(rawvehicles)
+         //     console.log('rawvehicles',rawvehicles)
+
+          }
           setVehiclesError(null);
         } catch (err) {
           setVehiclesError(err.message || "Failed to load vehicles");
-          console.error("Error fetching vehicles:", err);
+          //  console.error("Error fetching vehicles:", err);
         } finally {
           setVehiclesLoading(false);
         }
@@ -105,23 +263,121 @@ export default function OwnerVehicles() {
 
       fetchVehicles();
     }
-  }, [hoaId, ownerId]);
+  }, [hoaId, ownerId, role]);
 
-  useEffect(() => {
-    if (allVehicles.length > 0) {
-      const today = new Date();
-      const oneYearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
-      //const formattedDate = oneYearAgo.toISOString().split('T')[0];
-      const formattedDate = utcDateOnly(oneYearAgo);
-      setFilterDate(formattedDate);
-    }
-  }, [allVehicles]);
+  // useEffect(() => {
+  //   const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
+  //   console.log('allActiveCount',allActiveCount)
+  //   console.log(' veh_grp_ary.allactivevehs.count', veh_grp_ary.allactivevehs.count)
+  //   if (role === "admin" || vehiclesLoading || unitForOwner?.hoaid !== hoaId || unitForOwner?.unitnumber !== loggedInUser?.unitnumber) {
+  //     setOverActiveLimitMsg(null);
+  //     return;
+  //   }
+  //   setOverActiveLimitMsg(allActiveCount - veh_grp_ary.dayusemultivehs.count > Number(unitForOwner.parking_allowed_owner)
+  //     ? <>The active vehicle count: {allActiveCount}<br />is over your limit: {unitForOwner.parking_allowed_owner}</>
+  //     : null);
+  // }, [role, vehiclesLoading, unitForOwner, hoaId, loggedInUser?.unitnumber, allActiveCount]);
 
-  useEffect(() => {
-    if (allVehicles.length > 0) {
-      handleFilterApply();
+useEffect(() => {
+    const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
+    if (role === "admin" || vehiclesLoading || unitForOwner?.hoaid !== hoaId || unitForOwner?.unitnumber !== loggedInUser?.unitnumber) {
+      setOverActiveLimitMsg(null);
+      return;
     }
-  }, [allVehicles, filterType, filterDate]);
+    //  console.log(' veh_grp_ary.allactivevehs.count', veh_grp_ary.allactivevehs.count)
+    //  console.log(' veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
+    //  console.log('unitForOwner.parking_allowed_owner', unitForOwner.parking_allowed_owner)
+
+ //   let duva = 0;
+
+      // getHoaDayUseOnlyVehicles(hoaId)
+      //   .then(dayUseVehicles => {
+      //     console.log('day count from hoa helper', dayUseVehicles.length)})
+      //   .catch(error => console.error('Error fetching HOA day-use vehicles:', error));
+
+      getHoaActiveDayUseOnlyVehicles(hoaId)
+        .then(dayUseVehicles => {
+          const duova = dayUseVehicles.length;
+       //   console.log('active day count from hoa helper', dayUseVehicles.length)
+          if (duova >= hoa.daypasses_allowed_hoa) {
+             setOverActiveLimitMsg(<>We are over the<br />HOA day pass limit of {hoa.daypasses_allowed_hoa}</>)
+          }
+        })
+        .catch(error => console.error('Error fetching HOA day-use vehicles:', error));
+
+
+     //  console.log('hoa.daypasses_allowed_hoa',hoa.daypasses_allowed_hoa) 
+
+
+    // setOverActiveLimitMsg(veh_grp_ary.allactivevehs.count - veh_grp_ary.dayusemultivehs.count > Number(unitForOwner.parking_allowed_owner)
+    //   ? <>The active vehicle count: {veh_grp_ary.allactivevehs.count}<br />is over your limit: {unitForOwner.parking_allowed_owner}</>
+    //   : null);
+  }, [role, vehiclesLoading, unitForOwner, hoaId, loggedInUser?.unitnumber, rawVehicles]);
+
+
+
+  const unitQuery = unitSearch.trim().toLowerCase();
+  const plateQuery = plateSearch.trim().toLowerCase();
+
+
+  // JJVFIX not sure what happens here not filtering out renters for admin
+  // this will not show the renter vehicles in the display
+
+
+
+  // const filteredVehicles = loggedInUser?.role === "admin"
+  //   ? handleFilterApply(vehicles, activeFilterType, vehicleOwnerTypeAry).filter(vehicle =>
+  //     String(vehicle.plate ?? "").toLowerCase().includes(plateQuery) &&
+  //     String(vehicle.unitnumber ?? "").toLowerCase().includes(unitQuery)
+  //   )
+  //   : loggedInUser?.role === "tenant"
+  //     ? vehicles.filter(v => v.createdbyrole === "tenant" || v.carownertype === "tenant")
+  //     : loggedInUser?.role === "rentalmanager"
+  //       ? vehicles.filter(v => v.carownertype !== "renter" && v.createdbyrole !== "tenant" && v.createdbyrole !== "")
+  //       : vehicles;
+
+   const filteredVehicles = loggedInUser?.role === "admin"
+    ? handleFilterApply(vehicles, activeFilterType, vehicleOwnerTypeAry).filter(vehicle =>
+      String(vehicle.plate ?? "").toLowerCase().includes(plateQuery) &&
+      String(vehicle.unitnumber ?? "").toLowerCase().includes(unitQuery)
+    )
+    : loggedInUser?.role === "tenant"
+      ? vehicles.filter(v => v.createdbyrole === "tenant" || v.carownertype === "tenant")
+      : loggedInUser?.role === "rentalmanager"
+        ? vehicles.filter(v => v.carownertype !== "renter" && v.createdbyrole !== "tenant" && v.createdbyrole !== "")
+        : loggedInUser?.role === "owner"
+          ? vehicles.filter(v => v.carownertype !== "renter")
+          : []
+
+  //.filter(v => v.carownertype !== "renter")
+  //    const filteredVehicles = loggedInUser?.role === "admin"
+  // ? vehicles.filter(vehicle =>
+  //   String(vehicle.plate ?? "").toLowerCase().includes(plateQuery) &&
+  //   String(vehicle.unitnumber ?? "").toLowerCase().includes(unitQuery)
+  // )
+  // : loggedInUser?.role === "tenant"
+  //   ? vehicles.filter(v => v.createdbyrole === "tenant")
+  //   : vehicles.filter(v => v.carownertype !== "renter");
+
+  //console.log('filtered vehicles should be all of them in vehicles sans the renter vehicles', filteredVehicles)
+
+  // useEffect(() => {
+  //   setVehicles(handleFilterApply(allVehicles));
+  // }, [allVehicles, filterType]);
+  //? vehicles.filter(v => v.carownertype === "tenant" ||  v.createdbyrole === "tenant")
+  //: vehicles.filter(v => v.carownertype !== "renter" && v.createdbyrole !== "tenant" &&  v.createdbytype !== "other");
+  //&&  v.createdbyrole !== "tenant"
+  // &&  v.createdbyrole !== "tenant" &&  v.createdbyrole !== ""
+
+  // for default use
+  //   &&  v.createdbyrole !== "tenant" &&  v.createdbyrole !== ""
+  //filter(v => v.carownertype !== "renter")
+
+  // useEffect(() => {
+  //   setVehicles(allVehicles);
+  // }, [allVehicles]);
+
+
 
 
   if (loading) {
@@ -177,104 +433,229 @@ export default function OwnerVehicles() {
     setVehicles(sorted);
   };
 
-  const handleFilterApply = () => {
-    let filtered = [...allVehicles];
-    //  console.log("ENTRY **** FILTER APPLIED LEN",filterType,filtered.length)
-    if (filterType === "owner") {
-      filtered = filtered.filter(v => v.carownertype === "owner" || v.carownertype === "friend" || v.carownertype === "family");
-    } else if (filterType === "renter") {
-      filtered = filtered.filter(v => v.carownertype === "renter");
-    }
-    // if (filterDate) {
-    //   const filterDateObj = filterDate;
-    //   filtered = filtered.filter(v => {
-    //     const checkoutDate = v.enddate;
-    //     return checkoutDate >= filterDateObj;
-    //   });
-    // }
-
-    // why was this put in ?
-    // if (filterDate && filterType === "renter") {
-    //   const filterDateObj = filterDate;
-    //   filtered = filtered.filter(v => {
-    //     const checkoutDate = v.enddate;
-    //     return checkoutDate >= filterDateObj;
-    //   });
-    // }
-    //  console.log("FILTER APPLIED LEN",filterType,filtered.length)
-    setVehicles(filtered);
-  };
-
-  const handleDetailsClick = (vehicle) => {
+  const handleDetailsClick = async (vehicle) => {
 
     const vid = vehicle._id;
     const uid = vehicle.unitnumber;
-    //  console.log('ov handle details click vehicle:', vehicle.carownertype);
-    if (vehicle.carownertype === "renter" && loggedInUser.role !== "admin") {
+
+    try {
+
+      //  console.log('ov handle details click vehicle:', vehicle.carownertype);
+      // editing allowed for all
+      // if (vehicle.carownertype === "renter" && loggedInUser.role !== "admin") {
+      //   setModal({
+      //     isOpen: true,
+      //     type: "alert",
+      //     title: "Validation Error",
+      //     message: `Owners cannot modify renter vehicles.`,
+      //     confirmText: "OK",
+      //     onConfirm: () => {
+      //       setModal(prev => ({ ...prev, isOpen: false }));
+      //     },
+      //   });
+      //   return;
+      // }
+
+      //  if (loggedInUser.role === "rentalmanager") {
+      //   setModal({
+      //     isOpen: true,
+      //     type: "alert",
+      //     title: "Validation Error",
+      //     message: `Rental Managers cannot modify vehicles.`,
+      //     confirmText: "OK",
+      //     onConfirm: () => {
+      //       setModal(prev => ({ ...prev, isOpen: false }));
+      //     },
+      //   });
+      //   return;
+      // }
+
+      const qry = `/${hoaId}/vehicledetails/modify/${vid}`;
+      // console.log("ownervehicles.js handleDetailsClick clicked qry", qry);
+      let unitNumber = uid; //loggedInUser ? loggedInUser.unitnumber : "999999999999";
+      let arole = "owner";
+
+
+      navigate(qry, {
+        state: {
+          nonownerType: vehicle.carownertype,
+          unitNumber: unitNumber,
+          role: loggedInUser.role,
+          vehicles: vehicles,
+          ownerOfUnit: loggedInUser,
+          vehid: vid,
+          unit: unitForOwner,
+          carownertype: vehicle.carownertype,
+          pincodeAction: "",
+          createdfrom: "ownervehicles",
+
+        }
+      });
+    } catch (err) {
       setModal({
         isOpen: true,
         type: "alert",
-        title: "Validation Error",
-        message: `Owners cannot modify renter vehicles.`,
+        title: "Error",
+        message: err.response?.data?.message || err.message || "Failed to load unit inventory limit.",
         confirmText: "OK",
-        onConfirm: () => {
-          setModal(prev => ({ ...prev, isOpen: false }));
-        },
+        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
       });
-      return;
     }
-
-    const qry = `/${hoaId}/vehicledetails/modify/${vid}`;
-    // console.log("ownervehicles.js handleDetailsClick clicked qry", qry);
-    let unitNumber = uid; //loggedInUser ? loggedInUser.unitnumber : "999999999999";
-    //let arole = loggedInUser ? loggedInUser.role : "owner";
-    let arole = "owner";
-    //  console.log("loggedInUser", loggedInUser);
-    // console.log("****** handleDetailsClick OwnerVehicles.jsx handleDetailsClick loggedInUser:", loggedInUser);
-    navigate(qry, {
-      state: {
-        unitNumber: unitNumber,
-        role: arole,
-        vehicles: vehicles,
-        ownerOfUnit: loggedInUser,
-        vehid: vid
-      }
-    });
     //vid } });
     //navigate(qry);
   };
 
-  const handleCreateClick = () => {
-    let uid = loggedInUser ? loggedInUser.unitnumber : "999999999999";
-    const qry = `/${hoaId}/vehicledetails/create/${uid}`;
-    let arole = loggedInUser ? loggedInUser.role : "owner";
-    const parkingLimit = loggedInUser.inventory_allowed_owner;
-    const currentVehicleCount = vehicles.length;
-    if (currentVehicleCount >= parkingLimit) {
+
+
+  const showFailureMessage = () => {
+    if (hoa?.hoaid !== hoaId) return null;
+    const pincodeAction = 'standard';
+    const containsDaypassCount = 0;
+    const createdfrom = 'ownervehicles';
+    const messagetoshow = vehicleMessageHelper(createdfrom, vehicles, unitForOwner, pincodeAction, hoa);
+    if (messagetoshow !== null) {
       setModal({
         isOpen: true,
         type: "alert",
         title: "Validation Error",
-        message: `Vehicle limit reached. You can only have ${parkingLimit} vehicles in your inventory.`,
+        message: messagetoshow,
         confirmText: "OK",
         onConfirm: () => {
           setModal(prev => ({ ...prev, isOpen: false }));
         },
       });
+      return null;
+    }
+
+  }
+
+
+
+  const handleCreateClick = async (pin_code_action) => {
+
+    pin_code_action = "";
+
+    const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
+    //   console.log('veh_grp_ary',veh_grp_ary)
+
+    const maxdaypasstemplates = 2;
+
+    const uid = loggedInUser?.unitnumber;
+    if (!hoaId || !uid) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Error",
+        message: "Unable to determine the unit for this user.",
+        confirmText: "OK",
+        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+      });
+      return;
+    }
+    // if (veh_grp_ary.dayusemultivehsany.count >= maxDaypassTemplates) {
+    //   setModal({
+    //     isOpen: true,
+    //     type: "alert",
+    //     title: "Error",
+    //     message: "You can only have 2 day pass templates.",
+    //     confirmText: "OK",
+    //     onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+    //   });
+    //   return;
+
+    // }
+
+
+    if (showFailureMessage() === null) {
       return;
     }
 
+    // if (loggedInUser.role === "rentalmanager") {
+    //   setModal({
+    //     isOpen: true,
+    //     type: "alert",
+    //     title: "Validation Error",
+    //     message: `Rental Managers cannot add vehicles.`,
+    //     confirmText: "OK",
+    //     onConfirm: () => {
+    //       setModal(prev => ({ ...prev, isOpen: false }));
+    //     },
+    //   });
+    //   return;
+    // }
 
-    navigate(qry, {
-      state: {
-        unitNumber: uid,
-        role: arole,
-        numberOfVehicles: vehicles.length,
-        vehicles: vehicles,
-        vehid: null
+    try {
+      const response = await axios.get(`/units/${encodeURIComponent(hoaId)}/${encodeURIComponent(uid)}`);
+      const unit = response.data;
+      if (!unit) {
+        const contact = hoa?.contact_information?.find(item => item.contact_id === "pm_renter");
+        const contactDetails = [contact?.phone_description, contact?.phone_number, contact?.email].filter(Boolean).join(" ** ");
+        //  const contactDetails = [contact?.phone_description, contact?.phone_number, contact?.email].filter(Boolean);
+        let cstr = "";
+        // contactDetails.forEach(element => {
+        //   cstr += element + "<br />";
+
+        // });
+        setModal({
+          isOpen: true,
+          type: "alert",
+          title: "Unit Not Found",
+          message: <>Your unit is not registered for this HOA.<br />Please contact {contactDetails || "your property manager"}.</>,
+          confirmText: "OK",
+          onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+        });
+        return;
       }
-    });
-    // navigate(qry);
+
+      setUnitForOwner(unit);
+      let parkingLimitInventory = Number(unit.inventory_allowed_owner);
+     
+
+
+
+      let msg = (<>Vehicle limit reached. <br /> You may only have <br />{parkingLimitInventory} vehicles in your inventory.</>);
+
+
+      if (vehicles.length >= parkingLimitInventory) {
+        setModal({
+          isOpen: true,
+          type: "alert",
+          title: "Validation Error",
+          message: msg,
+          confirmText: "OK",
+          onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+        });
+        return;
+      }
+
+
+      navigate(`/${hoaId}/vehicledetails/create/${uid}`, {
+        state: {
+          nonownerType: 'owner',
+          unitNumber: uid,
+          role: loggedInUser.role,
+          vehicles: vehicles,
+          ownerOfUnit: loggedInUser,
+          vehid: '',
+          unit: unit,
+          carownertype: '',
+
+          // numberOfVehicles: vehicles.length,
+          createdfrom: 'ownervehicles',
+          pincodeValue: '',
+          pincodeAction: pin_code_action
+        }
+      });
+    } catch (err) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Error",
+        message: err.response?.data?.message || err.message || "Failed to load unit inventory limit.",
+        confirmText: "OK",
+        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+      });
+    }
   };
   const handlePaymentClick = (vehicle) => {
     console.log("Payment click for vehicle id:", vehicle._id);
@@ -298,18 +679,7 @@ export default function OwnerVehicles() {
         unitNumber: loggedInUser.unitnumber, userId: ownerId, hoaId: hoaId, role: "owner"
       }
     });
-    // if (role !== "owner") {
-    //  setModal({
-    //     isOpen: true,
-    //     type: "alert",
-    //     title: "Information",
-    //     message: `Cannot pay for renter vehicle from the owners screen.`,
-    //     confirmText: "OK",
-    //     onConfirm: () => {
-    //       setModal(prev => ({ ...prev, isOpen: false }));
-    //     },
-    //   });
-    //   }
+
   }
   const handleShowHidenClick = () => {
     setIsVisible(!isVisible)
@@ -317,9 +687,9 @@ export default function OwnerVehicles() {
   const handleShowFilterClick = () => {
     setShowFilters(!showFilters)
   }
-  const handleShowTableClick = () => {
-    setShowVisible(!isVisible)
-  }
+  // const handleShowTableClick = () => {
+  //   setShowVisible(!isVisible)
+  // }
 
   const handleShowTable = () => {
     if (showTable) {
@@ -345,23 +715,124 @@ export default function OwnerVehicles() {
     // console.log("VEHICLES LENGTH IS ",vehicles.length );
   }
 
-  const renderTitleBar = () => {
+  let titlestr = "Owner Vehicles " + localStorage.getItem('unitNumber');
+  if (role === "admin") {
+    titlestr = "Admininistrator All Vehicles";
+  } else if (role === "rentalmanager") {
+    titlestr = "Rental Manager Vehicles " + localStorage.getItem('unitNumber');
+  } else if (role === "tenant") {
+    titlestr = "Tenant Vehicles " + localStorage.getItem('unitNumber');
+  }
+
+
+  const renderTitleBarTable = () => {
+    return (<div >
+
+      <div className="button-grid">
+        {loggedInUser && loggedInUser.role === "admin" && (
+          <>
+            <div>
+              <select className="standardselect"
+                value={activeFilterType}
+                onChange={(e) => setFilterType(e.target.value)}
+              >
+
+                {vehicleOwnerTypeAry.map(type => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+                 <option value="renter" >Renter</option>
+                <option value="dayuseonly" >Day Pass</option>
+                <option value="all" >All</option>
+              </select>
+
+
+            </div>
+          </>
+
+        )}
+
+
+        {loggedInUser && loggedInUser.role !== "admin" && (
+          <>
+            <button className="navbutton3"
+              onClick={() => handleCreateClick('standard')}
+              disabled={disableAddButton}>
+              <FontAwesomeIcon
+                icon={faPlus}
+              />  Add Vehicle
+            </button>
+          </>
+        )}
+
+        <button className="navbutton3"
+          onClick={handleShowFilterClick}>
+          {showFilters ?
+            (<span className="strike">
+              Sort</span>)
+            : (<span>Sort</span>)
+          }
+        </button>
+        <button className="navbutton3"
+          onClick={handleShowTable}>
+          {showTable ?
+            (<span className="strike">
+              Table</span>)
+            : (<span>Table</span>)
+          }
+        </button>
+      </div>
+    </div>)
+  }
+
+
+
+
+  const renderTitleBarPhone = () => {
     return (<div>
       <div className="button-grid">
         {loggedInUser && loggedInUser.role === "admin" && (
-          <div>
-            <select className="standardselect"
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-            >
-              <option value="owner">Owner</option>
-              <option value="renter">Renter</option>
-            </select>
-          </div>
+          <>
+            <div >
+              <select className="standardselect"
+                value={activeFilterType}
+                onChange={(e) => setFilterType(e.target.value)}
+              >
+
+                {vehicleOwnerTypeAry.map(type => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+                <option value="renter" >Renter</option>
+                 <option value="dayuseonly" >Day Pass</option>
+                <option value="all" >All</option>
+
+              </select>
+
+            </div>
+          </>
         )}
-        <button className="navbutton2"
+      </div>
+
+      {loggedInUser && loggedInUser.role !== "admin" && (
+        <div className="button-grid">
+
+          <button className="navbutton3"
+            onClick={() => handleCreateClick('standard')}>
+            <FontAwesomeIcon
+              icon={faPlus}
+            />  Add Vehicle
+          </button>
+
+        </div>
+      )}
+
+
+      <div className="button-grid">
+        <button className="navbutton3"
           onClick={handleShowFilterClick}>
-          {/* {!showFilters ? "Sort" : "Hide"} */}
           {showFilters ?
             (<span className="strike">
               Sort</span>)
@@ -369,43 +840,95 @@ export default function OwnerVehicles() {
           }
         </button>
         <div>
-          <button className="navbutton2"
+          <button className="navbutton3"
             onClick={handleShowTable}>
-            {/* {showTable ? "Hide Table" : "Show Table"} */}
-
             {showTable ?
               (<span className="strike">
                 Table</span>)
               : (<span>Table</span>)
             }
-
           </button>
         </div>
-
-        {loggedInUser && loggedInUser.role !== "admin" && (
-          <button className="navbutton2"
-            onClick={() => handleCreateClick()}>
-            New
-          </button>
-        )}
       </div>
-    </div>)
+
+
+
+
+    </div>
+    )
   }
+
+  // const renderPlateSearch = () => {
+  //   return (
+
+  //   );
+  // };
+
+
   return (
     <div style={{ minHeight: "100vh", backgroundImage: `url('${backgroundImage}')`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
-      <DashboardNavbar title="Owner Vehicles" title2={ttitle2} buttons={navButtons} />
+      <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
       <div className="page-content">
 
+
+
+
+        <div className="tableview">
+          <div className="standardtitlebar800" style={{ border: "0px solid yellow ", width: "520px" }}>
+            {renderTitleBarTable()}
+          </div>
+        </div>
         <div className="phoneview">
-          <div className="standardtitlebar" style={{ border: "0px solid yellow " }}>
-            {renderTitleBar()}
+          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+            {renderTitleBarPhone()}
+          </div>
+        </div>
+
+        {loggedInUser?.role === "admin" && (
+          <>
+            <div className="standardtitlebar380" style={{ width: "300px" }}>
+              <label className="search-label" htmlFor="unit-search" style={{ marginRight: "10px" }}>Unit</label>
+              <input
+                id="unit-search"
+                className="standardinput plate-search-input"
+                type="search"
+                value={unitSearch}
+                onChange={(event) => setUnitSearch(event.target.value)}
+                placeholder="Enter unit number"
+              />
+            </div>
+            <div className="standardtitlebar380" style={{ width: "300px" }}>
+              <label className="search-label" htmlFor="plate-search" style={{ marginRight: "10px" }}>Plate</label>
+              <input
+                id="plate-search"
+                className="standardinput plate-search-input"
+                type="search"
+                value={plateSearch}
+                onChange={(event) => setPlateSearch(event.target.value)}
+                placeholder="Enter license plate"
+              />
+            </div>
+          </>
+        )}
+
+
+
+
+        {/* for testing <div className="phoneview">
+          <div className="standardtitlebar800" style={{ border: "0px solid yellow " }}>
+            {renderTitleBarTable()}
           </div>
         </div>
         <div className="tableview">
-          <div className="standardtitlebar380" style={{ border: "0px solid yellow " }}>
-            {renderTitleBar()}
+          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+            {renderTitleBarPhone()}
           </div>
-        </div>
+        </div> */}
+
+        {overActiveLimitMsg !== null && (
+          <div className="standardtitlebar320"><b>{overActiveLimitMsg}</b></div>
+
+        )}
 
 
         <div style={{ display: isVisible ? "block" : "block" }}>
@@ -413,30 +936,30 @@ export default function OwnerVehicles() {
 
 
           {showFilters && (
-            <div className="standardtitlebar">
-              {/* <div style={{ marginBottom: "10px" }}><b>Sort</b></div> */}
+
+            <div className="standardtitlebar800">
               <div className="button-grid">
-                <button className="btnxsp btn-sort"
+                <button className="navbutton4"
                   onClick={() => handleSort("owner")}>
                   Name
                 </button>
-                <button className="btnxsp btn-sort"
+                <button className="navbutton4"
                   onClick={() => handleSort("unit")}>
                   Unit
                 </button>
-                <button className="btnxsp btn-sort "
+                <button className="navbutton4 "
                   onClick={() => handleSort("ownertype")}>
                   Type
                 </button>
-                <button className="btnxsp btn-sort"
+                <button className="navbutton4"
                   onClick={() => handleSort("plate")}>
                   Plate
                 </button>
-                <button className="btnxsp btn-sort "
+                <button className="navbutton4 "
                   onClick={() => handleSort("enddate")}>
                   Checkout
                 </button>
-                <button className="btnxsp btn-sort "
+                <button className="navbutton4 "
                   onClick={() => handleSort("active")}>
                   Active
                 </button>
@@ -452,6 +975,8 @@ export default function OwnerVehicles() {
 
 
 
+
+
         {vehiclesError && (
           <div className="displayerror">
             <p><strong>Error:</strong> {vehiclesError}</p>
@@ -464,22 +989,8 @@ export default function OwnerVehicles() {
           <div className="ajaxloading">
             <p style={{ color: "#666" }}>Loading vehicles...</p>
           </div>
-        ) : vehicles && vehicles.length > 0 ? (
+        ) : filteredVehicles.length > 0 ? (
           <>
-
-            {/*<div className="xphoneview">
-              <VehiclesGrid
-                vehicles={vehicles}
-                role={"owner"}
-                sortColumn={sortColumn}
-                sortDirection={sortDirection}
-                handleSort={handleSort}
-                handleDetailsClick={handleDetailsClick}
-                handlePaymentClick={handlePaymentClick}
-                getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                utcDateOnly={utcDateOnly}
-              /> 
-              </div> */}
 
             {showTable ? (
               <div style={{ overflowX: "auto", maxWidth: "100%" }}>
@@ -488,14 +999,9 @@ export default function OwnerVehicles() {
                   overflowX: "auto"
                 }}>
 
-
-
-
-
-
                   <div className='grid-flex-container'>
                     <VehiclesTableUpdate
-                      vehicles={vehicles}
+                      vehicles={filteredVehicles}
                       role={role}
                       sortColumn={sortColumn}
                       sortDirection={sortDirection}
@@ -509,30 +1015,32 @@ export default function OwnerVehicles() {
                 </div>
               </div>
 
-            ) : 
-            
-            (
+            ) :
 
-              <div className='grid-flex-container'>
-                
-                <VehiclesGridPhone
-                  vehicles={vehicles}
-                  role={role}
-                 
-                  handleDetailsClick={handleDetailsClick}
-                  handlePaymentClick={handlePaymentClick}
-                  getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                  utcDateOnly={utcDateOnly}
-                />
-              </div>
-            )
+              (
+
+                <div className='grid-flex-container'>
+
+                  <VehiclesGridPhone
+                    vehicles={filteredVehicles}
+                    role={role}
+
+                    handleDetailsClick={handleDetailsClick}
+                    handlePaymentClick={handlePaymentClick}
+                    getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+                    utcDateOnly={utcDateOnly}
+                  />
+                </div>
+              )
 
 
             }
           </>
         ) : (
           <div className="noresultsfound">
-            <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>No vehicles found.</p>
+            <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>
+              {unitQuery && loggedInUser?.role === "admin" ? "No matching units found." : "No vehicles found."}
+            </p>
           </div>
 
         )}

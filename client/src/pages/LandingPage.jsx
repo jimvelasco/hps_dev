@@ -37,27 +37,22 @@ export default function LandingPage({ backgroundImage, hoaId, hoaError }) {
       backgroundPosition: "center",
       backgroundAttachment: "fixed",
       minHeight: "100vh",
-      padding: "20px"
     }}>
 
      
 
       {/* <DashboardNavbar title="HOA Parking Solutions" title2={null} buttons={null} /> */}
       <div className="tableview">
-        <div className="standardtitlebar">
-          <h3 onClick={() => navigate("/")}>HOA Parking Solutions </h3>
-          <h3 style={{ marginTop: "5px" }}>{hoa && hoa.name}</h3>        </div>
+        <div className="standardtitlebar_nh" onClick={() => navigate("/")}>
+          <h3 >HOA Parking Solutions </h3>
+          <h3 style={{ marginTop: "5px",color:"#ffffff" }}>{hoa && hoa.name}</h3>        </div>
       </div>
       <div className="phoneview">
-        <div className="standardtitlebar">
-          <h3 onClick={() => navigate("/")}>HOA Parking Solutions </h3>
-          <h3 style={{ marginTop: "5px" }}>{hoa && hoa.name}</h3>        </div>
+        <div className="standardtitlebar_nh"  onClick={() => navigate("/")}>
+          <h3>HOA Parking Solutions </h3>
+          <h3 style={{ marginTop: "5px",color:"#ffffff" }}>{hoa && hoa.name}</h3>        </div>
       </div>
-      {/* <div className="phoneview">
-        <div className="standardtitlebar">
-          <h2 onClick={() => navigate("/")}>HOA<br />Parking<br />Solutions</h2>
-        </div>
-      </div> */}
+     
 
       {hoaError ? (
         <div className="displayerror">
@@ -82,16 +77,22 @@ export default function LandingPage({ backgroundImage, hoaId, hoaError }) {
           }}>
             <div className="button-grid">
               <button
-                className="btn btn-primary"
+                className="btnlp btn-primary"
                 onClick={() => navigate(`/${hoaId}/ownerslogin`)}
               >
                 Owners
               </button>
+               <button
+                className="btnlp btn-primary"
+                onClick={() => navigate(`/${hoaId}/tenantslogin`)}
+              >
+                Tenants
+              </button>
               <button
-                className="btn btn-primary"
+                className="btnlp btn-primary"
                 onClick={() => navigate(`/${hoaId}/renterslogin`)}
               >
-                Renters
+                Non-Owners
               </button>
             </div>
             <div className="button-grid" style={{ marginTop: "15px" }}>

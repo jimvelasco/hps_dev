@@ -20,9 +20,10 @@ export default function OnsiteVehicles() {
   const { hoaId } = useParams();
   const navigate = useNavigate();
   const { hoa, loading, error, fetchHoaById } = useHoa();
-   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
+  const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
   const { setAppError } = useError();
   const [vehicles, setVehicles] = useState([]);
+  const [plateSearch, setPlateSearch] = useState("");
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState(null);
   const [isPlateVisible, setIsPlateVisible] = useState(true);
@@ -72,6 +73,7 @@ export default function OnsiteVehicles() {
           setVehiclesLoading(true);
           const response = await axios.get(`/vehicles/onsiteonly/${hoaId}`);
           let newary = [];
+          console.log('onsite vehicles',response.data);
           response.data.forEach(element => {
             //  if (getVehicleActiveStatusBoolean(element)) {
             newary.push(element);
@@ -96,6 +98,11 @@ export default function OnsiteVehicles() {
     }
   }, [hoaId]);
 
+  const plateQuery = plateSearch.trim().toLowerCase();
+  const filteredVehicles = vehicles.filter(vehicle =>
+    (vehicle.plate || "").toLowerCase().includes(plateQuery)
+  );
+
   const handleSort = (column) => {
     let newDirection = "asc";
     if (sortColumn === column && sortDirection === "asc") {
@@ -117,7 +124,10 @@ export default function OnsiteVehicles() {
       } else if (column === "active") {
         valueA = a.calculatedActiveFlag || "";
         valueB = b.calculatedActiveFlag || "";
-      }
+      } else if (column === "unit") {
+        valueA = (a.unitnumber || "").toLowerCase();
+        valueB = (b.unitnumber || "").toLowerCase();
+      } 
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
       } else {
@@ -145,7 +155,7 @@ export default function OnsiteVehicles() {
     }
   ];
 
-   const navButtonsEnforcer = [
+  const navButtonsEnforcer = [
     {
       label: "Logout",
       onClick: handleLogout,
@@ -157,7 +167,7 @@ export default function OnsiteVehicles() {
     backgroundImage = getAWSResource(hoa, 'BI');
   }
 
-  const renderVehiclePlate= (vehicle) => {
+  const renderVehiclePlate = (vehicle) => {
     return (<div className="grid-container-3-plate"
       key={vehicle._id}>
       <div className="full-row" style={{
@@ -170,37 +180,37 @@ export default function OnsiteVehicles() {
         {vehicle.plate} ({vehicle.plate_state.substring(0, 2)})
       </div>
 
-        <div className="full-row" 
-              style={{ marginBottom: '5px',marginTop:'5px'}}>{vehicle.carowner_lname || "N/A"}, 
-              {vehicle.carowner_fname || "N/A"}</div>
-    
+      <div className="full-row"
+        style={{ marginBottom: '5px', marginTop: '5px' }}>{vehicle.carowner_lname || "N/A"},
+        {vehicle.carowner_fname || "N/A"}</div>
 
- <div className="grid-item-bold">Make</div>
-        <div className="grid-item-bold">Model</div>
-        <div className="grid-item-bold">Year</div>
 
-        <div className="grid-item-normal row-with-gap">{vehicle.make || "N/A"}</div>
-        <div className="grid-item-normal row-with-gap">{vehicle.model || "N/A"}</div>
-        <div className="grid-item-normal row-with-gap">{vehicle.year || "N/A"}</div>
+      <div className="grid-item-bold">Make</div>
+      <div className="grid-item-bold">Model</div>
+      <div className="grid-item-bold">Year</div>
+
+      <div className="grid-item-normal row-with-gap">{vehicle.make || "N/A"}</div>
+      <div className="grid-item-normal row-with-gap">{vehicle.model || "N/A"}</div>
+      <div className="grid-item-normal row-with-gap">{vehicle.year || "N/A"}</div>
 
       <div className="grid-item-bold">User</div>
       <div className="grid-item-bold">Checkout</div>
       <div className="grid-item-bold">Unit</div>
-      <div className="grid-item-normal"> {vehicle.carownertype || "N/A"} </div>
-     
+      <div className="grid-item-normal"> {vehicle.carownertype === 'dayuseonly' ? 'Day' : vehicle.carownertype || "N/A"} </div>
+
       {getVehicleIsActiveTodayBoolean(vehicle) ? (
         <div className="grid-item-normal-highlight">
-          {utcDateOnly(vehicle.checkout)}
+          {vehicle.enddate}
         </div>
       ) : (
-        <div className="grid-item-normal"> {utcDateOnly(vehicle.checkout)}</div>
+        <div className="grid-item-normal"> {vehicle.enddate}</div>
       )}
       <div className="grid-item-normal"> {vehicle.unitnumber || "N/A"} </div>
     </div>
     )
   }
 
-  const renderVehiclePlate2= (vehicle) => {
+  const renderVehiclePlate2 = (vehicle) => {
     return (<div className="grid-container-3-plate"
       key={vehicle._id}>
       <div className="full-row" style={{
@@ -211,25 +221,25 @@ export default function OnsiteVehicles() {
       }}>
         {vehicle.plate} ({vehicle.plate_state.substring(0, 2)})
       </div>
-            
+
 
       <div className="grid-item-bold">User</div>
       <div className="grid-item-bold">Checkout</div>
       <div className="grid-item-bold">Unit</div>
-      <div className="grid-item-normal"> {vehicle.carownertype || "N/A"} </div>
+      <div className="grid-item-normal"> {vehicle.carownertype === 'dayuseonly' ? 'Day' : vehicle.carownertype || "N/A"} </div>
       {getVehicleIsActiveTodayBoolean(vehicle) ? (
         <div className="grid-item-normal-highlight">
-          {utcDateOnly(vehicle.checkout)}
+          {vehicle.enddate}
         </div>
       ) : (
-        <div className="grid-item-normal"> {utcDateOnly(vehicle.checkout)}</div>
+        <div className="grid-item-normal"> {vehicle.enddate}</div>
       )}
       <div className="grid-item-normal"> {vehicle.unitnumber || "N/A"} </div>
     </div>)
   }
 
 
-const renderVehicleCard = (vehicle) => {
+  const renderVehicleCard = (vehicle) => {
     return (
       <div className="grid-container-3_oldhoa" key={vehicle._id}>
 
@@ -267,8 +277,8 @@ const renderVehicleCard = (vehicle) => {
         <div className="grid-item-bold">Check Out</div>
         <div className="grid-item-bold">Active</div>
 
-        <div className="grid-item-normal">{utcDateOnly(vehicle.checkin)}</div>
-        <div className="grid-item-normal">{utcDateOnly(vehicle.checkout)}</div>
+        <div className="grid-item-normal">{vehicle.startdate}</div>
+        <div className="grid-item-normal">{vehicle.enddate}</div>
         <div className="grid-item-normal"><b>{getVehicleActiveStatusBoolean(vehicle) ? "Yes" : "No"} </b></div>
 
 
@@ -318,12 +328,12 @@ const renderVehicleCard = (vehicle) => {
   let role = "owner";
 
   let bgcolor = 'white';
-
+// disabled={showTable}>
 
   const renderTitleBar = () => {
     return (<div>
       <button className="navbutton2" onClick={handleShowGrid}
-        disabled={showTable}>
+        disabled={false}>
         {isGridVisible ?
           (<span className="strike">
             Violations</span>)
@@ -351,49 +361,49 @@ const renderVehicleCard = (vehicle) => {
     let maxwid = isPhonePortrait ? '130px' : '260px';
 
 
-    return ( 
-     <div className='onsite-grid-container-2'>
-      <div className="grid-flex-container">
-        {!showTable && (
-          vehicles.map((vehicle, index) => (
-            isPlateVisible ? renderVehiclePlate2(vehicle) :
-              renderVehiclePlate(vehicle)
-          ))
-        )}
-      </div>
-       <div className="flex-container bg_lightgray" style={{
-              overflowY: 'auto',
-              border: "0px solid yellow",
-              maxWidth: maxwid
-            }}>
-              <div style={{ display: 'flex', width: "100%", justifyContent: "space-between" }}>
-                <div className="header-title" style={{marginLeft:"10px"}}>Violations</div>
-                <div onClick={handleShowGrid} className="close-button" >
-                  <FontAwesomeIcon
-                    icon={faXmark}
-                  />
-                </div>
-              </div>
-              <div style={{
-                maxHeight: '350px',
-                width: '90%',
-                overflowY: 'auto',
-                overflowX: 'hidden',
-                // backgroundColor: "#e0e0e0"
-              }}>
-                <ViolationsAccordion hoaId={hoaId} />
-              </div>
-
+    return (
+      <div className='onsite-grid-container-2'>
+        <div className="grid-flex-container">
+          {!showTable && (
+            filteredVehicles.map((vehicle, index) => (
+              isPlateVisible ? renderVehiclePlate2(vehicle) :
+                renderVehiclePlate(vehicle)
+            ))
+          )}
+        </div>
+        <div className="flex-container bg_lightgray" style={{
+          overflowY: 'auto',
+          border: "0px solid yellow",
+          maxWidth: maxwid
+        }}>
+          <div style={{ display: 'flex', width: "100%", justifyContent: "space-between" }}>
+            <div className="header-title" style={{ marginLeft: "10px" }}>Violations</div>
+            <div onClick={handleShowGrid} className="close-button" >
+              <FontAwesomeIcon
+                icon={faXmark}
+              />
             </div>
+          </div>
+          <div style={{
+            maxHeight: '350px',
+            width: '90%',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            // backgroundColor: "#e0e0e0"
+          }}>
+            <ViolationsAccordion hoaId={hoaId} />
+          </div>
+
+        </div>
       </div>
 
-  )
+    )
   }
   const renderGridIsNotVisible = () => {
     return (
       <div className='grid-flex-container'>
         {!showTable && (
-          vehicles.map((vehicle, index) => (
+          filteredVehicles.map((vehicle, index) => (
             isPlateVisible ? renderVehiclePlate2(vehicle) :
               renderVehiclePlate(vehicle)
           ))
@@ -424,6 +434,18 @@ const renderVehicleCard = (vehicle) => {
         </div>
 
 
+         <div className="standardtitlebar380" style={{width:"300px"}}>
+        <label htmlFor="plate-search" style={{marginRight:"10px"}}>Filter</label>
+          <input
+            id="plate-search"
+            className="standardinput plate-search-input"
+            type="search"
+            value={plateSearch}
+            onChange={(event) => setPlateSearch(event.target.value)}
+            placeholder="Enter license plate"
+          />
+        </div>
+
         {vehiclesError && (
           <div className="displayerror">
             Error: {vehiclesError}
@@ -436,9 +458,9 @@ const renderVehicleCard = (vehicle) => {
           </div>
         )}
 
-        {!vehiclesLoading && vehicles.length === 0 && (
+        {!vehiclesLoading && filteredVehicles.length === 0 && (
           <div className="displayerror">
-            No onsite vehicles found
+            {plateQuery ? "No matching license plates found" : "No onsite vehicles found"}
           </div>
         )}
 
@@ -449,7 +471,7 @@ const renderVehicleCard = (vehicle) => {
               overflowX: "auto"
             }}>
               <VehiclesTableOnsite
-                vehicles={vehicles}
+                vehicles={filteredVehicles}
                 role={role}
                 sortColumn={sortColumn}
                 sortDirection={sortDirection}
@@ -460,8 +482,8 @@ const renderVehicleCard = (vehicle) => {
             </div></div>
         ) : (null)
         }
-       
-       
+
+
         {isGridVisible ? renderGridIsVisible() : renderGridIsNotVisible()}
       </div>
     </div>

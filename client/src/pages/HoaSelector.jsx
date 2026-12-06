@@ -5,7 +5,7 @@ import axios from "../services/api";
 export default function HoaSelector() {
   const navigate = useNavigate();
   const [hoas, setHoas] = useState([]);
-  const [selectedHoaId, setSelectedHoaId] = useState("YV");  // this will default the option list to have Yampa View selected
+  const [selectedHoaId, setSelectedHoaId] = useState("");  // this will default the option list to have Yampa View selected
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -28,7 +28,7 @@ export default function HoaSelector() {
         // });
         // tary.push(response.data)
       //  setHoas(tary);
-      //  console.log('all hoas ', response.data)
+        console.log('all hoas ', response.data)
       //  console.log('all tary ', tary)
          setHoas(response.data);
         setError(null);
@@ -49,9 +49,12 @@ export default function HoaSelector() {
     }
   };
 
+  const livehoas = ["YV","TIMBER"]
+
   //https://hoaparking.s3.us-east-1.amazonaws.com/timber_run.jpg
   //https://hoaparking.s3.us-east-1.amazonaws.com/Rockies-Condominiums-08.jpg
   //http://hoaparking.s3.amazonaws.com/yampa_103022.jpg
+//  console.log('livehoas',livehoas);
   return (
     <div style={{
       backgroundImage: "url('http://hoaparking.s3.amazonaws.com/steamboat-ski-resort.jpg')",
@@ -59,10 +62,9 @@ export default function HoaSelector() {
       backgroundPosition: "center",
       backgroundAttachment: "fixed",
       minHeight: "100vh",
-      padding: "20px",
       backgroundColor: "#f5f5f5"
     }}>
-      <div className="standardtitlebar">
+      <div className="standardtitlebar_nh">
         <h3>HOA Parking Solutions</h3>
       </div>
 
@@ -75,12 +77,12 @@ export default function HoaSelector() {
         padding: "30px",
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)"
       }}>
-        <h2 style={{ color: "#1976d2", textAlign: "center", marginTop: 0 }}>
+        <h2 style={{ color: "#1976d2", textAlign: "center", marginTop: 0,marginBottom:"15px"}}>
           Welcome
         </h2>
-        <p style={{ textAlign: "center", color: "#666", fontSize: "16px" }}>
-          Select your HOA to get started
-        </p>
+        {/* <p style={{ textAlign: "center", color: "#666", fontSize: "16px" }}>
+         Let's Get Started
+        </p> */}
 
         {error && (
           <div className="displayerror" style={{ marginBottom: "20px" }}>
@@ -115,7 +117,7 @@ export default function HoaSelector() {
                 required
               >
                 <option value="">-- Select an HOA --</option>
-                {hoas.map((hoa) => (
+                {hoas.filter((hoa) => livehoas.includes(hoa.hoaid)).map((hoa) => (
                   <option key={hoa._id} value={hoa.hoaid}>
                     {hoa.name}
                   </option>

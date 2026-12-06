@@ -4,6 +4,7 @@ import axios from "../../services/api";
 import DashboardNavbar from "../../components/DashboardNavbar";
 import CreateFolderModal from "../../components/CreateFolderModal";
 import DeleteRenterVehiclesModal from "../../components/DeleteRenterVehiclesModal";
+import ModalAlert from "../../components/ModalAlert";
 import { useHoa } from "../../context/HoaContext";
 import { getAWSResource } from "../../utils/awsHelper";
 
@@ -18,6 +19,7 @@ export default function Administration() {
   const [showDeleteRenterVehiclesModal, setShowDeleteRenterVehiclesModal] = useState(false);
   const [createFolderLoading, setCreateFolderLoading] = useState(false);
   const [deleteRenterLoading, setDeleteRenterLoading] = useState(false);
+  const [deleteRenterResult, setDeleteRenterResult] = useState(null);
   const [createFolderMessage, setCreateFolderMessage] = useState(null);
 
   const handleBackClick = () => {
@@ -132,12 +134,24 @@ export default function Administration() {
     navigate(`/${hoaId}/contact-information`);
   };
 
+  const handleManageParkingTypes = () => {
+    navigate(`/${hoaId}/parking-types`);
+  };
+
+  const handleManageConfigParams = () => {
+    navigate(`/${hoaId}/config-params`);
+  };
+
   const handleImageUpload = () => {
     navigate(`/${hoaId}/image-upload`);
   };
 
   const handlePdfUpload = () => {
     navigate(`/${hoaId}/pdf-upload`);
+  };
+
+  const handleImportCSV = () => {
+    navigate(`/${hoaId}/import-csv`);
   };
 
   const handleShowProfile = () => {
@@ -148,8 +162,12 @@ export default function Administration() {
     navigate(`/${hoaId}/payment-refund`);
   };
 
-  const handleUpdateAllUsers = () => {
-    navigate(`/${hoaId}/update-all-users`);
+  // const handleUpdateAllUsers = () => {
+  //   navigate(`/${hoaId}/update-all-users`);
+  // };
+
+   const handleUpdateAllUnits = () => {
+    navigate(`/${hoaId}/update-all-units`);
   };
 
   const handleCreateFolder = async (folderName) => {
@@ -182,11 +200,11 @@ export default function Administration() {
       const response = await axios.delete(`/vehicles/renter-vehicles/${hoaId}`, {
         params: { date }
       });
-      alert(response.data.message);
       setShowDeleteRenterVehiclesModal(false);
+      setDeleteRenterResult({ title: "Success", message: response.data.message });
     } catch (error) {
       const errorMsg = error.response?.data?.message || error.message || "Error deleting vehicles";
-      alert(errorMsg);
+      setDeleteRenterResult({ title: "Error", message: errorMsg });
     } finally {
       setDeleteRenterLoading(false);
     }
@@ -214,7 +232,7 @@ export default function Administration() {
       <DashboardNavbar title="Administration" title2={hoa && hoa.name} buttons={navButtons} />
 
       <div className="page-content">
-        <div className="standardtitlebar">
+        <div className="standardtitlebar_blackonwhite">
           <h1 style={{ fontSize: "24px" }}>Administration Panel</h1>
           <div style={{ marginTop: '5px' }}>
           </div>
@@ -226,14 +244,14 @@ export default function Administration() {
 
           <section className="admin_section">
             <h5 className="admin_section_title">Manage</h5>
-            <h3 style={{ color: "#e91e63", marginTop: 0 }}>HOA Profile</h3>
+            <h3 style={{ color: "#e91e63", marginTop: 0 }}>Admin Profile</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Manage HOA Profile including password reset
+              Manage HOA Profile including password reset.
             </p>
             <button className="standardsubmitbutton"
               onClick={handleShowProfile}
               style={{ width: "200px" }}>
-              HOA Profile
+              Admin Profile
             </button>
           </section>
 
@@ -241,7 +259,7 @@ export default function Administration() {
             <h5 className="admin_section_title">Manage</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>HOA Settings</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Configure HOA property and parking policies
+              Configure HOA property and parking policies.
             </p>
             <button className="standardsubmitbutton"
               onClick={handleManageHoaSettings}
@@ -254,7 +272,7 @@ export default function Administration() {
             <h5 className="admin_section_title">Manage</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>Contact Information</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Manage HOA contact details and phone numbers
+              Manage HOA contact details and phone numbers.
             </p>
             <button className="standardsubmitbutton"
               onClick={handleManageContactInformation}
@@ -263,11 +281,29 @@ export default function Administration() {
             </button>
           </section>
 
+          <section className="admin_section parking-types-admin-card">
+            <h5 className="admin_section_title">Manage</h5>
+            <h3>Parking Types</h3>
+            <p>Manage parking type values, labels, and display order.</p>
+            <button className="standardsubmitbutton" onClick={handleManageParkingTypes}>
+              Parking Types
+            </button>
+          </section>
+
+          <section className="admin_section parking-types-admin-card">
+            <h5 className="admin_section_title">Manage</h5>
+            <h3>Config Params</h3>
+            <p>Manage HOA-specific feature switches.</p>
+            <button className="standardsubmitbutton" onClick={handleManageConfigParams}>
+              Config Params
+            </button>
+          </section>
+
            <section className="admin_section">
             <h5 className="admin_section_title">Manage</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>Payment Ranges</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Manage parking rate schedules by date ranges
+              Manage parking rate schedules by date ranges.
             </p>
             <button className="standardsubmitbutton"
               onClick={handleManagePaymentRanges}
@@ -282,7 +318,7 @@ export default function Administration() {
             <h5 className="admin_section_title">Operations</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>Payment Refunds</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Process refunds for completed parking payments
+              Process refunds for completed parking payments.
             </p>
             <button className="standardsubmitbutton"
               onClick={handlePaymentRefund}
@@ -293,14 +329,14 @@ export default function Administration() {
 
           <section className="admin_section">
             <h5 className="admin_section_title">Operations</h5>
-            <h3 style={{ color: "#e91e63", marginTop: 0 }}>Update Users Parking</h3>
+            <h3 style={{ color: "#e91e63", marginTop: 0 }}>Update Unit Parking</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Batch update free parking values for all users
+              Batch update free parking values for all units.
             </p>
             <button className="standardsubmitbutton"
-              onClick={handleUpdateAllUsers}
+              onClick={handleUpdateAllUnits}
               style={{ width: "200px" }}>
-              Update Users
+              Update Units
             </button>
           </section>
 
@@ -308,7 +344,7 @@ export default function Administration() {
             <h5 className="admin_section_title">Operations</h5>
             <h3 style={{ color: "#d32f2f", marginTop: 0 }}>Purge Renter Vehicles</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Delete renter vehicles ending before a selected date
+              Delete renter and day pass vehicles.
             </p>
             <button className="standardsubmitbutton"
               onClick={() => setShowDeleteRenterVehiclesModal(true)}
@@ -332,10 +368,21 @@ export default function Administration() {
           </section> */}
 
           <section className="admin_section">
-            <h5 className="admin_section_title">AWS</h5>
+            <h5 className="admin_section_title">Operations</h5>
+            <h3 style={{ color: "#e91e63", marginTop: 0 }}>HOA User Import</h3>
+            <p style={{ color: "#666", marginBottom: "20px" }}>Select a CSV file of HOA users to import.</p>
+            <button className="standardsubmitbutton" 
+            onClick={handleImportCSV}
+            style={{ width: "200px" }}>
+              Import CSV
+            </button>
+          </section>
+
+          <section className="admin_section">
+            <h5 className="admin_section_title">System (AWS)</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>Image Upload</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Upload images to AWS S3 bucket
+              Upload images to AWS S3 bucket.
             </p>
             <button className="standardsubmitbutton"
               onClick={handleImageUpload}
@@ -345,10 +392,10 @@ export default function Administration() {
           </section>
 
           <section className="admin_section">
-            <h5 className="admin_section_title">AWS</h5>
+            <h5 className="admin_section_title">System (AWS)</h5>
             <h3 style={{ color: "#e91e63", marginTop: 0 }}>PDF Upload</h3>
             <p style={{ color: "#666", marginBottom: "20px" }}>
-              Upload PDF files to AWS S3 bucket
+              Upload PDF files to AWS S3 bucket.
             </p>
             <button className="standardsubmitbutton"
               onClick={handlePdfUpload}
@@ -395,6 +442,12 @@ export default function Administration() {
           onClose={() => setShowDeleteRenterVehiclesModal(false)}
           onDelete={handleDeleteRenterVehicles}
           isLoading={deleteRenterLoading}
+        />
+        <ModalAlert
+          isOpen={Boolean(deleteRenterResult)}
+          title={deleteRenterResult?.title}
+          message={deleteRenterResult?.message}
+          onConfirm={() => setDeleteRenterResult(null)}
         />
       </div>
     </div>

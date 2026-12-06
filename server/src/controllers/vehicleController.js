@@ -1,6 +1,9 @@
 import Vehicle from "../models/Vehicle.js";
 import HPSRecord from "../models/HPSRecord.js";
 
+  const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+
 const logHPSRecord = async (vehicle, oldStartDate = null, oldEndDate = null) => {
   try {
     // console.log("Logging HPSRecord for vehicle:", vehicle._id, "owner:", vehicle.ownerid);
@@ -48,21 +51,10 @@ const getVehiclesByHoaId = async (req, res) => {
     const { hoaId } = req.params;
     const { filter } = req.query;
 
-    //   console.log("getVehiclesByHoaId Filter received params:", req.params);
-
     const qry = { hoaid: hoaId };
-     // console.log("getVehiclesByHoaId Filter received:", filter,qry);
-
-    // if (filter === "owner") {
-    //   qry.carownertype = "owner";
-    // } else if (filter === "renter") {
-    //   qry.carownertype = "renter";
-    // }
-
-    //  qry.carownertype = "owner";
-
+    
     const vehicles = await Vehicle.find(qry);
-      //console.log("getVehiclesByHoaId reponse size is:", vehicles.length);
+   // console.log('controller getVehiclesByHoaId',vehicles)
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -74,25 +66,8 @@ const getOnsiteVehiclesByHoaId = async (req, res) => {
   try {
     const { hoaId } = req.params;
     const { filter } = req.query;
-
-      
-
-        const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    const qry = { hoaid: hoaId,  checkout: { $gte: today } };
-  // console.log("getOnsiteVehiclesByHoaId Filter qry:", qry);
-
-   // const qry = { hoaid: hoaId };
-     // console.log("getVehiclesByHoaId Filter received:", filter,qry);
-
-    // if (filter === "owner") {
-    //   qry.carownertype = "owner";
-    // } else if (filter === "renter") {
-    //   qry.carownertype = "renter";
-    // }
-
-    //  qry.carownertype = "owner";
-
+    const today = formatLocalDate(new Date());
+    const qry = { hoaid: hoaId, enddate: { $gte: today } };
     const vehicles = await Vehicle.find(qry);
     //  console.log("getOnsiteVehiclesByHoaId reponse size is:", vehicles.length);
     res.json(vehicles);
@@ -105,9 +80,8 @@ const getOnsiteVehiclesByHoaId = async (req, res) => {
 const getAdminVehiclesByHoaId = async (req, res) => {
   try {
     const { hoaId } = req.params;
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    const qry = { hoaid: hoaId, checkout: { $gte: today } };
+    const today = formatLocalDate(new Date());
+    const qry = { hoaid: hoaId, enddate: { $gte: today } };
    
 
     const qry2 = {
@@ -119,7 +93,7 @@ const getAdminVehiclesByHoaId = async (req, res) => {
         {
           $and: [
             { carownertype: "renter" },
-            { checkout: { $gte: today } }
+            { enddate: { $gte: today } }
           ]
         }
       ]
@@ -127,10 +101,34 @@ const getAdminVehiclesByHoaId = async (req, res) => {
   ]
 }
 
- console.log("getAdminVehiclesByHoaId Filter qry:", qry2);
-
     const vehicles = await Vehicle.find(qry2);
-    console.log("getAdminVehiclesByHoaId reponse size is:", vehicles.length);
+  //  console.log("getAdminVehiclesByHoaId reponse size is:", vehicles.length);
+    res.json(vehicles);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+
+const getAdminAllVehiclesByHoaId = async (req, res) => {
+  try {
+    const { hoaId } = req.params;
+    const { startDate, endDate } = req.query;
+    const isValidDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
+    if ((startDate && !isValidDate(startDate)) || (endDate && !isValidDate(endDate)) ||
+        (startDate && endDate && startDate > endDate)) {
+      return res.status(400).json({ message: "Enter a valid date range (YYYY-MM-DD)" });
+    }
+
+    const query = { hoaid: hoaId };
+    if (startDate) query.startdate = { $gte: startDate };
+    if (endDate) query.enddate = { $lte: endDate };
+
+    const vehicles = await Vehicle.find(query);
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -159,17 +157,7 @@ const getVehiclesByHoaIdOwner = async (req, res) => {
     // const { filter } = req.query;
 
     const qry = { hoaid: hoaId };
-    //console.log("Filter received:", filter);
-    //  console.log("getVehiclesByHoaIdOwner role received:", role,req.params);
-
-    // if (filter === "owner") {
-    //   qry.carownertype = "owner";
-    // } else if (filter === "renter") {
-    //   qry.carownertype = "renter";
-    // }
-
-    //  qry.carownertype = "owner";
-
+   
     const vehicles = await Vehicle.find(qry);
     res.json(vehicles);
   } catch (error) {
@@ -200,6 +188,7 @@ const getVehiclesByHoaIdOwnerId = async (req, res) => {
 
 // this called from rount allvehicles
 
+// this will get vehicles for a particular userid (multiple userids could belong to the same unit.
 const getVehiclesByHoaIdUserId = async (req, res) => {
   try {
     let { hoaId, ownerid } = req.params;
@@ -222,7 +211,21 @@ const getVehiclesByHoaIdUserId = async (req, res) => {
    // console.log("vehicle controller getVehiclesByHoaIdUserId qry built:", qry);
 
     const vehicles = await Vehicle.find(qry);
-    // console.log("vehicle controller shold be 19  qry built:", vehicles.length);
+    res.json(vehicles);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// this will get all vehicles for the unit regardless of which owner enetered them
+const getVehiclesByHoaIdUnitNumber = async (req, res) => {
+  try {
+    let { hoaId, unitnumber } = req.params;
+    let { filter } = req.query;
+  //  console.log('filter',filter);
+     // const qry = { hoaid: hoaId, unitnumber:unitnumber, carownertype: {$ne: "renter"}};
+      const qry = { hoaid: hoaId, unitnumber:unitnumber};
+    const vehicles = await Vehicle.find(qry);
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -239,6 +242,8 @@ const getVehicleById = async (req, res) => {
     if (!vehicle) {
       return res.status(404).json({ message: "Vehicle not found" });
     }
+
+  //  console.log('VEHICLE CONTROLLER VEHICLE',vehicle)
 
     res.json(vehicle);
   } catch (error) {
@@ -257,8 +262,18 @@ const getVehiclesForUnitNumber = async (req, res) => {
     // ));
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
+   // console.log('get vehicles for ',unitNumber);
 
-    const qry = { hoaid: hoaId, unitnumber: unitNumber, carownertype: "renter", checkout: { $gte: today } };
+  //  const qry = { hoaid: hoaId, unitnumber: unitNumber, carownertype: "renter", checkout: { $gte: today } };
+   //   const qry = { hoaid: hoaId, unitnumber: unitNumber, carownertype: "renter" };
+   //    const qry = { hoaid: hoaId, unitnumber: unitNumber };
+
+    const qry = { hoaid: hoaId, unitnumber: unitNumber, carownertype: {$ne:"owner" }} ;
+
+
+
+
+
     //   console.log("getVehiclesForUnitNumber qry built:", qry);
 
     const vehicles = await Vehicle.find(qry);
@@ -271,10 +286,8 @@ const getVehiclesForUnitNumber = async (req, res) => {
 const createVehicle = async (req, res) => {
   try {
     const vehicleData = req.validatedData;
-    console.log("server Creating vehicle with data:", vehicleData);
-
+   // console.log('CONTROLLER VD CREATE VEHICLE',vehicleData);
     const vehicle = await Vehicle.create(vehicleData);
-
     // Log new vehicle creation
     await logHPSRecord(vehicle,vehicleData.startdate,vehicleData.enddate);
 
@@ -288,6 +301,7 @@ const updateVehicle = async (req, res) => {
   try {
     const { vehicleId } = req.params;
     const vehicleData = req.validatedData;
+//    console.log('controller updateVehicle',vehicleData)
 
     // Fetch old record for comparison
     const oldVehicle = await Vehicle.findById(vehicleId);
@@ -295,17 +309,24 @@ const updateVehicle = async (req, res) => {
       return res.status(404).json({ message: "Vehicle not found" });
     }
 
-    const updatedVehicle = await Vehicle.findByIdAndUpdate(vehicleId, vehicleData, { new: true });
+   // console.log('CONTROLLER UPDATE VEHICLE VEHICLE DATA',vehicleData);
 
+    const updatedVehicle = await Vehicle.findByIdAndUpdate(vehicleId, vehicleData, { new: true });
+   // console.log('CONTROLLER UPDATE UPDATED VEHICLE',updatedVehicle);
+
+// console.log('UPDATE VEHICLE uodated data',updatedVehicle);
     // Log only if startdate or enddate changed
+   // console.log('we are updating vehicle in vehicle controller');
     if (oldVehicle.startdate !== updatedVehicle.startdate || 
         oldVehicle.enddate !== updatedVehicle.enddate) {
       // await logHPSRecord(updatedVehicle, oldVehicle.startdate, oldVehicle.enddate);
       // log the date changes and ignore the old vehicle dates
+     //  console.log('we are updated vehicle in vehicle controller', updatedVehicle);
        await logHPSRecordUpdate(vehicleId, updatedVehicle.startdate, updatedVehicle.enddate);
     }
 
     //const logHPSRecordUpdate = async (vehicleId, newStartDate, newEndDate) => {
+
 
 
     res.status(200).json(updatedVehicle);
@@ -372,7 +393,7 @@ const deleteVehiclesByStatusFlag = async (req, res) => {
 
 const batchUpdateDateFields = async (req, res) => {
   try {
-    console.log("Batch updating vehicle date fields");
+  //  console.log("Batch updating vehicle date fields");
 
     const vehicles = await Vehicle.find({});
     let updatedCount = 0;
@@ -505,23 +526,34 @@ const deleteRenterVehicles = async (req, res) => {
     const { hoaId } = req.params;
     const { date } = req.query;
 
-    console.log('date to delete is ',date,hoaId);
+   // console.log('date to delete is ',date,hoaId);
 
-     const countBefore = await Vehicle.countDocuments({ 
+    //  const countBefore = await Vehicle.countDocuments({ 
+    //   hoaid: hoaId, 
+    //   carownertype: "renter", 
+    //   enddate: { $lt: date } 
+    // });
+      const countBefore = await Vehicle.countDocuments({ 
       hoaid: hoaId, 
-      carownertype: "renter", 
+      createdbytype: "other", 
       enddate: { $lt: date } 
     });
-    console.log('Matching records found:', countBefore);
+
+ //   console.log('Matching records found:', countBefore);
     
 
     if (!date) {
       return res.status(400).json({ message: "Date is required" });
     }
 
-    const result = await Vehicle.deleteMany({
+    // const result = await Vehicle.deleteMany({
+    //   hoaid: hoaId,
+    //   carownertype: "renter",
+    //   enddate: { $lt: date }
+    // });
+     const result = await Vehicle.deleteMany({
       hoaid: hoaId,
-      carownertype: "renter",
+      createdbytype: "other", 
       enddate: { $lt: date }
     });
 
@@ -549,7 +581,7 @@ const deleteHPSRecords = async (req, res) => {
     });
 
     res.status(200).json({
-      message: `${result.deletedCount} HPS record(s) deleted successfully`,
+      message: `${result.deletedCount} HOA record(s) deleted successfully`,
       deletedCount: result.deletedCount
     });
   } catch (error) {
@@ -567,7 +599,7 @@ const lookupPlate = async (req, res) => {
   if (!PLATE_RECOGNIZER_TOKEN) {
     return res.status(500).json({ message: "Plate Recognizer API token is missing on server" });
   }
-  console.log('lookupPlate got to here', PLATE_RECOGNIZER_TOKEN);
+ // console.log('lookupPlate got to here', PLATE_RECOGNIZER_TOKEN);
 
   try {
     const formData = new FormData();
@@ -583,7 +615,7 @@ const lookupPlate = async (req, res) => {
 
 
     formData.append('mmc', 'true');
- console.log('lookupPlate got to here 2 formdata',formData);
+// console.log('lookupPlate got to here 2 formdata',formData);
 
     const response = await fetch('https://api.platerecognizer.com/v1/plate-reader/', {
       method: 'POST',
@@ -594,13 +626,13 @@ const lookupPlate = async (req, res) => {
     });
 
     const data = await response.json();
-    console.log("WE HAVE A RESPONSE FROM PLATE RECOGNIZER",data);
+  //  console.log("WE HAVE A RESPONSE FROM PLATE RECOGNIZER",data);
 
     if (data && data.results && data.results.length > 0) {
       const result = data.results[0];
       const mmc = result.vehicle || {};
-       console.log('vehicle controller RESULT PLATE:', result.plate);
-      console.log('vehicle controller mmc:', mmc);
+ //     console.log('vehicle controller RESULT PLATE:', result.plate);
+   //   console.log('vehicle controller mmc:', mmc);
       
       res.json({
         plate: result.plate.toUpperCase(),
@@ -612,11 +644,11 @@ const lookupPlate = async (req, res) => {
         dscore: result.dscore,
       });
     } else {
-       console.log("WE HAVE A NO IMAGE FOUND RESPONSE",data);
+      // console.log("WE HAVE A NO IMAGE FOUND RESPONSE",data);
       res.status(404).json({ message: "No plate detected" });
     }
   } catch (error) {
-    console.error("Error calling Plate Recognizer API:", error);
+  //  console.error("Error calling Plate Recognizer API:", error);
     res.status(500).json({ message: "Error calling Plate Recognizer API", error: error.message });
   }
 };
@@ -626,5 +658,5 @@ export {
   getVehiclesByHoaIdUserId, getVehicleById, createVehicle, updateVehicle, deleteVehicle,
   deleteVehiclesByStatusFlag, batchUpdateDateFields, jjvrunquery, getVehiclesForUnitNumber,
   updateVehiclePayment, getHPSRecordsByHoaId, deleteRenterVehicles, deleteHPSRecords, lookupPlate,
-  getOnsiteVehiclesByHoaId,getAdminVehiclesByHoaId
+  getOnsiteVehiclesByHoaId,getAdminVehiclesByHoaId,getVehiclesByHoaIdUnitNumber,getAdminAllVehiclesByHoaId
 };

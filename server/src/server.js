@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 
 import connectDB from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
+import unitRoutes from "./routes/unitRoutes.js";
 import hoaRoutes from "./routes/hoaRoutes.js";
 import vehicleRoutes from "./routes/vehicleRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
@@ -20,11 +21,30 @@ connectDB();
 
 const app = express();
 
+app.set("trust proxy", 1);
+
+app.use((req, res, next) => {
+  const hostname = "www.hoaparkingsolutions.com";
+
+  if (process.env.NODE_ENV === "production" &&
+      req.hostname === hostname &&
+      !req.secure) {
+    return res.redirect(308, `https://${hostname}${req.originalUrl}`);
+  }
+
+  next();
+});
+
+
+
+
 app.use(cors());
 app.use(express.json());
 
 // API routes
 app.use("/api/users", userRoutes);
+// units
+app.use("/api/units", unitRoutes);
 app.use("/api/hoas", hoaRoutes);
 app.use("/api/vehicles", vehicleRoutes);
 app.use("/api/payments", paymentRoutes);

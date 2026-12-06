@@ -15,7 +15,7 @@ export default function EmailFromHoa() {
   const location = useLocation();
   const email = location.state?.email;
   const fromwhere = location.state?.fromwhere;
-  //console.log('EmailFromHoa email is:', email);
+ // console.log('EmailFromHoa email is:', email);
   //console.log('EmailFromHoa fromwhere is:', fromwhere);
 
   const [sending, setSending] = useState(false);
@@ -101,6 +101,8 @@ export default function EmailFromHoa() {
 
     setSending(true);
 
+   // console.log('WE ARE SENDING THE EMAIL FROM EMAILFROMHOA')
+
     try {
       await axios.post("/users/send-email-from-hoa", {
         hoaId,
@@ -153,7 +155,7 @@ export default function EmailFromHoa() {
   let hoaorhps = 'HOA';
 
   if (email === undefined ) {
-    hoaorhps = 'HPS'
+    hoaorhps = 'HOA'
 
   }
 
@@ -162,7 +164,7 @@ export default function EmailFromHoa() {
       <DashboardNavbar title="Email HOA" buttons={navButtons} />
 
       <div className="page-content">
-        <div className="standardtitlebar">
+        <div className="standardtitlebar800">
          
           <h1 style={{ fontSize: "24px" }}>Send Email to {hoaorhps}</h1>
           {email && (

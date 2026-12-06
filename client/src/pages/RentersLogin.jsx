@@ -6,6 +6,7 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useHoa } from "../context/HoaContext";
 import { useError } from "../context/ErrorContext";
 import { getAWSResource } from "../utils/awsHelper";
+import ModalAlert from "../components/ModalAlert";
 
 export default function RentersLogin() {
     const { hoaId } = useParams();
@@ -13,16 +14,20 @@ export default function RentersLogin() {
     const { hoa, loading, error, fetchHoaById } = useHoa();
     const { setAppError } = useError();
     const [units, setUnits] = useState([]);
+    const [unitsAFR, setUnitsAFR] = useState([]);
     const [selectedUnit, setSelectedUnit] = useState("");
     const [pin, setPin] = useState("");
+    const [nonownerType, setOtherType] = useState("");
     const [loadingUnits, setLoadingUnits] = useState(false);
+    const [showTypeMismatch, setShowTypeMismatch] = useState(false);
+    const availableUnits = nonownerType === "renter" ? unitsAFR : nonownerType === "dayuseonly" ? units : [];
 
     useEffect(() => {
         localStorage.removeItem("token");
         // console.log("RentersLogin component mounted");
         if (hoa && hoa.use_demo_mode) {
-            setSelectedUnit('111');
-            setPin('111');
+            setSelectedUnit('888');
+            setPin('888');
 
         }
 
@@ -44,7 +49,7 @@ export default function RentersLogin() {
         }
     }, [hoaId]);
 
-    const fetchUnits = async (hoaId) => {
+    const fetchUnitsx = async (hoaId) => {
         setLoadingUnits(true);
         try {
             const response = await axios.get("/users", { params: { hoaid: hoaId } });
@@ -62,27 +67,125 @@ export default function RentersLogin() {
         }
     };
 
+    const fetchUnits = async (hoaId) => {
+        setLoadingUnits(true);
+        try {
+            const response = await axios.get("/units", { params: { hoaid: hoaId } });
+            // const unitNumbersAFR = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent === 1 || unit.day_use_only === 1))
+            //     .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
+
+            const unitNumbersAFR = response.data.filter(unit => unit.unitnumber && (unit.available_for_rent === 1))
+                .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
+
+            const unitNumbersAll = response.data
+                .map(unit => ({ id: unit._id, unitnumber: unit.unitnumber,day_use_only: unit.day_use_only ,available_for_rent: unit.available_for_rent}));
+
+            unitNumbersAFR.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
+            unitNumbersAll.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
+
+            //  console.log('unit numbers array afr',unitNumbersAFR);
+            //   console.log('unit numbers array all',unitNumbersAll);
+            setUnitsAFR(unitNumbersAFR);
+            setUnits(unitNumbersAll);
+        } catch (err) {
+            // console.error("Error fetching units:", err);
+            setAppError("Failed to load unit numbers");
+            navigate(`/${hoaId}/error`);
+        } finally {
+            setLoadingUnits(false);
+        }
+    };
+
     /*     */
     const handleSubmit = async (e) => {
         //  console.log("handleSubmit called in renterslogin.jsx");
         e.preventDefault();
-        if (!selectedUnit || !pin) {
+        const nonownerTypeText = nonownerType ? e.currentTarget.elements.namedItem("nonownerType").selectedOptions[0].text : "";
+        const unitNumber = selectedUnit.trim();
+        if (!unitNumber || !pin) {
             setAppError("Please select a unit and enter a pin");
             navigate(`/${hoaId}/error`);
             return;
         }
+        if (!availableUnits.some(unit => unit.unitnumber === unitNumber)) {
+            setAppError("Please select a valid unit number");
+            navigate(`/${hoaId}/error`);
+            return;
+        }
+
+        localStorage.setItem('unitNumber', unitNumber);
+        localStorage.setItem('logonType', "");
         try {
             const response = await axios.post(`/users/renters/verify-pin`, {
                 hoaId,
-                unitNumber: selectedUnit,
+                unitNumber,
                 pinCode: pin
             });
 
-            // Store the token
+            // console.log('RENTERS LOGIN PIN ACTION IS ', response.data.action)
+            // console.log('RENTERS LOGIN PIN INDEX IS ', response.data.pinIndex)
+            // console.log('RENTERS LOGIN PINCODEARY LENGTH IS ', response.data.pinCodeArrayLength);
+            // console.log('RENTERS LOGIN PINCODEACTIONARY IS ', response.data.pinActionAry);
+            // console.log('RENTERS LOGIN NON OWNER TYPE IS ', nonownerType);
+
+            //  console.log('');
+
+            let pincodeaction = response.data.action;
+            let pincodeindex = response.data.pinIndex;
+            let pincodearylength = response.data.pinCodeArrayLength;
+            let pinactionary = response.data.pinActionAry;
+
+          //  console.log('pinactionary', pinactionary)
+
+           
+            //  pincodearylength > 1 means the user has more than the default pin.  
+            // the pin itself know which type of person it is for (contractor or visitor)
+
+            // this works
+            if (pincodearylength === 1) {
+                pincodeaction = nonownerType;
+            }
+            if (pincodearylength > 1) {
+                if (pinactionary.includes(nonownerType)) {
+                  //  console.log('pin is in pinary')
+                    if (pincodeaction !== nonownerType) {
+                        setShowTypeMismatch(true);
+                        return;
+                    } else {
+                        pincodeaction = nonownerType;
+                    }
+                } else {
+                   // console.log('pin is NOT in pinary')
+                    pincodeaction = nonownerType;
+                }
+            }
+
+            /*
+            <option value="renter">Short Term Renter</option>
+                       <option value="dayuseonly">Day Use</option>
+                        <option value="multiday">Multiple Days (day use)</option>
+            */
+
+            // if (pincodearylength === 1) {
+            //     pincodeaction = 'renter';
+            // }
+            // if (pincodearylength > 1) {
+            //     if (pinactionary.includes('dayuseonly')) {
+            //         pincodeaction = 'dayuseonly'
+            //     }
+            //        if (pinactionary.includes('multiday')) {
+            //          pincodeaction = 'multiday'
+            //      }
+            // }
+
+
             localStorage.setItem("token", response.data.token);
 
             // Navigate to renter vehicles
-            navigate(`/${hoaId}/rentervehicles/${selectedUnit}`);
+            navigate(`/${hoaId}/rentervehicles/${encodeURIComponent(unitNumber)}`, {
+                state: { nonownerType, nonownerTypeText, unitNumber, pincodeValue: pin, pincodeAction: pincodeaction, createdfrom: 'renterlogin' }
+            });
+
         } catch (err) {
             setAppError(err.response?.data?.message || "Invalid PIN");
             // navigate("/error");
@@ -121,45 +224,65 @@ export default function RentersLogin() {
             backgroundPosition: "center",
             backgroundAttachment: "fixed",
             minHeight: "100vh",
-            padding: "20px",
 
         }}>
-            <div className="standardtitlebar">
-                <h3  onClick={() => navigate(`/${hoaId}`)}>HOA Parking Solutions</h3>
-                 <h3 style={{ marginTop: "5px" }}>{hoa && hoa.name}</h3>
+            <div className="standardtitlebar_nh">
+                <h3 onClick={() => navigate(`/${hoaId}`)}>HOA Parking Solutions</h3>
+                <h3 style={{ marginTop: "8px", color: "#ffffff" }}>{hoa && hoa.name}</h3>
             </div>
 
-             {/* navigate(`/${hoaId}`); */}
+            {/* navigate(`/${hoaId}`); */}
 
             <div className="loginboxes">
                 <div style={{ marginTop: "10px", textAlign: "center" }}>
-                    <h3>Renter Unit Select</h3>
+                    <h3>Unit Selection</h3>
 
                 </div>
 
                 {loadingUnits ? (
                     <p>Loading units...</p>
                 ) : (
-                    <form onSubmit={handleSubmit} style={{ marginTop: "10px" }}>
+                    <form onSubmit={handleSubmit} style={{ marginTop: "10px", marginLeft: "15px" }}>
+
+                        <div style={{ marginBottom: "15px", marginTop: "10px" }}>
+                            <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
+                                Type
+                            </label>
+
+                            <select className="standardselect100"
+                                name="nonownerType"
+                                value={nonownerType}
+                                onChange={(e) => {
+                                    setOtherType(e.target.value);
+                                    setSelectedUnit("");
+                                }}
+                                required
+                            >
+                                <option value="">-- Select type --</option>
+                                <option value="renter">Short Term Renter</option>
+                                <option value="dayuseonly">Day Pass</option>
+
+                            </select>
+                        </div>
                         <div style={{ marginBottom: "15px" }}>
                             <label htmlFor="unit" style={{ display: "block", marginBottom: "8px", fontWeight: "bold" }}>
                                 Unit Number
                             </label>
-                            <select className="standardselect100"
+                            <input className="standardinput"
                                 id="unit"
+                                name="unitNumber"
+                                type="text"
+                                list="unit-options"
                                 value={selectedUnit}
-                                // onChange={(e) => setSelectedUnit(e.target.value)}
                                 onChange={(e) => setSelectedUnit(e.target.value)}
-
+                                placeholder="Enter or select a unit"
                                 required
-                            >
-                                <option value="">-- Select a unit --</option>
-                                {units.map((unit) => (
-                                    <option key={unit.id} value={unit.unitnumber}>
-                                        {unit.unitnumber}
-                                    </option>
+                            />
+                            <datalist id="unit-options">
+                                {availableUnits.map((unit) => (
+                                    <option key={unit.id} value={unit.unitnumber} />
                                 ))}
-                            </select>
+                            </datalist>
                         </div>
 
                         <div style={{ marginBottom: "20px" }}>
@@ -168,6 +291,7 @@ export default function RentersLogin() {
                             </label>
                             <input className="standardinput"
                                 id="pin"
+                                name="pinCode"
                                 type="password"
                                 value={pin}
                                 onChange={(e) => setPin(e.target.value)}
@@ -191,29 +315,16 @@ export default function RentersLogin() {
                             </button>
                         </div>
 
-                        {/* <div style={{ display: 'flex', justifyContent: "space-between" }}>
 
-                            <button className="standardsubmitbutton"
-                                type="submit"
-                            >
-                                Submit
-                            </button>
-                            <button className="standardcancelbutton"
-                                type="button"
-                                // onClick={() => navigate(-1)}
-                                onClick={handleCancelClick}
-                            >
-                                Cancel
-                            </button>
-                        </div> */}
                     </form>
                 )}
             </div>
-
-
-
-
-
+            <ModalAlert
+                isOpen={showTypeMismatch}
+                title="Validation Error"
+                message="Invalid Pin Code"
+                onConfirm={() => setShowTypeMismatch(false)}
+            />
         </div>
     );
 }
