@@ -69,6 +69,9 @@ const getVehicleActiveStatusBoolean2 = (sdate, edate) => {
 }
 
 
+export const getCountOfRenterVehiclesWithStartdate = (vehicles, startdate) => {
+  return vehicles.filter(vehicle => vehicle.startdate === startdate).length;
+};
 
 const getEnddateIsTodayCount = (vehicles) => {
   const todayStr = formatLocalDate(new Date());
@@ -135,11 +138,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       overlapbump = 1;
      }
     if (maxenddaterenters === formsdate) {  // owner wants to add vehicle when renters are still there
-    //    console.log('owner renter')
+        console.log('owner renter')
       overlapbump = 1;
      }
       if (minstartdaterenters === formedate) {  
-      overlapbump = 1;
+        console.log('owner end renter start')
+      overlapbump = getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
      }
      
 
@@ -463,14 +467,18 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
         if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
           console.log('RV fail 101')
+          if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
+             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
+          } else {
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
+          }
           return robj;
         }
-        else if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
-          console.log('RV fail 102')
-          robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
-          return robj;
-        } 
+        // else if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
+        //   console.log('RV fail 102')
+        //   robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
+        //   return robj;
+        // } 
         else {
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
           return robj;
