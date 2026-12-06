@@ -244,14 +244,11 @@ export default function OwnerVehicles() {
 
        //   setAllVehicles(rawvehicles);
          // setVehicles(rawVehiclesWithStatus)
-          if (role === "xadmin") {
-             setVehicles(rawVehiclesWithStatus)
-          //   console.log('rawVehiclesWithStatus',rawVehiclesWithStatus)
-          } else {
+          // if (role === "xadmin") {
+          //    setVehicles(rawVehiclesWithStatus)
+          // } else {
              setVehicles(rawvehicles)
-         //     console.log('rawvehicles',rawvehicles)
-
-          }
+        //  }
           setVehiclesError(null);
         } catch (err) {
           setVehiclesError(err.message || "Failed to load vehicles");
@@ -535,8 +532,8 @@ useEffect(() => {
 
     pin_code_action = "";
 
-    const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
-    //   console.log('veh_grp_ary',veh_grp_ary)
+    const veh_grp_ary = getVehicleTypeGroups(vehicles);
+     //  console.log('create veh_grp_ary',veh_grp_ary)
 
     const maxdaypasstemplates = 2;
 
@@ -616,7 +613,7 @@ useEffect(() => {
       let msg = (<>Vehicle limit reached. <br /> You may only have <br />{parkingLimitInventory} vehicles in your inventory.</>);
 
 
-      if (vehicles.length >= parkingLimitInventory) {
+      if (vehicles.length >= parkingLimitInventory + veh_grp_ary.rentervehs.count ) { // dont count active renter vehs
         setModal({
           isOpen: true,
           type: "alert",
