@@ -123,6 +123,11 @@ export const vehicleMessageHelper = (createdfrom, vehicles, unit, pincodeAction,
       return ( <>There is a Tenant in the unit.<br />If issues, contact your  <br />rental manager or HOA Management.</>);
   }
 
+   if (createdfrom === 'rentervehicles' && veh_grp_ary.rentervehs.count >= unitParkingLimit ) {
+      return (<>You are not allowed more <br />parking than allowed<br />  {unitParkingLimit}< br /> If issues, first contact the person who provided
+        the Unit/PIN <br />or contact HOA Management.</>);
+  }
+
  if (createdfrom === 'xrentervehicles' && veh_grp_ary.nonownervehs.count > 0 + overlapbump) {
       return ( <>There is a Owner in the unit.<br />If issues, contact your  <br />rental manager or HOA Management.</>);
   }
