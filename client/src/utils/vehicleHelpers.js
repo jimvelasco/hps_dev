@@ -72,6 +72,9 @@ const getVehicleActiveStatusBoolean2 = (sdate, edate) => {
 export const getCountOfRenterVehiclesWithStartdate = (vehicles, startdate) => {
   return vehicles.filter(vehicle => vehicle.startdate === startdate).length;
 };
+export const getCountOfRenterVehiclesWithEnddate = (vehicles, enddate) => {
+  return vehicles.filter(vehicle => vehicle.enddate === enddate).length;
+};
 
 const getEnddateIsTodayCount = (vehicles) => {
   const todayStr = formatLocalDate(new Date());
@@ -147,19 +150,28 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       overlapbump = getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
      }
 
-  // console.log('')
+      let ary = veh_grp_ary.rentervehs.array;
+        console.log('ary',ary);
+      let todaystr = formatLocalDate(new Date());
+      // console.log('getCountOfRenterVehiclesWithEnddate',getCountOfRenterVehiclesWithEnddate(ary,todaystr))
+      let cnt = getCountOfRenterVehiclesWithEnddate(ary, todaystr)
+      if (cnt > 0) {
+        overlapbump = cnt;
+      }
 
-  // console.log('created from',createdfrom)
+  console.log('')
 
-  // console.log('maxenddateofgroup',maxenddateofgroup,'formsdate',formsdate)
-  // console.log('minstartdateofgroup',minstartdateofgroup,'formedate',formedate)
+  console.log('created from',createdfrom)
 
-  // console.log('maxenddaterenters',maxenddaterenters,'formsdate',formsdate)
-  // console.log('minstartdaterenters',minstartdaterenters,'formedate',formedate)
+  console.log('maxenddateofgroup',maxenddateofgroup,'formsdate',formsdate)
+  console.log('minstartdateofgroup',minstartdateofgroup,'formedate',formedate)
+
+  console.log('maxenddaterenters',maxenddaterenters,'formsdate',formsdate)
+  console.log('minstartdaterenters',minstartdaterenters,'formedate',formedate)
   
-  // console.log('overlapbump',overlapbump)
+  console.log('overlapbump',overlapbump)
 
-  // console.log('')
+  console.log('')
 
   const todayUTC = new Date(); // "2025-12-03"
   const todayStr = formatLocalDate(todayUTC);
@@ -381,9 +393,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
            return robj;
         }
        // JJVFIX only works if one renter in unit
-         if (veh_grp_ary.rentervehs.count > (0 + overlapbump) ) {
+         if (veh_grp_ary.rentervehs.count > (0 + overlapbump)  ) {
           console.log('fail 11')
-           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
         return robj;
         }
    
