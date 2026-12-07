@@ -150,14 +150,13 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       overlapbump = getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
      }
 
-      let ary = veh_grp_ary.rentervehs.array;
-      //  console.log('ary',ary);
+     if (overlapbump === 0) {
+      console.log('bump NOT found')
       let todaystr = formatLocalDate(new Date());
-      // console.log('getCountOfRenterVehiclesWithEnddate',getCountOfRenterVehiclesWithEnddate(ary,todaystr))
-      let cnt = getCountOfRenterVehiclesWithEnddate(ary, todaystr)
-      if (cnt > 0) {
-        overlapbump = cnt;
-      }
+       overlapbump = getCountOfRenterVehiclesWithEnddate(veh_grp_ary.rentervehs.array, todaystr); //1;
+     }
+
+     
 
   console.log('')
 
