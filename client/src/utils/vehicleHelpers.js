@@ -488,7 +488,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
             return robj;
         }
-          if (veh_grp_ary.ownervehs.count > (0 + overlapbump)) {
+          if (veh_grp_ary.ownervehs.count > (0)) {
             console.log('RV fail 102')
              robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
              return robj;
