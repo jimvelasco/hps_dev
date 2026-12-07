@@ -476,6 +476,14 @@ export default function VehicleDetails() {
           setDisableInDateField(false)
           setDisableOutDateField(false)
         }
+         if (createdfrom === 'ownervehicles' && theVehicle.carownertype !== 'dayuseonly' &&  unit.day_use_only !== 1) {
+        //  console.log('rentervehicles dayuseonly')
+          //  console.log('we are from rentervehicles clicked on a multiday');
+          sd = formatLocalDate(new Date());
+          ed = theVehicle.enddate;
+          setDisableInDateField(false)
+          setDisableOutDateField(false)
+        }
         // if (createdfrom === 'rentervehicles' && (theVehicle.multiday === 1)) {
         //   console.log('rentervehicles theVehicle.multiday === 1')
         //   sd = theVehicle.startdate;
@@ -491,14 +499,22 @@ export default function VehicleDetails() {
         //   setDisableOutDateField(false)
         // }
         if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'renter')) {
-   //       console.log('rentervehicles renter')
+          //       console.log('rentervehicles renter')
+          let datePlus = 3;
+          let enableend = false;
+          let todaystr = formatLocalDate(new Date());
+          if (theVehicle.enddate === todaystr) {
+            datePlus = 0;
+            enableend = true
+
+          }
           const edate = new Date();
-          edate.setDate(edate.getDate() + 3);
+          edate.setDate(edate.getDate() + datePlus);
 
           sd = formatLocalDate(new Date());
           ed = formatLocalDate(edate);
           setDisableInDateField(true)
-          setDisableOutDateField(false)
+          setDisableOutDateField(enableend)
         }
 
         //  if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant')) {

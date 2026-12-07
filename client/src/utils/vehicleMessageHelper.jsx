@@ -14,13 +14,13 @@ export const vehicleMessageHelper = (createdfrom, vehicles, unit, pincodeAction,
   const veh_grp_ary = getVehicleTypeGroups(vehicles);
  // console.log('daypassesallowed',daypassesallowed)
  //console.log('vmh veh_grp_ary', veh_grp_ary)
-  // console.log('veh_grp_ary.nonownervehs.array', veh_grp_ary.nonownervehs.array)
+  // console.log('veh_grp_ary.ownervehs.array', veh_grp_ary.ownervehs.array)
   // console.log('veh_grp_ary.rentervehs.array', veh_grp_ary.rentervehs.array)
-  const maxenddateofgroup = getMaxEnddateOfVehicles(veh_grp_ary.nonownervehs.array);
+  const maxenddateofgroup = getMaxEnddateOfVehicles(veh_grp_ary.ownervehs.array);
   const minstartdaterenters = getMinStartdateOfVehicles(veh_grp_ary.rentervehs.array);
 
 
-  const minstartdateofgroup =  getMinStartdateOfVehicles (veh_grp_ary.nonownervehs.array);
+  const minstartdateofgroup =  getMinStartdateOfVehicles (veh_grp_ary.ownervehs.array);
   const maxenddaterenters = getMaxEnddateOfVehicles(veh_grp_ary.rentervehs.array);
 
   // console.log('maxenddateofgroup',maxenddateofgroup)
@@ -123,12 +123,12 @@ export const vehicleMessageHelper = (createdfrom, vehicles, unit, pincodeAction,
       return ( <>There is a Tenant in the unit.<br />If issues, contact your  <br />rental manager or HOA Management.</>);
   }
 
-   if (createdfrom === 'rentervehicles' && veh_grp_ary.rentervehs.count >= unitParkingLimit ) {
+   if (createdfrom === 'xrentervehicles' && veh_grp_ary.rentervehs.count >= unitParkingLimit ) {
       return (<>You are not allowed more <br />parking than allowed<br />  {unitParkingLimit}< br /> If issues, first contact the person who provided
         the Unit/PIN <br />or contact HOA Management.</>);
   }
 
- if (createdfrom === 'xrentervehicles' && veh_grp_ary.nonownervehs.count > 0 + overlapbump) {
+ if (createdfrom === 'xrentervehicles' && veh_grp_ary.ownervehs.count > 0 + overlapbump) {
       return ( <>There is a Owner in the unit.<br />If issues, contact your  <br />rental manager or HOA Management.</>);
   }
   // if (createdfrom === 'rentervehicles' && veh_grp_ary.allactivevehs.count >= unitParkingLimit + overlapbump + veh_grp_ary.dayusemultivehs.count) {
