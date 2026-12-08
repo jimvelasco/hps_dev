@@ -479,7 +479,7 @@ export default function VehicleDetails() {
          if (createdfrom === 'ownervehicles' && theVehicle.carownertype !== 'dayuseonly' &&  unit.day_use_only !== 1) {
         //  console.log('rentervehicles dayuseonly')
           //  console.log('we are from rentervehicles clicked on a multiday');
-          sd = formatLocalDate(new Date());
+          sd =  theVehicle.startdate; //formatLocalDate(new Date());
           ed = theVehicle.enddate;
           setDisableInDateField(false)
           setDisableOutDateField(false)
