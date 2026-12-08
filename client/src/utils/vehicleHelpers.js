@@ -95,9 +95,21 @@ export const getVehicleIsActiveTodayBoolean = (element) => {
 
 // JJVFIX on 10242026 I decided that the utcDateOnly should return a date based on local year etc
 export const utcDateOnly = (isoStr) => {
+  //console.log('')
+  //console.log('isoStr',isoStr)
+  if (typeof isoStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+    return isoStr;
+  }
   const d = new Date(isoStr);
+   // console.log('d',d)
+    const fdate =  formatLocalDate(d);
+    // `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+   // console.log('fdate',fdate)
+    //  const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+
   // return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return fdate; //`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export const formatPhoneNumber = (phone) => {
@@ -134,26 +146,26 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   
 
    let overlapbump = 0;
-   console.log('created from is',createdfrom)
      if (maxenddateofgroup === formsdate) { // renter adds a records when owner is there
-      console.log(createdfrom,'1')
       overlapbump = 1;  //veh_grp_ary.rentervehs.count === 0 ? 1 : 2 ;
       if (createdfrom === 'ownervehicles') {
         overlapbump = 0;
       }
+      console.log('init',createdfrom,'1',overlapbump)
      } 
       if (minstartdateofgroup === formedate) { //?
-        console.log(createdfrom,'2')
       overlapbump = 0;
+      console.log('init',createdfrom,'2',overlapbump)
      }
     if (maxenddaterenters === formsdate) {  // owner want to add vehicle when renters are still there end of stay
-       console.log(createdfrom,'3')
       overlapbump = 1;
+      console.log('init',createdfrom,'3',overlapbump)
      }
       if (minstartdaterenters === formedate) {  // owner wants to add vehicle when renters are still there beginning of stay
-        console.log(createdfrom,'4')
       overlapbump = 1;  //getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
-     }
+      console.log('init',createdfrom,'4',overlapbump)
+    }
+     console.log('init',createdfrom,'XX',overlapbump)
 
     //  if (overlapbump === 0) {
     //   console.log('bump NOT found')
@@ -211,7 +223,6 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
     
 
-     //console.log('overlapbump',overlapbump);
      if (veh_grp_ary.rentervehs.count >= freeparkinglimit) {
       irpflag = 0; // would be 1 if payment implemeted
      }

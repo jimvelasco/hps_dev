@@ -168,7 +168,8 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
 
             {/* <div className="standard-table-cell">{vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}</div> */}
 
-            <div className="standard-table-cell ">{utcDateOnly(vehicle.checkout)}</div>
+            <div className="standard-table-cell ">{utcDateOnly(vehicle.enddate)}</div>
+             {/* <div className="standard-table-cell ">{vehicle.enddate}</div> */}
           
 
             {/* <div className="standard-table-cell">
