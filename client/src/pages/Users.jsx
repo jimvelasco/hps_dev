@@ -174,6 +174,9 @@ export default function Users() {
       } else if (column === "unitnumber") {
         valueA = (a.unitnumber || "").toLowerCase();
         valueB = (b.unitnumber || "").toLowerCase();
+      } else if (column === "role") {
+        valueA = (a.role || "").toLowerCase();
+        valueB = (b.role || "").toLowerCase();
       }
 
       if (newDirection === "asc") {
@@ -312,10 +315,21 @@ export default function Users() {
                             />
                           )}
                         </div>
-                        
+                   <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("role")}>
+                          Role
+                          {sortColumn === "role" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>      
 
 
-              <div className="standard-table-header standard-table-extra">Role</div>
+              {/* <div className="standard-table-header standard-table-extra">Role</div> */}
                
 
 

@@ -329,6 +329,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         if (veh_grp_ary.rentervehs.count - enddateIsTodayCount > 0 ) {
           console.log('fail 4');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
+          if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+          }
           return robj;
         }
 
@@ -440,6 +443,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
        if (veh_grp_ary.rentervehs.count - enddateIsTodayCount > (0)) {
            console.log('fail 222');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+           if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+          }
            return robj;
         }
 
@@ -536,6 +542,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
           console.log('fail 11')
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+           if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+          }
           return robj;
         }
 
