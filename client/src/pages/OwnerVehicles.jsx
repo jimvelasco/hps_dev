@@ -613,7 +613,7 @@ useEffect(() => {
       let msg = (<>Vehicle limit reached. <br /> You may only have <br />{parkingLimitInventory} vehicles in your inventory.</>);
 
 
-      if (vehicles.length >= parkingLimitInventory + veh_grp_ary.rentervehs.count ) { // dont count active renter vehs
+      if (vehicles.length >= parkingLimitInventory + veh_grp_ary.rentervehs.count  + veh_grp_ary.dayusemultivehs.count) { // dont count active renter vehs
         setModal({
           isOpen: true,
           type: "alert",

@@ -191,6 +191,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
   console.log('')
 
+
+
  
  
   const allActiveVehiclesCount =  veh_grp_ary.allactivevehs.count; //allActiveVehicles.length;
@@ -377,7 +379,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
     //else {
 
-    // VEHICLE ID EXISTS
+    // VEHICLE ID EXISTS OWNER VEHICLES
 
 
     let theCurrentVehicleAry = vehiclearray.filter(v => v._id === vehicleId);
@@ -441,20 +443,23 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
            return robj;
         }
 
-         console.log('403 veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
-        console.log('maxactiveallowed',maxactiveallowed)
-        console.log('veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
-        console.log('overlapbump',overlapbump)
-        console.log('enddateIsTodayCount',enddateIsTodayCount)
-        console.log('408 veh_grp_ary',veh_grp_ary)
+        
 
           if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
           return robj;
          }
 
+         console.log('453 veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
+        console.log('maxactiveallowed',maxactiveallowed)
+        console.log('veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
+        console.log('overlapbump NOT USED',overlapbump)
+        console.log('enddateIsTodayCount',enddateIsTodayCount)
+        console.log('458 veh_grp_ary',veh_grp_ary)
+        let xover = 0;
+
         let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
-        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump);
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + xover);
          console.log('412 left',left,'right',right)
 
 
@@ -652,9 +657,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
        console.log('RV 596 veh_grp_ary.allactivevehs',veh_grp_ary.allactivevehs.array,'overlapbump',overlapbump,'maxactiveallowed',maxactiveallowed)
        console.log('veh_grp_ary',veh_grp_ary);
        console.log('enddateIsTodayCountOwner',enddateIsTodayCountOwner);
-        console.log('enddateIsTodayCount',enddateIsTodayCount);
+       console.log('enddateIsTodayCount',enddateIsTodayCount);
+       console.log('veh_grp_ary.ownervehs.count',veh_grp_ary.ownervehs.count);
        // enddateIsTodayCountOwner > 1 ? 1 : 0
-       console.log('overlapbump',overlapbump);
+       console.log('658 overlapbump NOT USED',overlapbump);
        let xover = 0;
 
        if (veh_grp_ary.ownervehs.count - enddateIsTodayCountOwner >  ( xover ) ) {
@@ -664,7 +670,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           } 
         let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount - enddateIsTodayCountOwner;
         let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count );
-         console.log('610 left',left,'right',right)
+         console.log('668 left',left,'right',right)
 
 
         if (left >= right) {
