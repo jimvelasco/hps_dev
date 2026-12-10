@@ -1165,7 +1165,7 @@ export default function VehicleDetails() {
                       onChange={handleFormChange}
                       disabled={isModifyMode || createdfrom === "rentervehicles"}
                     >
-                      <option value="" >Select owner type</option>
+                      <option value="" >Select parking type</option>
                       {vehicleOwnerTypeAry.map(type => (
                         <option key={type.value} value={type.value}>
                           {type.label}
