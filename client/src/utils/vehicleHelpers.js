@@ -452,7 +452,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         
 
           if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
-           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
+           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
           return robj;
          }
 
@@ -471,7 +471,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
         if (left > right) {
            console.log('fail 5');
-          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };
           return robj;
         }
 
@@ -543,7 +543,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           console.log('fail 11')
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
            if (formedate <= minstartdaterenters) {
-             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
           }
           return robj;
         }
@@ -570,7 +570,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       console.log('allActiveVehiclesCount',  allActiveVehiclesCount )
 
        if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
-           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
+           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
           return robj;
          }
 
@@ -581,7 +581,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
         if (left >= right) {
            console.log('fail 5');
-          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };
           return robj;
         }
 
