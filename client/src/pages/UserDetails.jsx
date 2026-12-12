@@ -314,8 +314,10 @@ export default function UserDetails() {
   let ph = "";
   if (isEditMode)  ph = "Leave blank to keep current password";
 
+  //&& localStorage.getItem('logonType') !== 'admin'
+
   let disablefield = false;
-  if (which == 'ownersdashboard') {
+  if (which == 'ownersdashboard' ) {
     disablefield = true;
   }
 
@@ -372,7 +374,7 @@ export default function UserDetails() {
                   value={formData.role}
                   onChange={handleInputChange}
                   name="role"
-                  disabled={isEditMode}
+                  disabled={isEditMode && localStorage.getItem('logonType') !== 'admin'}
                  
                 >
                    {userRoleTypeAry.map(type => (

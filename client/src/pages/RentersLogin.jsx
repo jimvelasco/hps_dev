@@ -83,7 +83,7 @@ export default function RentersLogin() {
             unitNumbersAFR.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
             unitNumbersAll.sort((a, b) => String(a.unitnumber).localeCompare(String(b.unitnumber), undefined, { numeric: true }));
 
-            //  console.log('unit numbers array afr',unitNumbersAFR);
+             
             //   console.log('unit numbers array all',unitNumbersAll);
             setUnitsAFR(unitNumbersAFR);
             setUnits(unitNumbersAll);
@@ -107,8 +107,14 @@ export default function RentersLogin() {
             navigate(`/${hoaId}/error`);
             return;
         }
-        if (!availableUnits.some(unit => unit.unitnumber === unitNumber)) {
-            setAppError("Please select a valid unit number");
+        const matchesUnitNumber = (unit) => String(unit.unitnumber) === unitNumber;
+        if (!units.some(matchesUnitNumber)) {
+            setAppError("Please select a valid unit number.");
+            navigate(`/${hoaId}/error`);
+            return;
+        }
+        if (nonownerType === "renter" && !unitsAFR.some(matchesUnitNumber)) {
+            setAppError(`Unit number ${unitNumber} is not available for rent.`);
             navigate(`/${hoaId}/error`);
             return;
         }
