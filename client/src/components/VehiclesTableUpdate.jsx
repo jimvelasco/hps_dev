@@ -2,7 +2,8 @@ import React from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 
-export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly }) {
+export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, 
+  handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly,handleMakeInactive }) {
   //  console.log('role in VehiclesGrid:', role);
   let flag = 'update';
   return (
@@ -80,11 +81,11 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
             )}
           </div>
 
- <div className="standard-table-header" style={{
+          <div className="standard-table-header" style={{
             textDecoration: "underline",
             cursor: "pointer"
           }} onClick={() => handleSort("active")}>
-           Active
+            Active
             {sortColumn === "active" && (
               <FontAwesomeIcon
                 icon={faArrowUp}
@@ -96,7 +97,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
 
           {/* <div className="standard-table-header ">Type</div> */}
 
-
+          <div className="standard-table-header ">&nbsp;</div>
 
 
 
@@ -149,7 +150,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
              <div className="standard-table-cell "> {vehicle.unitnumber}</div>
             <div className="standard-table-cell">{vehicle.carownertype ? vehicle.carownertype.charAt(0).toUpperCase() + vehicle.carownertype.slice(1) : ""}</div>
 
-              <div style={{ marginTop: '5px' }}>
+              <div  className="standard-table-cell">
               <button className="btnxsa btn-secondary"
                 onClick={() => handleDetailsClick(vehicle)}>
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
@@ -159,7 +160,14 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
               {getVehicleActiveStatusBoolean(vehicle) ? <span className="spanhighlightyes">Yes</span> : <span className="spanhighlightno">No</span>}
             </div>
 
-
+            <div className="standard-table-cell ">
+              {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
+               <button className="btnxs btn-secondary" style={{ width: "100%" }}
+                  onClick={() => handleMakeInactive(vehicle)}>
+                 Make Inactive
+                </button>) 
+            }
+              </div>
             <div className="standard-table-cell ">{vehicle.vehicle_type}</div>
             <div className="standard-table-cell ">{vehicle.make}</div>
             <div className="standard-table-cell ">{vehicle.model}</div>
@@ -168,7 +176,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
 
             {/* <div className="standard-table-cell">{vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}</div> */}
 
-            <div className="standard-table-cell ">{utcDateOnly(vehicle.enddate)}</div>
+            <div className="standard-table-cell ">{vehicle.enddate}</div>
              {/* <div className="standard-table-cell ">{vehicle.enddate}</div> */}
           
 

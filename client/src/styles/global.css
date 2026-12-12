@@ -148,7 +148,7 @@ h6 {
   display: grid;
   /* grid-template-columns: 1.2fr .4fr .6fr .6fr .6fr 1.0fr 1.0fr 1.0fr .6fr .6fr; */
   /* grid-template-columns: 1.2fr .8fr .8fr .8fr .8fr .8fr .8fr 0.8fr .8fr; */
-  grid-template-columns: 1.2fr .6fr .6fr 1.2fr .6fr .8fr .8fr .8fr 1fr .6fr;
+  grid-template-columns: 1.2fr .6fr .6fr 1.2fr .6fr 1.0fr .8fr .8fr .8fr 1fr .6fr;
   gap: 0;
   min-width: 800px;
 

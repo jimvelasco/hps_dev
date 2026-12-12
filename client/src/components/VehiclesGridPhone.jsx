@@ -2,7 +2,8 @@ import React from "react";
 import TableButton from "./TableButton";
 import { formatPhoneNumber } from "../utils/vehicleHelpers";
 
-export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly }) {
+export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDirection, handleSort, 
+  handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly,handleMakeInactive }) {
   // console.log('role in VehiclesGrid:', vehicles);
 
   const today = new Date();
@@ -17,6 +18,8 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
               */
+  
+
   return (
 
     <div style={{
@@ -142,9 +145,21 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
               <div className="grid-item-normal " style={{ marginTop: "5px" }}>
                 {vehicle.createdbyrole.charAt(0).toUpperCase() + vehicle.createdbyrole.slice(1)}
               </div>
-              <div className="grid-item-normal " style={{ marginTop: "5px" }}>&nbsp;</div>
+              <div className="grid-item-normal " style={{ marginTop: "5px" }}>
+               &nbsp;
+                </div>
             </>
           )}
+
+           <div className={`full-row `}>
+            {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
+               <button className="btnxs btn-secondary" style={{ width: "80%" }}
+                  onClick={() => handleMakeInactive(vehicle)}>
+                 Make Inactive
+                </button>) 
+            }
+            </div>
+
 
 
 

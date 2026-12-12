@@ -563,7 +563,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       // console.log('maxactiveallowed',maxactiveallowed)
       // console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
 
-      const overlap = overlapbump > enddateIsTodayCount ? overlapbump : enddateIsTodayCount
+    //  const overlap = overlapbump > enddateIsTodayCount ? overlapbump : enddateIsTodayCount
       console.log('505 maxactiveallowed', maxactiveallowed)
       console.log('enddateIsTodayCount', enddateIsTodayCount)
       console.log('enddateIsTodayCountOwner', enddateIsTodayCountOwner)

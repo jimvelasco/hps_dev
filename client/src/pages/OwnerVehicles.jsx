@@ -9,6 +9,8 @@ import axios from "../services/api";
 import DashboardNavbar from "../components/DashboardNavbar";
 import VehiclesGridPhone from "../components/VehiclesGridPhone";
 import VehiclesTableUpdate from "../components/VehiclesTableUpdate";
+import ViolationsAccordion from "../components/ViolationsAccordion";
+
 import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
 import { doesUnitHaveDayUse } from "../utils/unitHelpers";
 import { getHoaDayUseOnlyVehicles,getHoaActiveDayUseOnlyVehicles } from "../utils/hoaHelpers";
@@ -27,6 +29,7 @@ export default function OwnerVehicles() {
   const [vehicles, setVehicles] = useState([]);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState(null);
+  const [vehiclesRefreshVersion, setVehiclesRefreshVersion] = useState(0);
   const [sortColumn, setSortColumn] = useState("plate");
   const [sortDirection, setSortDirection] = useState("asc");
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
@@ -43,6 +46,7 @@ export default function OwnerVehicles() {
   const [isVisible, setIsVisible] = useState(false);
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const [showTable, setShowTable] = useState(false);
+  const [showViolations, setShowViolations] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showUnitId, setShowUnitId] = useState("");
   const [unitForOwner, setUnitForOwner] = useState(null);
@@ -260,7 +264,7 @@ export default function OwnerVehicles() {
 
       fetchVehicles();
     }
-  }, [hoaId, ownerId, role]);
+  }, [hoaId, ownerId, role, vehiclesRefreshVersion]);
 
   // useEffect(() => {
   //   const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
@@ -688,6 +692,30 @@ useEffect(() => {
   //   setShowVisible(!isVisible)
   // }
 
+  const handleMakeInactive = async (vehicle) => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const inactiveDate = formatLocalDate(yesterday);
+
+    try {
+      await axios.put(`/vehicles/${vehicle._id}`, {
+        ...vehicle,
+        startdate: inactiveDate,
+        enddate: inactiveDate
+      });
+      setVehiclesRefreshVersion(prev => prev + 1);
+    } catch (err) {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Error",
+        message: err.response?.data?.message || err.message || "Failed to inactivate vehicle.",
+        confirmText: "OK",
+        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+      });
+    }
+  };
+
   const handleShowTable = () => {
     if (showTable) {
       setShowTable(false)
@@ -695,6 +723,14 @@ useEffect(() => {
       setShowTable(true)
     }
   };
+  const handleShowViolations = () => {
+    if (showViolations) {
+      setShowViolations(false)
+    } else {
+      setShowViolations(true)
+    }
+  };
+
 
   const navButtons = [
     {
@@ -725,7 +761,7 @@ useEffect(() => {
   const renderTitleBarTable = () => {
     return (<div >
 
-      <div className="button-grid">
+    
         {loggedInUser && loggedInUser.role === "admin" && (
           <>
             <div>
@@ -749,7 +785,7 @@ useEffect(() => {
           </>
 
         )}
-
+  <div className="button-grid">
 
         {loggedInUser && loggedInUser.role !== "admin" && (
           <>
@@ -761,6 +797,19 @@ useEffect(() => {
               />  Add Vehicle
             </button>
           </>
+        )}
+
+         {loggedInUser && loggedInUser.role === "admin" && (
+          <div>
+           <button className="navbutton3"
+            onClick={handleShowViolations}>
+            {showViolations ?
+              (<span className="strike">
+                Violations</span>)
+              : (<span>Violations</span>)
+            }
+          </button>
+          </div>
         )}
 
         <button className="navbutton3"
@@ -779,6 +828,8 @@ useEffect(() => {
             : (<span>Table</span>)
           }
         </button>
+        
+        
       </div>
     </div>)
   }
@@ -816,7 +867,7 @@ useEffect(() => {
       {loggedInUser && loggedInUser.role !== "admin" && (
         <div className="button-grid">
 
-          <button className="navbutton3"
+          <button className="navbutton4"
             onClick={() => handleCreateClick('standard')}>
             <FontAwesomeIcon
               icon={faPlus}
@@ -828,7 +879,21 @@ useEffect(() => {
 
 
       <div className="button-grid">
-        <button className="navbutton3"
+         {loggedInUser && loggedInUser.role === "admin" && (
+          <div>
+           <button className="navbutton4"
+            onClick={handleShowViolations}>
+            {showViolations ?
+              (<span className="strike">
+                Violations</span>)
+              : (<span>Violations</span>)
+            }
+          </button>
+          </div>
+        )}
+
+
+        <button className="navbutton4"
           onClick={handleShowFilterClick}>
           {showFilters ?
             (<span className="strike">
@@ -837,7 +902,7 @@ useEffect(() => {
           }
         </button>
         <div>
-          <button className="navbutton3"
+          <button className="navbutton4"
             onClick={handleShowTable}>
             {showTable ?
               (<span className="strike">
@@ -846,6 +911,8 @@ useEffect(() => {
             }
           </button>
         </div>
+       
+
       </div>
 
 
@@ -862,7 +929,9 @@ useEffect(() => {
   // };
 
 
+
   return (
+   
     <div style={{ minHeight: "100vh", backgroundImage: `url('${backgroundImage}')`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
       <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
       <div className="page-content">
@@ -1007,6 +1076,7 @@ useEffect(() => {
                       handlePaymentClick={handlePaymentClick}
                       getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
                       utcDateOnly={utcDateOnly}
+                      handleMakeInactive={handleMakeInactive}
                     />
                   </div>
                 </div>
@@ -1026,9 +1096,12 @@ useEffect(() => {
                     handlePaymentClick={handlePaymentClick}
                     getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
                     utcDateOnly={utcDateOnly}
+                    handleMakeInactive={handleMakeInactive}
                   />
                 </div>
               )
+
+              
 
 
             }
@@ -1042,6 +1115,13 @@ useEffect(() => {
 
         )}
       </div>
+     {showViolations && (
+         <div className="violation-accordian-container">
+        <ViolationsAccordion hoaId={hoaId} />
+        </div>
+     )}
+
+
       <ModalAlert
         isOpen={modal.isOpen}
         type={modal.type}
