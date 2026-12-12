@@ -242,6 +242,48 @@ h6 {
   gap: 0px;
 }
 
+ .violation-accordian-containerxx {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 15px;
+      background-color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      width: 300px;
+      padding: 10px;
+     
+    }
+
+        .violation-accordian-container {
+          /* position: fixed;
+          top: 100px;
+          left: 100px; */
+          position: fixed;
+          inset: 0;
+          margin: 250px auto;
+          height: fit-content;
+        
+    
+          /* transform: translate(-50%, -50%); */
+          border-radius: 15px;
+          background-color: white;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+          z-index: 1000;
+          width: 300px;
+          padding: 10px;
+    
+        }
+
 /* .violations-table-header {
     background-color: #1976d2;
     color: white;

@@ -212,7 +212,7 @@ export default function ViolationsAccordion({ hoaId }) {
         <p>No violations found.</p>
       )}
 
-      <div style={{ textAlign: 'center', marginBottom: '10px' }}>
+      <div style={{ textAlign: 'center', marginBottom: '10px' ,marginTop: '10px'}}>
         <button className="navbutton" onClick={handleShowNewViolation}>New</button>
       </div>
       <div className="accordion-container">
