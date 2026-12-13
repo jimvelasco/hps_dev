@@ -1,6 +1,6 @@
 import React, { use, useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faPlus,faSquareCheck,faSquare } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useHoa } from "../context/HoaContext";
 import { useError } from "../context/ErrorContext";
@@ -11,7 +11,8 @@ import VehiclesGridPhone from "../components/VehiclesGridPhone";
 import VehiclesTableUpdate from "../components/VehiclesTableUpdate";
 import ViolationsAccordion from "../components/ViolationsAccordion";
 
-import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
+import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, 
+  getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
 import { doesUnitHaveDayUse } from "../utils/unitHelpers";
 import { getHoaDayUseOnlyVehicles,getHoaActiveDayUseOnlyVehicles } from "../utils/hoaHelpers";
 

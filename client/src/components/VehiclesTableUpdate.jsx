@@ -1,6 +1,7 @@
 import React from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
+import { faSquareCheck,faSquare } from '@fortawesome/free-regular-svg-icons';
 
 export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, 
   handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly,handleMakeInactive }) {
@@ -128,7 +129,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
               </span>
             </div> */}
 
-
+ <div className="standard-table-header ">HC</div>
           <div className="standard-table-header ">Payment</div>
         </>
 
@@ -175,6 +176,18 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
                   <b>Pay Now</b>
                 ) : vehicle.requires_payment == 2 ? (<b>Paid</b>) : (<b>Free</b>)}
               </div> */}
+
+            <div className="standard-table-cell " >
+              {vehicle.handicapped === 1 ? (
+                <FontAwesomeIcon
+                  icon={faSquareCheck}
+                />
+              ) : (
+                <FontAwesomeIcon
+                  icon={faSquare}
+                />
+              )}
+            </div>
 
 
 
