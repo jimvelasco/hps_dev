@@ -34,6 +34,9 @@ export const handleFilterApply = (vehicles, filterType, parkingTypes) => {
   if (filterType === "renter") {
     return vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
   }
+   if (filterType === "handicapped") {
+    return vehicles.filter(vehicle => vehicle.handicapped === 1);
+  }
   if (filterType === "all" || (filterType !== "dayuseonly" && !parkingTypes?.some(type => type.value === filterType))) {
     return vehicles;
   }

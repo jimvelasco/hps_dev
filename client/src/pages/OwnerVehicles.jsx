@@ -68,7 +68,7 @@ export default function OwnerVehicles() {
   //     { value: 'dayuseonly', label: 'Day Pass' }
   //   ]
   const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
-  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  vehicleOwnerTypeAry.some(type => type.value === filterType)
+  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  filterType === "handicapped" ||vehicleOwnerTypeAry.some(type => type.value === filterType)
     ? filterType
     : vehicleOwnerTypeAry[0]?.value ?? "all";
 
@@ -425,6 +425,9 @@ useEffect(() => {
       } else if (column === "active") {
         valueA = a.calculatedActiveFlag || "";
         valueB = b.calculatedActiveFlag || "";
+      } else if (column === "handicapped") {
+        valueA = a.handicapped || "";
+        valueB = b.handicapped || "";
       }
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
@@ -778,6 +781,7 @@ useEffect(() => {
                 ))}
                  <option value="renter" >Renter</option>
                 <option value="dayuseonly" >Day Pass</option>
+                <option value="handicapped" >Handicapped</option>
                 <option value="all" >All</option>
               </select>
 
@@ -856,6 +860,7 @@ useEffect(() => {
                 ))}
                 <option value="renter" >Renter</option>
                  <option value="dayuseonly" >Day Pass</option>
+                 <option value="handicapped" >Handicapped</option>
                 <option value="all" >All</option>
 
               </select>
@@ -1037,6 +1042,10 @@ useEffect(() => {
                     <button className="navbutton4 "
                       onClick={() => handleSort("active")}>
                       Active
+                    </button>
+                     <button className="navbutton4 "
+                      onClick={() => handleSort("handicapped")}>
+                      HC
                     </button>
                   </div>
                 </div>

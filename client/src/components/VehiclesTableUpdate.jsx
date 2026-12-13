@@ -129,7 +129,20 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
               </span>
             </div> */}
 
- <div className="standard-table-header ">HC</div>
+ {/* <div className="standard-table-header ">HC</div> */}
+
+          <div className="standard-table-header" style={{
+            textDecoration: "underline",
+            cursor: "pointer"
+          }} onClick={() => handleSort("handicapped")}>
+            HC
+            {sortColumn === "handicapped" && (
+              <FontAwesomeIcon
+                icon={faArrowUp}
+                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+              />
+            )}
+          </div>
           <div className="standard-table-header ">Payment</div>
         </>
 
