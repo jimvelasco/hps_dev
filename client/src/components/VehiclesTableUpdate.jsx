@@ -7,17 +7,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
   //  console.log('role in VehiclesGrid:', role);
   let flag = 'update';
   return (
-    <div style={{
-      backgroundColor: "white",
-      borderRadius: "8px",
-      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-      overflow: "hidden",
-      border:"0px solid blue",
-      paddingLeft: "0px",
-      paddingRight: "0px",
-    width:"1100px",
-      // maxWidth:"600px"
-    }}>
+    <div className="owner-vehicles-table-panel">
 
       <div className="vehicles-table-owner">
         <>

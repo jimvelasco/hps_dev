@@ -930,190 +930,176 @@ useEffect(() => {
 
 
 
+  const showVehiclesTable = showTable && !vehiclesLoading && filteredVehicles.length > 0;
+
   return (
-   
-    <div style={{ minHeight: "100vh", backgroundImage: `url('${backgroundImage}')`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
-      <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
-      <div className="page-content">
+    <div className="owner-vehicles-page" style={{ backgroundImage: `url('${backgroundImage}')` }}>
+      <div
+        className={showVehiclesTable ? "owner-vehicles-table-scroll" : undefined}
+        role={showVehiclesTable ? "region" : undefined}
+        aria-label={showVehiclesTable ? "Owner vehicles" : undefined}
+        tabIndex={showVehiclesTable ? 0 : undefined}
+      >
+        <div className="owner-vehicles-controls">
+          <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
+          <div className="page-content">
 
 
 
 
-        <div className="tableview">
-          <div className="standardtitlebar800" style={{ border: "0px solid yellow ", width: "520px" }}>
-            {renderTitleBarTable()}
-          </div>
-        </div>
-        <div className="phoneview">
-          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarPhone()}
-          </div>
-        </div>
-
-        {loggedInUser?.role === "admin" && (
-          <>
-            <div className="standardtitlebar380" style={{ width: "300px" }}>
-              <label className="search-label" htmlFor="unit-search" style={{ marginRight: "10px" }}>Unit</label>
-              <input
-                id="unit-search"
-                className="standardinput plate-search-input"
-                type="search"
-                value={unitSearch}
-                onChange={(event) => setUnitSearch(event.target.value)}
-                placeholder="Enter unit number"
-              />
-            </div>
-            <div className="standardtitlebar380" style={{ width: "300px" }}>
-              <label className="search-label" htmlFor="plate-search" style={{ marginRight: "10px" }}>Plate</label>
-              <input
-                id="plate-search"
-                className="standardinput plate-search-input"
-                type="search"
-                value={plateSearch}
-                onChange={(event) => setPlateSearch(event.target.value)}
-                placeholder="Enter license plate"
-              />
-            </div>
-          </>
-        )}
-
-
-
-
-        {/* for testing <div className="phoneview">
-          <div className="standardtitlebar800" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarTable()}
-          </div>
-        </div>
-        <div className="tableview">
-          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarPhone()}
-          </div>
-        </div> */}
-
-        {overActiveLimitMsg !== null && (
-          <div className="standardtitlebar320"><b>{overActiveLimitMsg}</b></div>
-
-        )}
-
-
-        <div style={{ display: isVisible ? "block" : "block" }}>
-
-
-
-          {showFilters && (
-
-            <div className="standardtitlebar800">
-              <div className="button-grid">
-                <button className="navbutton4"
-                  onClick={() => handleSort("owner")}>
-                  Name
-                </button>
-                <button className="navbutton4"
-                  onClick={() => handleSort("unit")}>
-                  Unit
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("ownertype")}>
-                  Type
-                </button>
-                <button className="navbutton4"
-                  onClick={() => handleSort("plate")}>
-                  Plate
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("enddate")}>
-                  Checkout
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("active")}>
-                  Active
-                </button>
+            <div className="tableview">
+              <div className="standardtitlebar800" style={{ border: "0px solid yellow ", width: "520px" }}>
+                {renderTitleBarTable()}
               </div>
             </div>
-          )}
-
-        </div>
-        {/* <div className="standardtitlebar2">
-          <span><b>Vehicle List</b></span>
-          
-        </div> */}
-
-
-
-
-
-        {vehiclesError && (
-          <div className="displayerror">
-            <p><strong>Error:</strong> {vehiclesError}</p>
-
-
-          </div>
-        )}
-
-        {vehiclesLoading ? (
-          <div className="ajaxloading">
-            <p style={{ color: "#666" }}>Loading vehicles...</p>
-          </div>
-        ) : filteredVehicles.length > 0 ? (
-          <>
-
-            {showTable ? (
-              <div style={{ overflowX: "auto", maxWidth: "100%" }}>
-                <div style={{
-                  minWidth: "800px",
-                  overflowX: "auto"
-                }}>
-
-                  <div className='grid-flex-container'>
-                    <VehiclesTableUpdate
-                      vehicles={filteredVehicles}
-                      role={role}
-                      sortColumn={sortColumn}
-                      sortDirection={sortDirection}
-                      handleSort={handleSort}
-                      handleDetailsClick={handleDetailsClick}
-                      handlePaymentClick={handlePaymentClick}
-                      getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                      utcDateOnly={utcDateOnly}
-                      handleMakeInactive={handleMakeInactive}
-                    />
-                  </div>
-                </div>
+            <div className="phoneview">
+              <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarPhone()}
               </div>
+            </div>
 
-            ) :
-
-              (
-
-                <div className='grid-flex-container'>
-
-                  <VehiclesGridPhone
-                    vehicles={filteredVehicles}
-                    role={role}
-
-                    handleDetailsClick={handleDetailsClick}
-                    handlePaymentClick={handlePaymentClick}
-                    getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                    utcDateOnly={utcDateOnly}
-                    handleMakeInactive={handleMakeInactive}
+            {loggedInUser?.role === "admin" && (
+              <>
+                <div className="standardtitlebar380" style={{ width: "300px" }}>
+                  <label className="search-label" htmlFor="unit-search" style={{ marginRight: "10px" }}>Unit</label>
+                  <input
+                    id="unit-search"
+                    className="standardinput plate-search-input"
+                    type="search"
+                    value={unitSearch}
+                    onChange={(event) => setUnitSearch(event.target.value)}
+                    placeholder="Enter unit number"
                   />
                 </div>
-              )
+                <div className="standardtitlebar380" style={{ width: "300px" }}>
+                  <label className="search-label" htmlFor="plate-search" style={{ marginRight: "10px" }}>Plate</label>
+                  <input
+                    id="plate-search"
+                    className="standardinput plate-search-input"
+                    type="search"
+                    value={plateSearch}
+                    onChange={(event) => setPlateSearch(event.target.value)}
+                    placeholder="Enter license plate"
+                  />
+                </div>
+              </>
+            )}
 
-              
 
 
-            }
-          </>
-        ) : (
-          <div className="noresultsfound">
-            <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>
-              {unitQuery && loggedInUser?.role === "admin" ? "No matching units found." : "No vehicles found."}
-            </p>
+
+            {/* for testing <div className="phoneview">
+              <div className="standardtitlebar800" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarTable()}
+              </div>
+            </div>
+            <div className="tableview">
+              <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarPhone()}
+              </div>
+            </div> */}
+
+            {overActiveLimitMsg !== null && (
+              <div className="standardtitlebar320"><b>{overActiveLimitMsg}</b></div>
+
+            )}
+
+
+            <div style={{ display: isVisible ? "block" : "block" }}>
+
+
+
+              {showFilters && (
+
+                <div className="standardtitlebar800">
+                  <div className="button-grid">
+                    <button className="navbutton4"
+                      onClick={() => handleSort("owner")}>
+                      Name
+                    </button>
+                    <button className="navbutton4"
+                      onClick={() => handleSort("unit")}>
+                      Unit
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("ownertype")}>
+                      Type
+                    </button>
+                    <button className="navbutton4"
+                      onClick={() => handleSort("plate")}>
+                      Plate
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("enddate")}>
+                      Checkout
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("active")}>
+                      Active
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+            {/* <div className="standardtitlebar2">
+              <span><b>Vehicle List</b></span>
+
+            </div> */}
+
+
+
+
+
+            {vehiclesError && (
+              <div className="displayerror">
+                <p><strong>Error:</strong> {vehiclesError}</p>
+
+
+              </div>
+            )}
+
           </div>
+        </div>
 
-        )}
+        <div className="page-content">
+          {vehiclesLoading ? (
+            <div className="ajaxloading">
+              <p style={{ color: "#666" }}>Loading vehicles...</p>
+            </div>
+          ) : showVehiclesTable ? (
+            <VehiclesTableUpdate
+              vehicles={filteredVehicles}
+              role={role}
+              sortColumn={sortColumn}
+              sortDirection={sortDirection}
+              handleSort={handleSort}
+              handleDetailsClick={handleDetailsClick}
+              handlePaymentClick={handlePaymentClick}
+              getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+              utcDateOnly={utcDateOnly}
+              handleMakeInactive={handleMakeInactive}
+            />
+          ) : filteredVehicles.length > 0 ? (
+            <div className="grid-flex-container">
+              <VehiclesGridPhone
+                vehicles={filteredVehicles}
+                role={role}
+                handleDetailsClick={handleDetailsClick}
+                handlePaymentClick={handlePaymentClick}
+                getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+                utcDateOnly={utcDateOnly}
+                handleMakeInactive={handleMakeInactive}
+              />
+            </div>
+          ) : (
+            <div className="noresultsfound">
+              <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>
+                {unitQuery && loggedInUser?.role === "admin" ? "No matching units found." : "No vehicles found."}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
      {showViolations && (
          <div className="violation-accordian-container">
