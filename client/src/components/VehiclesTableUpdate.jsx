@@ -152,7 +152,7 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
 
             <div className="standard-table-cell ">
               {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
-               <button className="btnxs btn-secondary" style={{ width: "100%" }}
+               <button className="btnxs btn-default" style={{ width: "100%" }}
                   onClick={() => handleMakeInactive(vehicle)}>
                  Make Inactive
                 </button>) 

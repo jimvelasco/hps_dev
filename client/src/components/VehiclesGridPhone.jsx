@@ -153,7 +153,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
 
            <div className={`full-row `}>
             {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
-               <button className="btnxs btn-secondary" style={{ width: "80%" }}
+               <button className="btnxs btn-default" style={{ width: "80%" }}
                   onClick={() => handleMakeInactive(vehicle)}>
                  Make Inactive
                 </button>) 
