@@ -23,8 +23,8 @@ const unitSchema = new mongoose.Schema({
       action: { type: String },
       description: { type: String },
       expire_date: { type: String },
-      uses_allowed: { type: Number, default: 0 },
-      uses_used: { type: Number, default: -1 }
+      uses_allowed: { type: Number, default: -1 },
+      uses_used: { type: Number, default: 0 }
     }
   ],
   bedrooms: {

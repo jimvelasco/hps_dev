@@ -10,14 +10,18 @@ export const getVehicleActiveStatusBoolean = (element) => {
   // const mongoDate = new Date(element.checkout);
   const mongoDateOutStr = element.enddate;
 
+ 
+
   if (mongoDateInStr > todayStr && mongoDateOutStr > todayStr) {
     //  console.log('getVehicleActiveStatusBoolean rvalue is true',mongoDateInStr,mongoDateStr,todayStr);
+    
     return false;
   }
   if (mongoDateOutStr >= todayStr) {
     //  console.log('getVehicleActiveStatusBoolean rvalue is true',mongoDateInStr,mongoDateStr,todayStr);
     return true;
   }
+ 
 
 
   else {
@@ -27,12 +31,37 @@ export const getVehicleActiveStatusBoolean = (element) => {
   }
 }
 
+
+export const getVehicleActiveStatusBooleanAdmin = (element) => {
+
+  const todayUTC = new Date(); // "2025-12-03"
+  const todayStr = formatLocalDate(todayUTC);
+  const mongoDateInStr = element.startdate;
+  const mongoDateOutStr = element.enddate;
+
+   if (mongoDateInStr === mongoDateOutStr && mongoDateInStr >= todayStr) {
+    return true;
+  }
+  if (mongoDateInStr > todayStr && mongoDateOutStr > todayStr) {
+    return false;
+  }
+  if (mongoDateOutStr >= todayStr) {
+    return true;
+  }
+  else {
+    return false;
+  }
+}
+
 const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 // this is the filter used on OwnerVehicles when in admin mode
 export const handleFilterApply = (vehicles, filterType, parkingTypes) => {
+//  console.log('handleFilterApply',vehicles.filter(v => v.carownertype === 'renter'))
   if (filterType === "renter") {
-    return vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
+    const rary =  vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBooleanAdmin(vehicle));
+  //  console.log('rary',rary)
+    return rary; //vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
   }
    if (filterType === "handicapped") {
     return vehicles.filter(vehicle => vehicle.handicapped === 1);

@@ -100,9 +100,11 @@ const getAdminVehiclesByHoaId = async (req, res) => {
     }
   ]
 }
+//console.log('qry2',qry2,'today',today)
+// vehicles.filter(v => v.carownertype !== "xrenter")
 
     const vehicles = await Vehicle.find(qry2);
-  //  console.log("getAdminVehiclesByHoaId reponse size is:", vehicles.length);
+  // console.log("getAdminVehiclesByHoaId vehicles is:", vehicles.filter(v => v.carownertype==="renter"))
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });

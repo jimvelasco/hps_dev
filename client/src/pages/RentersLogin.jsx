@@ -26,8 +26,8 @@ export default function RentersLogin() {
         localStorage.removeItem("token");
         // console.log("RentersLogin component mounted");
         if (hoa && hoa.use_demo_mode) {
-            setSelectedUnit('888');
-            setPin('888');
+            setSelectedUnit('889');
+            setPin('8891');
 
         }
 
@@ -165,6 +165,8 @@ export default function RentersLogin() {
                     pincodeaction = nonownerType;
                 }
             }
+
+         //   console.log('pincodeindex',pincodeindex,'pincodeaction',pincodeaction,'pin',pin)
 
             /*
             <option value="renter">Short Term Renter</option>
