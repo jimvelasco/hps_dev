@@ -610,7 +610,7 @@ export default function VehicleDetails() {
     // navigate(`/${hoaId}/ownervehicles`);
     navigate(-1);
   };
-  const handleMakeInactive = () => {
+  const handleMakeDatesInactive = () => {
     const date = getYesterdayDateString();
     setFormData(prev => ({
       ...prev,
@@ -1458,7 +1458,7 @@ export default function VehicleDetails() {
                 {formData.carownertype !== 'renter' && formData.carownertype !== 'dayuseonly' && (
                   <button className="btns btn-primary"
                     type="button"
-                    onClick={handleMakeInactive}
+                    onClick={handleMakeDatesInactive}
                     disabled={
                       formData.enddate <= getYesterdayDateString() ||
                       formData.carownertype === 'renter' ||
