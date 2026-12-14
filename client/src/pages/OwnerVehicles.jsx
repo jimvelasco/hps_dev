@@ -696,28 +696,43 @@ useEffect(() => {
   //   setShowVisible(!isVisible)
   // }
 
-  const handleMakeInactive = async (vehicle) => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const inactiveDate = formatLocalDate(yesterday);
+  const handleMakeInactive = (vehicle) => {
+    const closeModal = () => setModal(prev => ({ ...prev, isOpen: false }));
 
-    try {
-      await axios.put(`/vehicles/${vehicle._id}`, {
-        ...vehicle,
-        startdate: inactiveDate,
-        enddate: inactiveDate
-      });
-      setVehiclesRefreshVersion(prev => prev + 1);
-    } catch (err) {
-      setModal({
-        isOpen: true,
-        type: "alert",
-        title: "Error",
-        message: err.response?.data?.message || err.message || "Failed to inactivate vehicle.",
-        confirmText: "OK",
-        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
-      });
-    }
+    setModal({
+      isOpen: true,
+      type: "confirm",
+      title: "Make Vehicle Inactive",
+      message: "Are you sure you want to make this vehicle inactive?",
+      confirmText: "Yes",
+      cancelText: "No",
+      onCancel: closeModal,
+      onConfirm: async () => {
+        closeModal();
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const inactiveDate = formatLocalDate(yesterday);
+
+        try {
+          await axios.put(`/vehicles/${vehicle._id}`, {
+            ...vehicle,
+            startdate: inactiveDate,
+            enddate: inactiveDate
+          });
+          setVehiclesRefreshVersion(prev => prev + 1);
+        } catch (err) {
+          setModal({
+            isOpen: true,
+            type: "alert",
+            title: "Error",
+            message: err.response?.data?.message || err.message || "Failed to inactivate vehicle.",
+            confirmText: "OK",
+            onConfirm: closeModal
+          });
+        }
+      }
+    });
   };
 
   const handleShowTable = () => {
