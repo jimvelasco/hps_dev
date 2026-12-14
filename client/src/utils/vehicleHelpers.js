@@ -315,8 +315,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         // console.log('enddateIsTodayCount',enddateIsTodayCount)
         // console.log('301 veh_grp_ary',veh_grp_ary)
 
-        console.log('formedate',formedate,'minstartdaterenters',minstartdaterenters)
-        console.log('299 veh_grp_ary',veh_grp_ary)
+       // console.log('formedate',formedate,'minstartdaterenters',minstartdaterenters)
+      //  console.log('299 veh_grp_ary',veh_grp_ary)
 // what?
         // if (formedate === minstartdaterenters) {
         //   if (veh_grp_ary.ownervehs.count >= maxactiveallowed) {
