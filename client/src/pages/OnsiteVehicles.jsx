@@ -423,7 +423,7 @@ export default function OnsiteVehicles() {
       <div className="page-content">
 
         <div className="phoneview">
-          <div className="standardtitlebar" style={{ border: "0px solid yellow " }}>
+          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
             {renderTitleBar()}
           </div>
         </div>
