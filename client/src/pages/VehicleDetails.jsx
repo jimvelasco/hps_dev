@@ -6,7 +6,7 @@ import { useLoggedInUser } from "../hooks/useLoggedInUser";
 
 import DashboardNavbar from "../components/DashboardNavbar";
 import ModalAlert from "../components/ModalAlert";
-import { utcDateOnly, okToAddUnitVehicle } from "../utils/vehicleHelpers";
+import { utcDateOnly, okToAddUnitVehicle,getVehicleActiveStatusBoolean } from "../utils/vehicleHelpers";
 import { getHoaContactPhoneNumber } from "../utils/hoaHelpers";
 
 import { getAWSResource } from "../utils/awsHelper";
@@ -603,6 +603,16 @@ export default function VehicleDetails() {
     // console.log('back clicked in Vehicle Details')
     // navigate(`/${hoaId}/ownervehicles`);
     navigate(-1);
+  };
+  const handleMakeInactive = () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const date = formatLocalDate(yesterday);
+    setFormData(prev => ({
+      ...prev,
+      startdate: date,
+      enddate: date
+    }));
   };
 
   const handleFormChange = (e) => {
@@ -1408,6 +1418,17 @@ export default function VehicleDetails() {
                     disabled={disableOutDateField}
                   />
                 </div>
+
+                {/* <div className="button-grid">
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleBackClick}
+                  >
+                    Make Inactive
+                  </button>
+                </div> */}
+                
+
                 {/* <div className="unit-checkbox-row">
                   <input
                     type="checkbox"
@@ -1421,6 +1442,23 @@ export default function VehicleDetails() {
                   />
                   <label className="input-label" htmlFor="vehicle-multiday">Multiple Days</label>
                 </div> */}
+                {/* {getVehicleActiveStatusBoolean(vehicle) ? (
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleMakeInactive}
+                  >
+                    Make Inactive 
+                  </button>) : ( */}
+
+                <button className="btns btn-primary"
+                  type="button"
+                  onClick={handleMakeInactive}
+                >
+                  Make Inactive
+                </button>
+
+               
+                
 
                 <div className="unit-checkbox-row">
                   <input
@@ -1435,6 +1473,8 @@ export default function VehicleDetails() {
                   />
                   <label className="input-label" htmlFor="vehicle-handicapped">Handicapped</label>
                 </div>
+
+                
 
 
                 {/* <div style={{ marginBottom: "15px", display: "invisible" }}>

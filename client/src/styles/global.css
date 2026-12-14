@@ -1520,7 +1520,7 @@ section.standardsectiondashboard {
 .full-row-firsttwo {
   grid-column: 1 / span 2;
   /* span all columns */
-  text-align: center;
+  text-align: left;
   margin: 0px;
   padding: 0px;
   /* margin-top: 5px; */

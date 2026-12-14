@@ -56,15 +56,18 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
            
           )}
           <div className="full-row-lastone" >
-            <span style={{ marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>HC</span>
+           
             {vehicle.handicapped === 1 ? (
+              <>
+               <span style={{ marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>HC</span>
               <FontAwesomeIcon
                 icon={faSquareCheck}
               />
-            ) : (
-              <FontAwesomeIcon
-                icon={faSquare}  
-              />
+              </>
+            ) : ( null
+              // <FontAwesomeIcon
+              //   icon={faSquare}  
+              // />
             )}
             {/* <span style={{marginRight:"5px"}}>HC </span> */}
 
@@ -174,18 +177,16 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
 
          
 
-           <div className="full-row-firsttwo">
+           {/* <div className="full-row-firsttwo">
             {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
                <button className="btnxs btn-default" style={{marginRight:"10px"}}
                   onClick={() => handleMakeInactive(vehicle)}>
                  Make Inactive
                 </button>) 
             }
-            </div>
+            </div> */}
             <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div>
-            <div className="grid-item-bold" >&nbsp;
-            
-              </div>
+            <div className="grid-item-bold" >&nbsp;</div>
 
              {localStorage.getItem('logonType') === 'admin' && (
             <>
