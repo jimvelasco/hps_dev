@@ -1517,6 +1517,15 @@ section.standardsectiondashboard {
 
   /* border:1px solid black */
 }
+.full-row-right{
+  grid-column: 1 /-1;
+  /* span all columns */
+  text-align: right;
+  margin: 0px;
+  padding: 0px;
+
+  /* border:1px solid black */
+}
 .full-row-firsttwo {
   grid-column: 1 / span 2;
   /* span all columns */

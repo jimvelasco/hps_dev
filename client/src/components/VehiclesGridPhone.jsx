@@ -52,43 +52,10 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           {buttondisabled(vehicle) === 1 ? (
             <div className={`full-row `}>&nbsp;</div>
           ) : (
-            <div className={`full-row-firsttwo `}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}</div>
+            <div className={`full-row`}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}</div>
            
           )}
-          <div className="full-row-lastone" >
-           
-            {vehicle.handicapped === 1 ? (
-              <>
-               <span style={{ marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>HC</span>
-              <FontAwesomeIcon
-                icon={faSquareCheck}
-              />
-              </>
-            ) : ( null
-              // <FontAwesomeIcon
-              //   icon={faSquare}  
-              // />
-            )}
-            {/* <span style={{marginRight:"5px"}}>HC </span> */}
-
-            {/* <span
-              className="vehicle-status-checkbox"
-              role="img"
-              aria-label={vehicle.handicapped === 1 ? "HC: Yes" : "HC: No"}
-            >
-              {vehicle.handicapped === 1 && <FontAwesomeIcon icon={faCheck} size="xs" />}
-            </span> */}
-            
-            {/* <input
-              type="checkbox"
-              id="vehicle-handicapped"
-              name="handicapped"
-              readOnly="1"
-              disabled
-              checked={vehicle.handicapped === 1}
-              style={{ width: "18px", height: "18px", cursor: "pointer" }}
-            /> */}
-          </div>
+         
 
           <div className="full-row" style={{ marginBottom: '10px', marginTop: '5px', fontSize: '14px', fontStyle: 'normal' }}>{vehicle.company || ""}
 
@@ -185,8 +152,23 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
                 </button>) 
             }
             </div> */}
-            <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div>
-            <div className="grid-item-bold" >&nbsp;</div>
+            {/* <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div>
+            <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div> */}
+             {vehicle.handicapped === 1 ? (
+               <div className="full-row-right" style={{ marginTop:"5px",marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>
+                HC&nbsp;&nbsp;
+                 <FontAwesomeIcon
+                icon={faSquareCheck}
+              />
+               </div>
+             
+            ) : (
+               <div className="full-row-right" style={{ marginTop:"5px",marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>
+               &nbsp;
+               </div>
+
+            )}
+
 
              {localStorage.getItem('logonType') === 'admin' && (
             <>

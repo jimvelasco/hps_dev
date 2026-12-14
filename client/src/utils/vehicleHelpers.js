@@ -343,12 +343,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
 
          if (veh_grp_ary.ownervehs.count > 0 && formvehicle.carownertype === 'tenant') {
-          if (formsdate === maxenddateofgroup) {
-              robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };            
-          } else {
+          // if (formsdate === maxenddateofgroup) {
+          //     robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };            
+          // } else {
             console.log('fail 297')
             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
-          }
+        //  }
           return robj;
         }
 
@@ -435,12 +435,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
           if (veh_grp_ary.ownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
           
-          if (formsdate === maxenddateofgroup) {
-            robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
-          } else {
+          // if (formsdate === maxenddateofgroup) {
+          //   robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
+          // } else {
             console.log('fail 439')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
-          }
+        //  }
            return robj;
         }
 
@@ -551,14 +551,16 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
          if (veh_grp_ary.ownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
          // console.log('formsdate',formsdate)
          // console.log('maxenddateofgroup',maxenddateofgroup)
-          if (formsdate === maxenddateofgroup) {
-            robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
-          } else {
+
+          // if (formsdate === maxenddateofgroup) {
+          //   robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
+          // } else {
             console.log('fail 100')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
-          }
+        //  }
            return robj;
         }
+
        // JJVFIX only works if one renter in unit
         // console.log('allActiveVehiclesCount',allActiveVehiclesCount)
         // console.log('veh_grp_ary.rentervehs.count', veh_grp_ary.rentervehs.count )
