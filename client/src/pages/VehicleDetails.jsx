@@ -16,6 +16,12 @@ import mongoose from "mongoose";
 
 const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+const getYesterdayDateString = () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return formatLocalDate(yesterday);
+};
+
 export default function VehicleDetails() {
   const ObjectId = mongoose.Schema.Types.ObjectId;
   const { hoaId, which, vehicleId } = useParams();
@@ -605,9 +611,7 @@ export default function VehicleDetails() {
     navigate(-1);
   };
   const handleMakeInactive = () => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const date = formatLocalDate(yesterday);
+    const date = getYesterdayDateString();
     setFormData(prev => ({
       ...prev,
       startdate: date,
@@ -1453,6 +1457,7 @@ export default function VehicleDetails() {
                 <button className="btns btn-primary"
                   type="button"
                   onClick={handleMakeInactive}
+                  disabled={formData.enddate <= getYesterdayDateString()}
                 >
                   Make Inactive
                 </button>
