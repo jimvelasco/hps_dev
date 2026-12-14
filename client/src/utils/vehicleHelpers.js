@@ -39,7 +39,7 @@ export const getVehicleActiveStatusBooleanAdmin = (element) => {
   const mongoDateInStr = element.startdate;
   const mongoDateOutStr = element.enddate;
 
-   if (mongoDateInStr === mongoDateOutStr && mongoDateInStr >= todayStr) {
+   if (mongoDateInStr === mongoDateOutStr && mongoDateOutStr >= todayStr) {
     return true;
   }
   if (mongoDateInStr > todayStr && mongoDateOutStr > todayStr) {
