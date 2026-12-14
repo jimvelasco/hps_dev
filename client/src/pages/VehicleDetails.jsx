@@ -1454,13 +1454,32 @@ export default function VehicleDetails() {
                     Make Inactive 
                   </button>) : ( */}
 
-                <button className="btns btn-primary"
+                
+                {formData.carownertype !== 'renter' && formData.carownertype !== 'dayuseonly' && (
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleMakeInactive}
+                    disabled={
+                      formData.enddate <= getYesterdayDateString() ||
+                      formData.carownertype === 'renter' ||
+                      formData.carownertype === 'dayuseonly'
+                    }
+                  >
+                    Make Inactive
+                  </button>
+
+                )}
+                {/* <button className="btns btn-primary"
                   type="button"
                   onClick={handleMakeInactive}
-                  disabled={formData.enddate <= getYesterdayDateString()}
+                  disabled={
+                    formData.enddate <= getYesterdayDateString() ||
+                    formData.carownertype === 'renter' ||
+                    formData.carownertype === 'dayuseonly'
+                  }
                 >
                   Make Inactive
-                </button>
+                </button> */}
 
                
                 
