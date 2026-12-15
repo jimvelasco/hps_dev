@@ -229,6 +229,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
  
   const allActiveVehiclesCount =  veh_grp_ary.allactivevehs.count; //allActiveVehicles.length;
 
+   let tenantTemplatesAllowed = Number(unit.parking_allowed_tenant);
+
   let maxactiveallowed = unit.parking_allowed_owner;
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
@@ -276,9 +278,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       if (!dates_span_today) {
        // console.log('dates DO NOT span today');
 
-        if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed) {
+        if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= tenantTemplatesAllowed) {
           console.log('fail 1');
-          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 16};
           return robj;
         }
         robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
@@ -319,7 +321,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
        
 
-        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count) >= maxactiveallowed) {
+        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count) >= parkingLimitInventory) {
           console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
