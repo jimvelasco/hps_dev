@@ -25,6 +25,12 @@ export default function UserReports() {
     navigate(`/${hoaId}/owner-list`);
   };
 
+    const handleHPSViolationReportClick = () => {
+    console.log('get violations real')
+    navigate(`/${hoaId}/hps-violation-report`);
+   
+  };
+
   const navButtons = [
     {
       label: "Dashboard",
@@ -97,6 +103,20 @@ export default function UserReports() {
              Usage Report
             </button>
           </section> 
+           <section className="standardsection"  style={{minHeight:"176px"}}>
+            <h3 style={{ color: "#e91e63", marginTop: 0 }}>Violation Report</h3>
+            <p style={{ color: "#666", marginBottom: "20px" }}>
+              View a log of past vehicle violatons.
+            </p>
+            <button 
+              className="standardsubmitbutton" 
+              onClick={handleHPSViolationReportClick}
+              style={{ width: "200px" }}
+            >
+             Violation Report
+            </button>
+          </section> 
+
         </div>
       </div>
     </div>

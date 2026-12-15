@@ -1,4 +1,5 @@
 import Vehicle from "../models/Vehicle.js";
+import Violation from "../models/Violation.js";
 import HPSRecord from "../models/HPSRecord.js";
 
   const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -113,7 +114,7 @@ const getAdminVehiclesByHoaId = async (req, res) => {
 
 
 
-
+// used in usage report
 const getAdminAllVehiclesByHoaId = async (req, res) => {
   try {
     const { hoaId } = req.params;
@@ -127,11 +128,53 @@ const getAdminAllVehiclesByHoaId = async (req, res) => {
     }
 
     const query = { hoaid: hoaId };
-    if (startDate) query.startdate = { $gte: startDate };
-    if (endDate) query.enddate = { $lte: endDate };
+    if (startDate || endDate) {
+      query.startdate = {};
+      if (startDate) query.startdate.$gte = startDate;
+      if (endDate) query.startdate.$lte = endDate;
+    }
+
+
+
+    //console.log('getAdminAllVehiclesByHoaId query is ',query)
 
     const vehicles = await Vehicle.find(query);
     res.json(vehicles);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// used in violations report
+const getAdminViolationsByHoaId = async (req, res) => {
+  console.log('getAdminViolationsByHoaId')
+  try {
+    const { hoaId } = req.params;
+    const { startDate, endDate } = req.query;
+    const isValidDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
+    if ((startDate && !isValidDate(startDate)) || (endDate && !isValidDate(endDate)) ||
+        (startDate && endDate && startDate > endDate)) {
+      return res.status(400).json({ message: "Enter a valid date range (YYYY-MM-DD)" });
+    }
+
+    const query = { hoaid: hoaId };
+    if (startDate || endDate) {
+      query.violation_date = {};
+      if (startDate) query.violation_date.$gte = startDate;
+      if (endDate) query.violation_date.$lte = endDate;
+    }
+
+
+
+
+
+    //console.log('getAdminAllVehiclesByHoaId query is ',query)
+
+    const violations = await Violation.find(query);
+    console.log('violations',violations)
+    res.json(violations);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -660,5 +703,6 @@ export {
   getVehiclesByHoaIdUserId, getVehicleById, createVehicle, updateVehicle, deleteVehicle,
   deleteVehiclesByStatusFlag, batchUpdateDateFields, jjvrunquery, getVehiclesForUnitNumber,
   updateVehiclePayment, getHPSRecordsByHoaId, deleteRenterVehicles, deleteHPSRecords, lookupPlate,
-  getOnsiteVehiclesByHoaId,getAdminVehiclesByHoaId,getVehiclesByHoaIdUnitNumber,getAdminAllVehiclesByHoaId
+  getOnsiteVehiclesByHoaId,getAdminVehiclesByHoaId,getVehiclesByHoaIdUnitNumber,getAdminAllVehiclesByHoaId,
+  getAdminViolationsByHoaId
 };

@@ -86,25 +86,11 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
           </div>
 
 
-          {/* <div className="standard-table-header ">Type</div> */}
-
-          <div className="standard-table-header ">&nbsp;</div>
+          {/* <div className="standard-table-header ">&nbsp;</div> */}
 
 
 
-
-          <div className="standard-table-header ">Vehicle</div>
-          <div className="standard-table-header ">Make</div>
-          <div className="standard-table-header ">Model</div>
-
-         
-          {/* <div className="standard-table-header" style={{ cursor: "pointer" }} onClick={() => handleSort("plate")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Plate {sortColumn === "plate" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
-
-          <div className="standard-table-header" style={{
+  <div className="standard-table-header" style={{
             textDecoration: "underline",
             cursor: "pointer"
           }} onClick={() => handleSort("enddate")}>
@@ -116,20 +102,16 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
               />
             )}
           </div>
-
-          {/* <div className="standard-table-header " style={{ cursor: "pointer" }} onClick={() => handleSort("enddate")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Check Out {sortColumn === "enddate" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
          
-          {/* <div className="standard-table-header " style={{ cursor: "pointer" }} onClick={() => handleSort("active")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Active {sortColumn === "active" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
 
- {/* <div className="standard-table-header ">HC</div> */}
+
+          <div className="standard-table-header ">Make</div>
+          <div className="standard-table-header ">Model</div>
+
+
+         <div className="standard-table-header ">Vehicle</div>
+
+        
 
           <div className="standard-table-header" style={{
             textDecoration: "underline",
@@ -160,27 +142,26 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
             </div>
-  <div className="standard-table-cell ">
+            <div className="standard-table-cell ">
               {getVehicleActiveStatusBoolean(vehicle) ? <span className="spanhighlightyes">Yes</span> : <span className="spanhighlightno">No</span>}
             </div>
 
-            <div className="standard-table-cell ">
+            {/* <div className="standard-table-cell ">
               {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
                <button className="btnxs btn-default" style={{ width: "100%" }}
                   onClick={() => handleMakeInactive(vehicle)}>
                  Make Inactive
                 </button>) 
             }
-              </div>
-            <div className="standard-table-cell ">{vehicle.vehicle_type}</div>
+              </div> */}
+            <div className="standard-table-cell ">{vehicle.enddate}</div>
             <div className="standard-table-cell ">{vehicle.make}</div>
             <div className="standard-table-cell ">{vehicle.model}</div>
-
+            <div className="standard-table-cell ">{vehicle.vehicle_type}</div>
           
 
             {/* <div className="standard-table-cell">{vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}</div> */}
 
-            <div className="standard-table-cell ">{vehicle.enddate}</div>
              {/* <div className="standard-table-cell ">{vehicle.enddate}</div> */}
           
 

@@ -16,7 +16,7 @@ export default function VehiclesTableOnsite({ vehicles, role, sortColumn, sortDi
             style={{ gridTemplateColumns:"1.0fr 1.2fr 1.0fr 1.0fr 1.0fr .6fr .6fr .6fr.8fr  .6fr"}}>
                 <>
 
-                    <div className="standard-table-header" style={{
+                    {/* <div className="standard-table-header" style={{
                         textDecoration: "underline",
                         cursor: "pointer"
                     }} onClick={() => handleSort("plate")}>
@@ -27,8 +27,10 @@ export default function VehiclesTableOnsite({ vehicles, role, sortColumn, sortDi
                                 style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
                             />
                         )}
-                    </div>
-                    <div className="standard-table-header" style={{
+                    </div> */}
+                    <div className="standard-table-header ">Plate</div>
+
+                    {/* <div className="standard-table-header" style={{
                         textDecoration: "underline",
                         cursor: "pointer"
                     }} onClick={() => handleSort("owner")}>
@@ -39,9 +41,10 @@ export default function VehiclesTableOnsite({ vehicles, role, sortColumn, sortDi
                                 style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
                             />
                         )}
-                    </div>
+                    </div> */}
+                    <div className="standard-table-header ">Name</div>
 
-                    <div className="standard-table-header" style={{
+                    {/* <div className="standard-table-header" style={{
                         textDecoration: "underline",
                         cursor: "pointer"
                     }} onClick={() => handleSort("unit")}>
@@ -52,12 +55,12 @@ export default function VehiclesTableOnsite({ vehicles, role, sortColumn, sortDi
                                 style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
                             />
                         )}
-                    </div>
+                    </div> */}
 
-
+                    <div className="standard-table-header ">Unit</div>
                     <div className="standard-table-header ">Phone</div>
 
-                      <div className="standard-table-header" style={{
+                      {/* <div className="standard-table-header" style={{
                         textDecoration: "underline",
                         cursor: "pointer"
                     }} onClick={() => handleSort("enddate")}>
@@ -68,8 +71,8 @@ export default function VehiclesTableOnsite({ vehicles, role, sortColumn, sortDi
                                 style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
                             />
                         )}
-                    </div>
-
+                    </div> */}
+                    <div className="standard-table-header ">Checkout</div>
                     <div className="standard-table-header ">Type</div>
                     <div className="standard-table-header ">Vehicle</div>
                     <div className="standard-table-header ">Make</div>
