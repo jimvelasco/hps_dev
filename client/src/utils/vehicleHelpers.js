@@ -234,7 +234,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   let maxactiveallowed = unit.parking_allowed_owner;
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
-    maxactiveallowed = unit.parking_allowed_tenant;
+   // maxactiveallowed = unit.parking_allowed_tenant;
     maxdayuse = unit.daypasses_allowed_tenant
   }
 
@@ -622,13 +622,15 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
       // console.log('allActiveVehiclesCount',allActiveVehiclesCount)
       // console.log('maxactiveallowed',maxactiveallowed)
-      // console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
+       console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
 
     //  const overlap = overlapbump > enddateIsTodayCount ? overlapbump : enddateIsTodayCount
-      // console.log('505 maxactiveallowed', maxactiveallowed)
+     //  console.log('505 maxactiveallowed', maxactiveallowed)
       // console.log('enddateIsTodayCount', enddateIsTodayCount)
       // console.log('enddateIsTodayCountOwner', enddateIsTodayCountOwner)
       // console.log('allActiveVehiclesCount',  allActiveVehiclesCount )
+    //  console.log('overlapbump',  overlapbump )
+    let overx = 0;
 
        if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
@@ -636,7 +638,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
          }
 
        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
-        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump);
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overx);
          console.log('509 left',left,'right',right)
 
 

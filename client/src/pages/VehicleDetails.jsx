@@ -54,7 +54,7 @@ export default function VehicleDetails() {
   let maxactiveallowed = unit.parking_allowed_owner;
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
-    maxactiveallowed = unit.parking_allowed_tenant;
+   // maxactiveallowed = unit.parking_allowed_tenant;
     maxdayuse = unit.daypasses_allowed_tenant
 
   }
