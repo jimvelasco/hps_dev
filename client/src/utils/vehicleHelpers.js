@@ -278,6 +278,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   if (createdfrom === 'ownervehicles') {
 
      maxactiveallowed = unit.parking_allowed_owner 
+     maxdayuse = unit.daypasses_allowed_owner;
       if (localStorage.getItem('logonType') === 'tenant') {
         maxactiveallowed = unit.parking_allowed_tenant;
         maxdayuse = unit.daypasses_allowed_tenant
@@ -711,7 +712,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
  //  console.log('enddateIsTodayCount',enddateIsTodayCount)
 
   maxactiveallowed = unit.parking_allowed_renter 
-  maxdayuse = unit.daypasses_allowed_renter
+  maxdayuse = unit.daypasses_allowed_owner
 
     if (!vehicleId) {
       if (!dates_span_today) {
