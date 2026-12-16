@@ -231,7 +231,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
    let tenantTemplatesAllowed = Number(unit.parking_allowed_tenant);
 
-  let maxactiveallowed = unit.parking_allowed_owner;
+   let maxactiveallowed = Math.max(unit.parking_allowed_owner ?? 0, unit.parking_allowed_tenant ?? 0);
+
+
+ // console.log('maxactiveallowed',maxactiveallowed)
+//  console.log('tenantTemplatesAllowed',tenantTemplatesAllowed)
+
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
    // maxactiveallowed = unit.parking_allowed_tenant;
@@ -263,7 +268,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       irpflag = 0; // would be 1 if payment implemeted
      }
    
-   
+    let parkingLimitInventory = Number(unit.inventory_allowed_owner);
 
 /*********************** */
   /* OWNER VEHICLES */
@@ -271,6 +276,14 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
   if (createdfrom === 'ownervehicles') {
+
+     maxactiveallowed = unit.parking_allowed_owner 
+      if (localStorage.getItem('logonType') === 'tenant') {
+        maxactiveallowed = unit.parking_allowed_tenant;
+        maxdayuse = unit.daypasses_allowed_tenant
+      }
+
+
     if (!vehicleId) {
 
      //  console.log('ownervehicles dates_span_today',dates_span_today,formdayusecnt,maxdayuse,veh_grp_ary)
@@ -509,12 +522,12 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           return robj;
          }
 
-        console.log('453 veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
-        console.log('maxactiveallowed',maxactiveallowed)
-        console.log('veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
-        console.log('overlapbump NOT USED',overlapbump)
-        console.log('enddateIsTodayCount',enddateIsTodayCount)
-        console.log('458 veh_grp_ary',veh_grp_ary)
+        // console.log('453 veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
+        // console.log('maxactiveallowed',maxactiveallowed)
+        // console.log('veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
+        // console.log('overlapbump NOT USED',overlapbump)
+        // console.log('enddateIsTodayCount',enddateIsTodayCount)
+        // console.log('458 veh_grp_ary',veh_grp_ary)
         let xover = 0;
 
         let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
@@ -696,6 +709,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
    // console.log('formvehicle',formvehicle);
 
  //  console.log('enddateIsTodayCount',enddateIsTodayCount)
+
+  maxactiveallowed = unit.parking_allowed_renter 
+  maxdayuse = unit.daypasses_allowed_renter
 
     if (!vehicleId) {
       if (!dates_span_today) {
