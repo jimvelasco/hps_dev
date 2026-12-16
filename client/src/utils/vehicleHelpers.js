@@ -710,7 +710,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
    // console.log('formvehicle',formvehicle);
 
  //  console.log('enddateIsTodayCount',enddateIsTodayCount)
-
+// JJVFIX should use renter?
   maxactiveallowed = unit.parking_allowed_renter 
   maxdayuse = unit.daypasses_allowed_owner
 

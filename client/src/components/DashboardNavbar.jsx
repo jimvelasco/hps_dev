@@ -43,7 +43,7 @@ export default function DashboardNavbar({ title, title2, buttons }) {
             </div>
             <div style={{ color: "white", marginTop: "3px", marginBottom: "0px" }}>{title}</div>
             {/* <div style={{ color: "white", marginTop: "5px", marginBottom: "0px" }}>{title2}</div > */}
-            <div style={{ color: "white", marginTop: "3px", marginBottom: "0px" }}> <ParkingSpacesOverviewNB /></div >
+              <div style={{ color: "white", marginTop: "3px", marginBottom: "0px" }}> <ParkingSpacesOverviewNB /></div >
 
           </div>
           <div className="button-grid" style={{ marginTop: "10px", marginBottom: "5px" }}>
@@ -81,9 +81,9 @@ export default function DashboardNavbar({ title, title2, buttons }) {
           <div style={{ marginBottom: "5px", color: "white", alignItems: "center", justifyContent: "center", display: "flex" }}>
             {title}
           </div>
-          <div style={{ marginBottom: "10px", alignItems: "center", justifyContent: "center", display: "flex" }}>
-            <ParkingSpacesOverviewNB />
-          </div>
+            <div style={{ marginBottom: "10px", alignItems: "center", justifyContent: "center", display: "flex" }}>
+              <ParkingSpacesOverviewNB />
+            </div>
 
           <div className="button-grid-lc">
             {buttons && buttons.map((button, index) => (

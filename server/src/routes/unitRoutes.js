@@ -1,5 +1,5 @@
 import express from "express";
-import { getUnits, createUnit, deleteUnit, updateUnit,getUnit,updateAllUnits} from "../controllers/unitController.js";
+import { getUnits, createUnit, deleteUnit, updateUnit, getUnit, updateAllUnits, getUnitPincodes } from "../controllers/unitController.js";
 import authenticateToken from "../middleware/authenticateToken.js";
 import validateRequest from "../middleware/validateRequest.js";
 import { updateUnitDetailsSchema } from "../schemas/userSchemas.js";
@@ -7,6 +7,7 @@ import { updateUnitDetailsSchema } from "../schemas/userSchemas.js";
 const router = express.Router();
 
 router.get("/", getUnits);
+router.get("/:hoaid/admin/pincodes", authenticateToken, getUnitPincodes);
 router.get("/:hoaid/:unitnumber", getUnit);
 
 router.put("/batch/update-parking", authenticateToken, updateAllUnits);

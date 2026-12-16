@@ -2007,6 +2007,101 @@ section.standardsection {
   text-align: center;
 }
 
+.unit-pincodes-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.unit-pincodes-content {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+.unit-pincodes-content .standardtitlebar_blackonwhite {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.unit-pincodes-content h1 {
+  font-size: 1.5rem;
+}
+
+.unit-pincodes-content .editable-table-wrapper {
+  overflow: clip;
+}
+
+.unit-pincodes-table :is(th, td) {
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.unit-pincodes-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #1976d2;
+}
+
+.unit-pincodes-table thead th:first-child {
+  width: 1%;
+}
+
+@media (max-width: 600px) {
+  .unit-pincodes-table :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+
+.unit-pincodes-table td {
+  cursor: auto;
+}
+
+.unit-pincodes-table td:last-child {
+  text-align: left;
+}
+
+.unit-pincodes-table input[type="checkbox"] {
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+
+.unit-pincodes-content .editable-table-wrapper:focus-visible,
+.unit-pincodes-table input:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.unit-pincodes-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.unit-pincodes-actions .editable-table-button-container {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.unit-pincodes-actions .btn {
+  flex: 1 1 130px;
+}
+
+.unit-pincodes-actions p {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
 .editable-table-cell-text {
   cursor: pointer;
 }

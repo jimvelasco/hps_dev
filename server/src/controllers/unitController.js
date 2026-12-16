@@ -31,8 +31,55 @@ const getUnits = async (req, res) => {
   res.json(units);
 };
 
+const getUserCreationTime = (user) => {
+  const timestamp = Date.parse(user.createdAt || user.date);
+  if (Number.isFinite(timestamp)) return timestamp;
+  const id = String(user._id);
+  return /^[a-f\d]{24}$/i.test(id) ? parseInt(id.slice(0, 8), 16) * 1000 : Number.MAX_SAFE_INTEGER;
+};
 
+const getUnitPincodes = async (req, res) => {
+  try {
+    const { hoaid } = req.params;
+    const currentUser = req.user.userId && await User.findById(req.user.userId).select("role hoaid").lean();
+    if (currentUser?.role !== "admin" || currentUser.hoaid !== hoaid) {
+      return res.status(403).json({ message: "Only an admin for this HOA can view unit PINs" });
+    }
 
+    const [units, owners] = await Promise.all([
+      Unit.find({ hoaid }).select("unitnumber pincodeary.action pincodeary.pincode").sort({ unitnumber: 1 }).lean(),
+      User.find({ hoaid, role: "owner" }).select("unitnumber name first_name last_name phone createdAt date").lean()
+    ]);
+
+    const primaryOwnerByUnit = new Map();
+    owners.sort((a, b) => getUserCreationTime(a) - getUserCreationTime(b) || String(a._id).localeCompare(String(b._id)));
+    for (const owner of owners) {
+      if (!primaryOwnerByUnit.has(owner.unitnumber)) primaryOwnerByUnit.set(owner.unitnumber, owner);
+    }
+
+    const rows = units.map(unit => {
+      const owner = primaryOwnerByUnit.get(unit.unitnumber);
+      const pinsForAction = (action) => (unit.pincodeary ?? [])
+        .filter(entry => entry?.action === action && entry.pincode)
+        .map(entry => entry.pincode);
+
+      return {
+        _id: unit._id,
+        unitnumber: unit.unitnumber,
+        renterPincodes: pinsForAction("renter"),
+        dayUsePincodes: pinsForAction("dayuseonly"),
+        primaryUser: owner ? {
+          name: [owner.first_name, owner.last_name].filter(Boolean).join(" ") || owner.name || "",
+          phone: owner.phone || ""
+        } : null
+      };
+    });
+
+    res.set("Cache-Control", "no-store").json(rows);
+  } catch {
+    res.status(500).json({ message: "Failed to load unit PINs" });
+  }
+};
 
 const getUnit = async (req, res) => {
   // console.log('getting units');
@@ -369,5 +416,5 @@ const updateAllUnits = async (req, res) => {
 
 
 export {
-  getUnits, createUnit, deleteUnit, updateUnit, getUnit, updateAllUnits
+  getUnits, createUnit, deleteUnit, updateUnit, getUnit, updateAllUnits, getUnitPincodes
 }

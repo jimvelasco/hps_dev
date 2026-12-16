@@ -340,6 +340,19 @@ export default function Administration() {
             </button>
           </section>
 
+          <section className="admin_section parking-types-admin-card">
+            <h5 className="admin_section_title">Operations</h5>
+            <h3>Update Unit PINs</h3>
+            <p>Review renter and day pass PINs by unit.</p>
+            <button
+              type="button"
+              className="standardsubmitbutton"
+              onClick={() => navigate(`/${encodeURIComponent(hoaId)}/update-pincodes-for-units`)}
+            >
+              Update Unit PINs
+            </button>
+          </section>
+
          <section className="admin_section">
             <h5 className="admin_section_title">Operations</h5>
             <h3 style={{ color: "#d32f2f", marginTop: 0 }}>Purge Renter Vehicles</h3>

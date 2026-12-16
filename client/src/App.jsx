@@ -25,6 +25,7 @@ import PaymentRanges from "./pages/administration/PaymentRanges";
 import PaymentRefund from "./pages/administration/PaymentRefund";
 import UpdateAllUsers from "./pages/administration/UpdateAllUsers";
 import UpdateAllUnits from "./pages/administration/UpdateAllUnits";
+import UpdatePincodesForUnits from "./pages/administration/UpdatePincodesForUnits";
 import ContactInformation from "./pages/administration/ContactInformation";
 import ParkingTypes from "./pages/administration/ParkingTypes";
 import ConfigParams from "./pages/administration/ConfigParams";
@@ -266,6 +267,11 @@ function App() {
              <Route path="/:hoaId/update-all-units" element={
               <ProtectedRoute>
                 <UpdateAllUnits />
+              </ProtectedRoute>
+            } />
+            <Route path="/:hoaId/update-pincodes-for-units" element={
+              <ProtectedRoute>
+                <UpdatePincodesForUnits />
               </ProtectedRoute>
             } />
             <Route path="/:hoaId/reports" element={
