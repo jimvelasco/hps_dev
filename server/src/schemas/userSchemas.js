@@ -29,6 +29,25 @@ export const updateUnitDetailsSchema = z.object({
   renter_free_parking: z.number().min(1),
 });
 
+const pinReplacementsSchema = z.object({
+  previous: z.array(z.string().min(1)).min(1),
+  replacement: z.array(z.string().length(4).regex(/^\d{4}$/)).min(1),
+}).strict().refine(({ previous, replacement }) => previous.length === replacement.length, {
+  message: 'The number of PINs must stay the same',
+});
+
+export const updateUnitPincodesSchema = z.object({
+  changes: z.array(z.object({
+    unitId: z.string().regex(/^[a-f\d]{24}$/),
+    renterPincodes: pinReplacementsSchema.optional(),
+    dayUsePincodes: pinReplacementsSchema.optional(),
+  }).strict().refine(change => change.renterPincodes || change.dayUsePincodes, {
+    message: 'At least one PIN column must be changed',
+  })).min(1).refine(changes => new Set(changes.map(change => change.unitId)).size === changes.length, {
+    message: 'Each unit may appear only once',
+  }),
+}).strict();
+
 /*
 bedrooms: z.coerce.number({
   required_error: "Bedrooms is required",

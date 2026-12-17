@@ -38,16 +38,20 @@ const getUserCreationTime = (user) => {
   return /^[a-f\d]{24}$/i.test(id) ? parseInt(id.slice(0, 8), 16) * 1000 : Number.MAX_SAFE_INTEGER;
 };
 
+const isUnitPinAdmin = async (userId, hoaid) => {
+  const currentUser = userId && await User.findById(userId).select("role hoaid").lean();
+  return currentUser?.role === "admin" && currentUser.hoaid === hoaid;
+};
+
 const getUnitPincodes = async (req, res) => {
   try {
     const { hoaid } = req.params;
-    const currentUser = req.user.userId && await User.findById(req.user.userId).select("role hoaid").lean();
-    if (currentUser?.role !== "admin" || currentUser.hoaid !== hoaid) {
+    if (!await isUnitPinAdmin(req.user.userId, hoaid)) {
       return res.status(403).json({ message: "Only an admin for this HOA can view unit PINs" });
     }
 
     const [units, owners] = await Promise.all([
-      Unit.find({ hoaid }).select("unitnumber pincodeary.action pincodeary.pincode").sort({ unitnumber: 1 }).lean(),
+      Unit.find({ hoaid }).select("unitnumber available_for_rent pincodeary.action pincodeary.pincode").sort({ unitnumber: 1 }).lean(),
       User.find({ hoaid, role: "owner" }).select("unitnumber name first_name last_name phone createdAt date").lean()
     ]);
 
@@ -66,6 +70,7 @@ const getUnitPincodes = async (req, res) => {
       return {
         _id: unit._id,
         unitnumber: unit.unitnumber,
+        available_for_rent: unit.available_for_rent,
         renterPincodes: pinsForAction("renter"),
         dayUsePincodes: pinsForAction("dayuseonly"),
         primaryUser: owner ? {
@@ -78,6 +83,78 @@ const getUnitPincodes = async (req, res) => {
     res.set("Cache-Control", "no-store").json(rows);
   } catch {
     res.status(500).json({ message: "Failed to load unit PINs" });
+  }
+};
+
+const pinColumns = {
+  renterPincodes: "renter",
+  dayUsePincodes: "dayuseonly"
+};
+const displayedPinActions = new Set(Object.values(pinColumns));
+const getPinValue = (entry) => entry?.pincode?.trim() ?? "";
+
+const updateUnitPincodes = async (req, res) => {
+  const savedUnitIds = [];
+  try {
+    const { hoaid } = req.params;
+    if (!await isUnitPinAdmin(req.user.userId, hoaid)) {
+      return res.status(403).json({ message: "Only an admin for this HOA can change unit PINs" });
+    }
+
+    const { changes } = req.validatedData;
+    const units = await Unit.find({ hoaid }).select("pincodeary").lean();
+    const unitsById = new Map(units.map(unit => [String(unit._id), unit]));
+    const reservedPins = new Set(units.flatMap(unit => (unit.pincodeary ?? [])
+      .filter(entry => displayedPinActions.has(entry?.action))
+      .map(getPinValue)));
+    const operations = [];
+    const staleMessage = "Unit PINs changed since they were loaded. Reload the page before trying again.";
+
+    for (const change of changes) {
+      const unit = unitsById.get(change.unitId);
+      if (!unit) {
+        return res.status(404).json({ message: "One or more selected units were not found for this HOA" });
+      }
+
+      const entries = unit.pincodeary ?? [];
+      const unitPins = new Set(entries.map(getPinValue));
+      const fields = {};
+      for (const [column, action] of Object.entries(pinColumns)) {
+        if (!change[column]) continue;
+        const { previous, replacement } = change[column];
+        const indexes = entries.flatMap((entry, index) => (
+          entry?.action === action && getPinValue(entry) ? [index] : []
+        ));
+        if (indexes.length !== previous.length || indexes.some((index, i) => getPinValue(entries[index]) !== previous[i])) {
+          return res.status(409).json({ message: staleMessage });
+        }
+        for (const [i, index] of indexes.entries()) {
+          const pin = replacement[i];
+          if (reservedPins.has(pin) || unitPins.has(pin)) {
+            return res.status(409).json({ message: "A new PIN is already in use. Randomize the affected PINs again before saving." });
+          }
+          reservedPins.add(pin);
+          fields[`pincodeary.${index}.pincode`] = pin;
+        }
+      }
+      operations.push({ unit, fields });
+    }
+
+    for (const { unit, fields } of operations) {
+      const result = await Unit.collection.updateOne({
+        _id: unit._id,
+        hoaid,
+        pincodeary: { $eq: unit.pincodeary }
+      }, { $set: fields, $currentDate: { updatedAt: true } });
+      if (result.matchedCount !== 1) {
+        return res.status(409).json({ message: staleMessage, savedUnitIds });
+      }
+      savedUnitIds.push(String(unit._id));
+    }
+
+    return res.json({ savedUnitIds });
+  } catch {
+    return res.status(500).json({ message: "Could not save all unit PIN changes. Please try again.", savedUnitIds });
   }
 };
 
@@ -416,5 +493,5 @@ const updateAllUnits = async (req, res) => {
 
 
 export {
-  getUnits, createUnit, deleteUnit, updateUnit, getUnit, updateAllUnits, getUnitPincodes
+  getUnits, createUnit, deleteUnit, updateUnit, getUnit, updateAllUnits, getUnitPincodes, updateUnitPincodes
 }
