@@ -33,6 +33,7 @@ function takeRandomPincode(availablePincodes) {
 
 function UnitPincodesLedger({ hoaId }) {
   const [units, setUnits] = useState(null);
+  const [originalUnits, setOriginalUnits] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [selectedUnitIds, setSelectedUnitIds] = useState(() => new Set());
   const [pinPreviews, setPinPreviews] = useState(() => new Map());
@@ -43,6 +44,8 @@ function UnitPincodesLedger({ hoaId }) {
   const [sortColumn, setSortColumn] = useState("");
   const [sortDirection, setSortDirection] = useState("asc");
   const pincodesUrl = `/units/${encodeURIComponent(hoaId)}/admin/pincodes`;
+  const [hasPerformedUndo, setHasPerformedUndo] = useState(false);
+  const [isUndoPending, setIsUndoPending] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,6 +56,7 @@ function UnitPincodesLedger({ hoaId }) {
         if (signal.aborted) return;
         if (!Array.isArray(data)) throw new Error("Invalid unit PIN response");
         setUnits(data);
+        setOriginalUnits(data)
       })
       .catch((error) => {
         if (signal.aborted) return;
@@ -86,6 +90,7 @@ function UnitPincodesLedger({ hoaId }) {
   const currentUnits = units.map(unit => pinPreviews.has(unit._id) ? { ...unit, ...pinPreviews.get(unit._id) } : unit);
   const hasSelectedChanges = [...pinPreviews.keys()].some(unitId => selectedUnitIds.has(unitId));
   const actionsDisabled = isSaving || modal.isOpen;
+  const editingDisabled = actionsDisabled || isUndoPending;
   const allUnitsSelected = selectedUnitIds.size === units.length;
   const handleSelectAllChange = (event) => {
     setSelectedUnitIds(new Set(event.target.checked ? units.map(({ _id }) => _id) : []));
@@ -102,7 +107,7 @@ function UnitPincodesLedger({ hoaId }) {
       return;
     }
 
-    const reservedPincodes = new Set([...units, ...currentUnits].flatMap((unit) => [
+    const reservedPincodes = new Set([...originalUnits, ...units, ...currentUnits].flatMap((unit) => [
       ...getConfiguredPincodes(unit.renterPincodes),
       ...getConfiguredPincodes(unit.dayUsePincodes)
     ]));
@@ -126,6 +131,35 @@ function UnitPincodesLedger({ hoaId }) {
     setPinPreviews(nextPreviews);
     const label = column === "renterPincodes" ? "renter" : "day pass";
     setPreviewMessage(`Randomized ${totalReplacements} ${label} PIN${totalReplacements === 1 ? "" : "s"}.`);
+  };
+
+  const handleUndoChanges = () => {
+    const originalsById = new Map(originalUnits.map(unit => [unit._id, unit]));
+    const restoredPreviews = new Map();
+    for (const unit of units) {
+      const original = originalsById.get(unit._id);
+      if (!original) continue;
+      const restored = {};
+      for (const column of ["renterPincodes", "dayUsePincodes"]) {
+        const savedPins = getConfiguredPincodes(unit[column]);
+        const originalPins = getConfiguredPincodes(original[column]);
+        if (savedPins.length !== originalPins.length || savedPins.some((pin, index) => pin !== originalPins[index])) {
+          restored[column] = originalPins;
+        }
+      }
+      if (Object.keys(restored).length) restoredPreviews.set(unit._id, restored);
+    }
+
+    setPinPreviews(restoredPreviews);
+    setSaveError("");
+    if (!restoredPreviews.size) {
+      setHasPerformedUndo(false);
+      setPreviewMessage("PINs are already at their original values.");
+      return;
+    }
+    setSelectedUnitIds(new Set(restoredPreviews.keys()));
+    setIsUndoPending(true);
+    setPreviewMessage("Original PINs are ready to restore. Click Save Changes to apply the undo.");
   };
 
   const handleSaveChanges = () => {
@@ -161,6 +195,7 @@ function UnitPincodesLedger({ hoaId }) {
     setSaveError("");
     let savedUnitIds = [];
     let saveSucceeded = false;
+
     try {
       const { data } = await axios.patch(pincodesUrl, { changes });
       if (Array.isArray(data?.savedUnitIds)) {
@@ -198,7 +233,11 @@ function UnitPincodesLedger({ hoaId }) {
         title: "Update Successfull.",
         message,
         confirmText: "OK",
-        onConfirm: () => setModal(prev => ({ ...prev, isOpen: false }))
+        onConfirm: () => {
+          setHasPerformedUndo(!isUndoPending);
+          setIsUndoPending(false);
+          setModal(prev => ({ ...prev, isOpen: false }));
+        }
       });
     }
   };
@@ -239,7 +278,7 @@ function UnitPincodesLedger({ hoaId }) {
                   type="checkbox"
                   aria-label="Select all units"
                   checked={allUnitsSelected}
-                  disabled={actionsDisabled}
+                  disabled={editingDisabled}
                   ref={(input) => {
                     if (input) input.indeterminate = selectedUnitIds.size > 0 && !allUnitsSelected;
                   }}
@@ -287,7 +326,7 @@ function UnitPincodesLedger({ hoaId }) {
                     type="checkbox"
                     aria-label={`Select unit ${unitnumber}`}
                     checked={selectedUnitIds.has(_id)}
-                    disabled={actionsDisabled}
+                    disabled={editingDisabled}
                     onChange={(event) => handleSelectionChange(_id, event.target.checked)}
                   />
                 </td>
@@ -306,14 +345,17 @@ function UnitPincodesLedger({ hoaId }) {
       </div>
       <footer className="unit-pincodes-actions">
         <div className="editable-table-button-container">
-          <button type="button" className="btn btn-primary" disabled={actionsDisabled || !selectedUnitIds.size} onClick={() => handleRandomizePincodes("renterPincodes")}>
+          <button type="button" className="btn btn-primary" disabled={editingDisabled || !selectedUnitIds.size} onClick={() => handleRandomizePincodes("renterPincodes")}>
             Randomize Renter PINs
           </button>
-          <button type="button" className="btn btn-primary" disabled={actionsDisabled || !selectedUnitIds.size} onClick={() => handleRandomizePincodes("dayUsePincodes")}>
+          <button type="button" className="btn btn-primary" disabled={editingDisabled || !selectedUnitIds.size} onClick={() => handleRandomizePincodes("dayUsePincodes")}>
             Randomize Day Pass PINs
           </button>
           <button type="button" className="btn btn-primary" disabled={actionsDisabled || !hasSelectedChanges} onClick={handleSaveChanges}>
             {isSaving ? "Saving…" : "Save Changes"}
+          </button>
+          <button type="button" className="btn btn-primary" disabled={editingDisabled || !hasPerformedUndo} onClick={handleUndoChanges}>
+            Undo
           </button>
         </div>
         <p role="status">{previewMessage || (pinPreviews.size > 0 ? "Only changes for selected units will be saved." : "")}</p>
