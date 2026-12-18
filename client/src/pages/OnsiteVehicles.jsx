@@ -494,7 +494,7 @@ export default function OnsiteVehicles() {
    const renderOwnerVehicles = () => {
     return (
       <>
-      <div className="standardtitlebar380" style={{marginTop:"15px"}}>Owner Vehicles</div>
+      <div className="standardtitlebar320" style={{marginTop:"15px"}}>Owner Vehicles</div>
       <div className='grid-flex-container'>
         
       
@@ -540,7 +540,7 @@ export default function OnsiteVehicles() {
             placeholder="Enter license plate"
           />
         </div>
-        <div className="standardtitlebar380" style={{marginTop:"15px"}}>Onsite Vehicles</div>
+        <div className="standardtitlebar320" style={{marginTop:"15px"}}>Onsite Vehicles</div>
 
 
         {vehiclesError && (
@@ -588,7 +588,7 @@ export default function OnsiteVehicles() {
 
           {showTable && showOwnerVehicles ? (
             <>
-             <div className="standardtitlebar380" style={{marginTop:"15px"}}>Owner Vehicles</div>
+             <div className="standardtitlebar320" style={{marginTop:"15px"}}>Owner Vehicles</div>
           <div style={{ overflowX: "auto", maxWidth: "100%" }}>
             <div style={{
               minWidth: "800px",
