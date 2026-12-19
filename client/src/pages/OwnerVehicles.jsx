@@ -1,6 +1,6 @@
 import React, { use, useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus,faSquareCheck,faSquare } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faSquareCheck, faSquare, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useHoa } from "../context/HoaContext";
 import { useError } from "../context/ErrorContext";
@@ -952,6 +952,7 @@ useEffect(() => {
 
 
   const showVehiclesTable = showTable && !vehiclesLoading && filteredVehicles.length > 0;
+  const isIPhone = /iPhone/i.test(navigator.userAgent);
 
   return (
     <div className="owner-vehicles-page" style={{ backgroundImage: `url('${backgroundImage}')` }}>
@@ -979,32 +980,34 @@ useEffect(() => {
               </div>
             </div>
 
-            {loggedInUser?.role === "admin" && (
-              <>
-                <div className="standardtitlebar380" style={{ width: "300px" }}>
-                  <label className="search-label" htmlFor="unit-search" style={{ marginRight: "10px" }}>Unit</label>
+            {loggedInUser?.role === "admin" && [
+              { id: "unit-search", label: "Unit", placeholder: "Enter unit number", value: unitSearch, setValue: setUnitSearch },
+              { id: "plate-search", label: "Plate", placeholder: "Enter license plate", value: plateSearch, setValue: setPlateSearch }
+            ].map(({ id, label, placeholder, value, setValue }) => (
+              <div key={id} className="standardtitlebar380 onsite-plate-search-bar">
+                <label className="search-label" htmlFor={id}>{label}</label>
+                <span className={isIPhone ? "onsite-plate-search-iphone" : undefined}>
                   <input
-                    id="unit-search"
+                    id={id}
                     className="standardinput plate-search-input"
                     type="search"
-                    value={unitSearch}
-                    onChange={(event) => setUnitSearch(event.target.value)}
-                    placeholder="Enter unit number"
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                    placeholder={placeholder}
                   />
-                </div>
-                <div className="standardtitlebar380" style={{ width: "300px" }}>
-                  <label className="search-label" htmlFor="plate-search" style={{ marginRight: "10px" }}>Plate</label>
-                  <input
-                    id="plate-search"
-                    className="standardinput plate-search-input"
-                    type="search"
-                    value={plateSearch}
-                    onChange={(event) => setPlateSearch(event.target.value)}
-                    placeholder="Enter license plate"
-                  />
-                </div>
-              </>
-            )}
+                  {isIPhone && value && (
+                    <button
+                      type="button"
+                      className="onsite-plate-search-clear"
+                      aria-label={`Clear ${label.toLowerCase()} search`}
+                      onClick={() => setValue("")}
+                    >
+                      <FontAwesomeIcon icon={faXmark} />
+                    </button>
+                  )}
+                </span>
+              </div>
+            ))}
 
 
 
