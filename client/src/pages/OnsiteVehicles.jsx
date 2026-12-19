@@ -23,7 +23,9 @@ export default function OnsiteVehicles() {
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
   const { setAppError } = useError();
   const [vehicles, setVehicles] = useState([]);
+  const [ownerVehicles, setOwnerVehicles] = useState([]);
   const [plateSearch, setPlateSearch] = useState("");
+  const isIPhone = /iPhone/i.test(navigator.userAgent);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState(null);
   const [isPlateVisible, setIsPlateVisible] = useState(true);
@@ -33,6 +35,8 @@ export default function OnsiteVehicles() {
 
   const [showCards, setShowCards] = useState(true);
   const [showTable, setShowTable] = useState(false);
+  const [showOwnerVehicles, setShowOwnerVehicles] = useState(false);
+  // const role = loggedInUser ? loggedInUser.role : null;
 
   // useEffect(() => {
   //   if (hoaId) {
@@ -73,7 +77,7 @@ export default function OnsiteVehicles() {
           setVehiclesLoading(true);
           const response = await axios.get(`/vehicles/onsiteonly/${hoaId}`);
           let newary = [];
-          console.log('onsite vehicles',response.data);
+       //   console.log('onsite vehicles',response.data);
           response.data.forEach(element => {
             //  if (getVehicleActiveStatusBoolean(element)) {
             newary.push(element);
@@ -98,8 +102,44 @@ export default function OnsiteVehicles() {
     }
   }, [hoaId]);
 
+  useEffect(() => {
+    if (hoaId) {
+      const fetchOwnerVehicles = async () => {
+        try {
+          setVehiclesLoading(true);
+          const response = await axios.get(`/vehicles/adminvehicles/${hoaId}`);
+          let newary = [];
+       //   console.log('onsite vehicles',response.data);
+          response.data.forEach(element => {
+            //  if (getVehicleActiveStatusBoolean(element)) {
+            newary.push(element);
+            //  }
+          });
+          const sorted = [...newary].sort((a, b) => {
+            let valueA, valueB;
+            valueA = (a.plate || "").toLowerCase();
+            valueB = (b.plate || "").toLowerCase();
+            return valueA.localeCompare(valueB);
+          });
+          setOwnerVehicles(sorted);
+          setVehiclesError(null);
+        } catch (err) {
+          setVehiclesError(err.message || "Failed to load vehicles");
+          console.error("Error fetching vehicles:", err);
+        } finally {
+          setVehiclesLoading(false);
+        }
+      };
+      fetchOwnerVehicles();
+    }
+  }, [hoaId]);
+
+
   const plateQuery = plateSearch.trim().toLowerCase();
   const filteredVehicles = vehicles.filter(vehicle =>
+    (vehicle.plate || "").toLowerCase().includes(plateQuery)
+  );
+   const filteredOwnerVehicles = ownerVehicles.filter(vehicle =>
     (vehicle.plate || "").toLowerCase().includes(plateQuery)
   );
 
@@ -147,7 +187,15 @@ export default function OnsiteVehicles() {
     navigate(`/${hoaId}`);
   };
 
+
+  // const handleVehiclesClick = () => {
+  //   // console.log('handleVehiclesClick role is:',role);
+  //    let tlink = "ownervehicles";
+  //   navigate(`/${hoaId}/${tlink}/${role}`);
+  // };
+
   const navButtons = [
+   
     {
       label: "Dashboard",
       onClick: handleBackToDashboard,
@@ -156,6 +204,16 @@ export default function OnsiteVehicles() {
   ];
 
   const navButtonsEnforcer = [
+    //  {
+    //   label: "Vehicles",
+    //   onClick: handleVehiclesClick,
+    //   which: "standard"
+    // },
+    // {
+    //   label: "Onsite",
+    //   onClick: handleBackToDashboard,
+    //   which: "standard"
+    // },
     {
       label: "Logout",
       onClick: handleLogout,
@@ -324,6 +382,16 @@ export default function OnsiteVehicles() {
     }
   };
 
+   const handleShowOwnerVehicles = () => {
+    if (showOwnerVehicles) {
+      setShowOwnerVehicles(false)
+    } else {
+      setShowOwnerVehicles(true)
+    }
+  };
+
+  
+
 
   let role = "owner";
 
@@ -352,7 +420,15 @@ export default function OnsiteVehicles() {
           : (<span>Table</span>)
         }
       </button>
-    </div>
+      <button className="navbutton2" onClick={handleShowOwnerVehicles}>
+        {showOwnerVehicles ?
+          (<span className="strike">
+            Owner Vehicles</span>)
+          : (<span>Owner Vehicles</span>)
+        }
+      </button>
+     
+      </div>
     )
   }
 
@@ -363,6 +439,8 @@ export default function OnsiteVehicles() {
 
     return (
       <div className='onsite-grid-container-2'>
+         
+      {/* <div className="standardtitlebar380" style={{marginTop:"15px"}}>Onsite Vehicles</div> */}
         <div className="grid-flex-container">
           {!showTable && (
             filteredVehicles.map((vehicle, index) => (
@@ -371,6 +449,7 @@ export default function OnsiteVehicles() {
             ))
           )}
         </div>
+
         <div className="flex-container bg_lightgray" style={{
           overflowY: 'auto',
           border: "0px solid yellow",
@@ -401,6 +480,7 @@ export default function OnsiteVehicles() {
   }
   const renderGridIsNotVisible = () => {
     return (
+      
       <div className='grid-flex-container'>
         {!showTable && (
           filteredVehicles.map((vehicle, index) => (
@@ -409,6 +489,22 @@ export default function OnsiteVehicles() {
           ))
         )}
       </div>
+    )
+  }
+
+   const renderOwnerVehicles = () => {
+    return (
+      <>
+      <div className="standardtitlebar320" style={{marginTop:"15px"}}>Owner Vehicles</div>
+      <div className='grid-flex-container'>
+        
+      
+          {filteredOwnerVehicles.map((vehicle, index) => (
+           
+              renderVehiclePlate(vehicle)
+          ))}
+      </div>
+      </>
     )
   }
 
@@ -423,7 +519,7 @@ export default function OnsiteVehicles() {
       <div className="page-content">
 
         <div className="phoneview">
-          <div className="standardtitlebar" style={{ border: "0px solid yellow " }}>
+          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
             {renderTitleBar()}
           </div>
         </div>
@@ -434,17 +530,31 @@ export default function OnsiteVehicles() {
         </div>
 
 
-         <div className="standardtitlebar380" style={{width:"300px"}}>
-        <label htmlFor="plate-search" style={{marginRight:"10px"}}>Filter</label>
-          <input
-            id="plate-search"
-            className="standardinput plate-search-input"
-            type="search"
-            value={plateSearch}
-            onChange={(event) => setPlateSearch(event.target.value)}
-            placeholder="Enter license plate"
-          />
+        <div className="standardtitlebar380 onsite-plate-search-bar">
+          <label htmlFor="plate-search">Filter</label>
+          <span className={isIPhone ? "onsite-plate-search-iphone" : undefined}>
+            <input
+              id="plate-search"
+              className="standardinput plate-search-input"
+              type="search"
+              value={plateSearch}
+              onChange={(event) => setPlateSearch(event.target.value)}
+              placeholder="Enter license plate"
+            />
+            {isIPhone && plateSearch && (
+              <button
+                type="button"
+                className="onsite-plate-search-clear"
+                aria-label="Clear plate search"
+                onClick={() => setPlateSearch("")}
+              >
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            )}
+          </span>
         </div>
+        <div className="standardtitlebar320" style={{marginTop:"15px"}}>Onsite Vehicles</div>
+
 
         {vehiclesError && (
           <div className="displayerror">
@@ -464,7 +574,8 @@ export default function OnsiteVehicles() {
           </div>
         )}
 
-        {showTable ? (
+        {showTable && (
+          
           <div style={{ overflowX: "auto", maxWidth: "100%" }}>
             <div style={{
               minWidth: "800px",
@@ -480,11 +591,37 @@ export default function OnsiteVehicles() {
                 utcDateOnly={utcDateOnly}
               />
             </div></div>
-        ) : (null)
+        ) 
         }
 
 
         {isGridVisible ? renderGridIsVisible() : renderGridIsNotVisible()}
+
+         {/* {showOwnerVehicles && renderOwnerVehicles()} */}
+
+          {showTable && showOwnerVehicles ? (
+            <>
+             <div className="standardtitlebar320" style={{marginTop:"15px"}}>Owner Vehicles</div>
+          <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+            <div style={{
+              minWidth: "800px",
+              overflowX: "auto"
+            }}>
+              <VehiclesTableOnsite
+                vehicles={filteredOwnerVehicles}
+                role={role}
+                sortColumn={sortColumn}
+                sortDirection={sortDirection}
+                handleSort={handleSort}
+                getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+                utcDateOnly={utcDateOnly}
+              />
+            </div></div></>
+        ) : ( 
+           showOwnerVehicles && renderOwnerVehicles())
+        }
+
+
       </div>
     </div>
   );

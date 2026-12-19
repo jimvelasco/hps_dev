@@ -10,14 +10,18 @@ export const getVehicleActiveStatusBoolean = (element) => {
   // const mongoDate = new Date(element.checkout);
   const mongoDateOutStr = element.enddate;
 
+ 
+
   if (mongoDateInStr > todayStr && mongoDateOutStr > todayStr) {
     //  console.log('getVehicleActiveStatusBoolean rvalue is true',mongoDateInStr,mongoDateStr,todayStr);
+    
     return false;
   }
   if (mongoDateOutStr >= todayStr) {
     //  console.log('getVehicleActiveStatusBoolean rvalue is true',mongoDateInStr,mongoDateStr,todayStr);
     return true;
   }
+ 
 
 
   else {
@@ -27,12 +31,40 @@ export const getVehicleActiveStatusBoolean = (element) => {
   }
 }
 
+
+export const getVehicleActiveStatusBooleanAdmin = (element) => {
+
+  const todayUTC = new Date(); // "2025-12-03"
+  const todayStr = formatLocalDate(todayUTC);
+  const mongoDateInStr = element.startdate;
+  const mongoDateOutStr = element.enddate;
+
+   if (mongoDateInStr === mongoDateOutStr && mongoDateOutStr >= todayStr) {
+    return true;
+  }
+  if (mongoDateInStr > todayStr && mongoDateOutStr > todayStr) {
+    return false;
+  }
+  if (mongoDateOutStr >= todayStr) {
+    return true;
+  }
+  else {
+    return false;
+  }
+}
+
 const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 // this is the filter used on OwnerVehicles when in admin mode
 export const handleFilterApply = (vehicles, filterType, parkingTypes) => {
+//  console.log('handleFilterApply',vehicles.filter(v => v.carownertype === 'renter'))
   if (filterType === "renter") {
-    return vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
+    const rary =  vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBooleanAdmin(vehicle));
+  //  console.log('rary',rary)
+    return rary; //vehicles.filter(vehicle => vehicle.carownertype === "renter" && getVehicleActiveStatusBoolean(vehicle));
+  }
+   if (filterType === "handicapped") {
+    return vehicles.filter(vehicle => vehicle.handicapped === 1);
   }
   if (filterType === "all" || (filterType !== "dayuseonly" && !parkingTypes?.some(type => type.value === filterType))) {
     return vehicles;
@@ -95,9 +127,21 @@ export const getVehicleIsActiveTodayBoolean = (element) => {
 
 // JJVFIX on 10242026 I decided that the utcDateOnly should return a date based on local year etc
 export const utcDateOnly = (isoStr) => {
+  //console.log('')
+  //console.log('isoStr',isoStr)
+  if (typeof isoStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+    return isoStr;
+  }
   const d = new Date(isoStr);
+   // console.log('d',d)
+    const fdate =  formatLocalDate(d);
+    // `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+   // console.log('fdate',fdate)
+    //  const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+
   // return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return fdate; //`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export const formatPhoneNumber = (phone) => {
@@ -120,68 +164,82 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
   const formsdate = formvehicle.startdate;
   const formedate = formvehicle.enddate;
   const veh_grp_ary = getVehicleTypeGroups(vehiclearray, false);
+  const todayString = formatLocalDate(new Date())
    // console.log('okToAddUnitVehicle veh_grp_ary',veh_grp_ary);
 //   console.log('vehiclearray',vehiclearray);
 
-  const maxenddateofgroup = getMaxEnddateOfVehicles(veh_grp_ary.nonownervehs.array);
+  const maxenddateofgroup = getMaxEnddateOfVehicles(veh_grp_ary.ownervehs.array);
   const minstartdaterenters = getMinStartdateOfVehicles(veh_grp_ary.rentervehs.array);
-  const minstartdateofgroup =  getMinStartdateOfVehicles (veh_grp_ary.nonownervehs.array);
+  const minstartdateofgroup =  getMinStartdateOfVehicles (veh_grp_ary.ownervehs.array);
   const maxenddaterenters = getMaxEnddateOfVehicles(veh_grp_ary.rentervehs.array);
   const enddateIsTodayCount = getEnddateIsTodayCount(veh_grp_ary.rentervehs.array);
+  const enddateIsTodayCountOwner = getEnddateIsTodayCount(veh_grp_ary.ownervehs.array);
 
   
 
    let overlapbump = 0;
-  // console.log('created from is',createdfrom)
      if (maxenddateofgroup === formsdate) { // renter adds a records when owner is there
-      console.log('1')
-      overlapbump = veh_grp_ary.rentervehs.count === 0 ? 1 : 2 ;
+      overlapbump = 1;  //veh_grp_ary.rentervehs.count === 0 ? 1 : 2 ;
+      if (createdfrom === 'ownervehicles') {
+        overlapbump = 0;
+      }
+    //  console.log('init',createdfrom,'1',overlapbump)
      } 
       if (minstartdateofgroup === formedate) { //?
-        console.log('2')
       overlapbump = 0;
+    //  console.log('init',createdfrom,'2',overlapbump)
      }
     if (maxenddaterenters === formsdate) {  // owner want to add vehicle when renters are still there end of stay
-       console.log('3')
       overlapbump = 1;
+   //   console.log('init',createdfrom,'3',overlapbump)
      }
       if (minstartdaterenters === formedate) {  // owner wants to add vehicle when renters are still there beginning of stay
-        console.log('4')
-      overlapbump = getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
-     }
+      overlapbump = 1;  //getCountOfRenterVehiclesWithStartdate(veh_grp_ary.rentervehs.array, formedate); //1;
+   //   console.log('init',createdfrom,'4',overlapbump)
+    }
+  //  console.log('init',createdfrom,'XX',overlapbump)
 
-      let ary = veh_grp_ary.rentervehs.array;
-        console.log('ary',ary);
-      let todaystr = formatLocalDate(new Date());
-      // console.log('getCountOfRenterVehiclesWithEnddate',getCountOfRenterVehiclesWithEnddate(ary,todaystr))
-      let cnt = getCountOfRenterVehiclesWithEnddate(ary, todaystr)
-      if (cnt > 0) {
-        overlapbump = cnt;
-      }
+    //  if (overlapbump === 0) {
+    //   console.log('bump NOT found')
+    //   let todaystr = formatLocalDate(new Date());
+    //    overlapbump = getCountOfRenterVehiclesWithEnddate(veh_grp_ary.rentervehs.array, todaystr); //1;
+    //  }
 
-  console.log('')
+     
 
-  console.log('created from',createdfrom)
+  // console.log('')
 
-  console.log('maxenddateofgroup',maxenddateofgroup,'formsdate',formsdate)
-  console.log('minstartdateofgroup',minstartdateofgroup,'formedate',formedate)
+  // console.log('created from',createdfrom)
 
-  console.log('maxenddaterenters',maxenddaterenters,'formsdate',formsdate)
-  console.log('minstartdaterenters',minstartdaterenters,'formedate',formedate)
+  // console.log('maxenddateofgroup',maxenddateofgroup,'formsdate',formsdate)
+  // console.log('minstartdateofgroup',minstartdateofgroup,'formedate',formedate)
+
+  // console.log('maxenddaterenters',maxenddaterenters,'formsdate',formsdate)
+  // console.log('minstartdaterenters',minstartdaterenters,'formedate',formedate)
+
+  //  console.log('overlapbump',overlapbump)
   
-  console.log('overlapbump',overlapbump)
+  // console.log('enddateIsTodayCount',enddateIsTodayCount)
 
-  console.log('')
+  // console.log('')
 
-  const todayUTC = new Date(); // "2025-12-03"
-  const todayStr = formatLocalDate(todayUTC);
+
+
+ 
  
   const allActiveVehiclesCount =  veh_grp_ary.allactivevehs.count; //allActiveVehicles.length;
 
-  let maxactiveallowed = unit.parking_allowed_owner;
+   let tenantTemplatesAllowed = Number(unit.parking_allowed_tenant);
+
+   let maxactiveallowed = Math.max(unit.parking_allowed_owner ?? 0, unit.parking_allowed_tenant ?? 0);
+
+
+ // console.log('maxactiveallowed',maxactiveallowed)
+//  console.log('tenantTemplatesAllowed',tenantTemplatesAllowed)
+
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
-    maxactiveallowed = unit.parking_allowed_tenant;
+   // maxactiveallowed = unit.parking_allowed_tenant;
     maxdayuse = unit.daypasses_allowed_tenant
   }
 
@@ -206,36 +264,49 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
     
 
-     //console.log('overlapbump',overlapbump);
      if (veh_grp_ary.rentervehs.count >= freeparkinglimit) {
       irpflag = 0; // would be 1 if payment implemeted
      }
    
-   
+    let parkingLimitInventory = Number(unit.inventory_allowed_owner);
 
-/*********************** */
-  /* OWNER VEHICLES */
-  /*********************** */
+/********************************************************** */
+/* OWNER VEHICLES                                           */
+/********************************************************** */
 
 
   if (createdfrom === 'ownervehicles') {
+
+     maxactiveallowed = unit.parking_allowed_owner 
+     maxdayuse = unit.daypasses_allowed_owner;
+      if (localStorage.getItem('logonType') === 'tenant') {
+        maxactiveallowed = unit.parking_allowed_tenant;
+        maxdayuse = unit.daypasses_allowed_tenant
+      }
+
+
     if (!vehicleId) {
 
      //  console.log('ownervehicles dates_span_today',dates_span_today,formdayusecnt,maxdayuse,veh_grp_ary)
 
+/********************************************** */
+/* OWNER VEHICLES  !date_span_today             */
+/********************************************** */
       if (!dates_span_today) {
        // console.log('dates DO NOT span today');
 
-        if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= maxactiveallowed) {
+        if (formvehicle.carownertype === 'tenant' && veh_grp_ary.tenantvehsany.count >= tenantTemplatesAllowed) {
           console.log('fail 1');
-          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 16};
           return robj;
         }
         robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
         return robj;
       }
 
-
+/************************************************ */
+/* OWNER VEHICLES   date_span_today               */
+/************************************************ */
       if (dates_span_today) {
               //  console.log('dates DO span today');
        
@@ -244,13 +315,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         const tenantvehiclebump = (formvehicle.carownertype === 'tenant') ? 1 : 0;
         const nontenantvehiclebump = (formvehicle.carownertype !== 'tenant') ? 1 : 0;
 
-        //  console.log('dates DO span today WE ARE  ACTIVATING VEHICLE',formvehicle.carownertype,
-        //   'veh_grp_ary.tenantvehsany.count',veh_grp_ary.tenantvehsany.count,
-        //   'max active',maxactiveallowed,'bump',tenantvehiclebump);
-        // console.log('dates DO span  AVEH GRP ARY',veh_grp_ary);
-
-       //  console.log('dates DO span  vehicletoadd',tenantvehiclebump,formvehicle.carownertype);
-
+       
 
         if (formdayusecnt === 1) {  //means we passed in a dayuseonly form
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse ) {
@@ -262,11 +327,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           }
         }
 
-     //   console.log('tenantvehiclebump',tenantvehiclebump,'maxactiveallowed',maxactiveallowed)
-    
-      // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS based on timber run rules
-    //  console.log('fail 22 maxactiveallowed',maxactiveallowed,'veh_grp_ary.nonownervehs.count',veh_grp_ary.nonownervehs.count)
-        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehs.count) >= maxactiveallowed) {
+      
+
+        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count) >= parkingLimitInventory) {
           console.log('fail 2');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };
           return robj;
@@ -282,15 +345,44 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 8 };
           return robj;
         }
-        if (veh_grp_ary.rentervehs.count > (0 + overlapbump)) {
+      
+
+      //  console.log('veh_grp_ary.rentervehs.count',veh_grp_ary.rentervehs.count,'enddateIsTodayCount',enddateIsTodayCount)
+
+        if (veh_grp_ary.rentervehs.count - enddateIsTodayCount > 0 ) {
           console.log('fail 4');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
+          if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+          }
           return robj;
         }
 
+         if (veh_grp_ary.ownervehs.count > 0 && formvehicle.carownertype === 'tenant') {
+           if (formsdate === maxenddateofgroup) {
+               robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };            
+           } else {
+            console.log('fail 297')
+            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
+          }
+          return robj;
+        }
 
-        if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
-           console.log('fail 5');
+       
+
+         if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
+           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 6 };
+          return robj;
+         }
+
+        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
+       // let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump);
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count);
+
+         console.log('left',left,'right',right)
+
+        if (left >= right) {
+           console.log('fail 55');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
           return robj;
         } else 
@@ -308,7 +400,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
     //else {
 
-    // VEHICLE ID EXISTS
+    // VEHICLE ID EXISTS OWNER VEHICLES
 
 
     let theCurrentVehicleAry = vehiclearray.filter(v => v._id === vehicleId);
@@ -318,7 +410,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
     const maxdayusemulti = 2;
     let requirespayment = theCurrentVehicle.requires_payment;
   
-    /* START **************************** */
+/********************************************************* */
+/* OWNER VEHICLES  is_vehicle_active && dates_span_today   */
+/********************************************************* */
     if (is_vehicle_active && dates_span_today) {
        if (is_day_use_vehicle) {
    //     console.log('it is a day use vehicle')
@@ -329,27 +423,74 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0};
           return robj;
        }
-      // THIS DISALLOWS ALL OWNER AND TENANT COLLISIONS
-   //   let alltypesary = ['owner', 'family', 'friend', 'friend/family', 'tenant'];
-    //  if (alltypesary.includes(theCurrentVehicle.carownertype)) {
+     
+
+      //  console.log('IS ACTIVE AND DATES SPAN TODAY')
+
+
         if (veh_grp_ary.tenantvehs.count > 0  && formvehicle.carownertype !== 'tenant') {
           console.log('fail 111');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 8 };
           return robj;
         }
-        if (veh_grp_ary.rentervehs.count > (0 + overlapbump)) {
+
+      if (veh_grp_ary.ownervehs.count > 0 && theCurrentVehicle.carownertype === 'tenant') {
+        if (formsdate === maxenddateofgroup) {
+          robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
+        } else {
+          console.log('fail 439')
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
+        }
+        return robj;
+      }
+
+      
+
+// this finds active renters in there
+       if (veh_grp_ary.rentervehs.count - enddateIsTodayCount > (0)) {
            console.log('fail 222');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+           if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
+          }
+           return robj;
+        }
+
+        
+
+          if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
+           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+          return robj;
+         }
+
+        // console.log('453 veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
+        // console.log('maxactiveallowed',maxactiveallowed)
+        // console.log('veh_grp_ary.dayusemultivehs.count', veh_grp_ary.dayusemultivehs.count)
+        // console.log('overlapbump NOT USED',overlapbump)
+        // console.log('enddateIsTodayCount',enddateIsTodayCount)
+        // console.log('458 veh_grp_ary',veh_grp_ary)
+        let xover = 0;
+
+        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + xover);
+         console.log('484 left',left,'right',right)
+
+
+        if (left > right) {
+           console.log('fail 5');
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };
           return robj;
         }
+
     // }
       robj = { oktoadd: true, rpflag: 0, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
     }
-     /* END **************************** */
+    
+/********************************************************* */
+/* OWNER VEHICLES  is_vehicle_active && !dates_span_today   */
+/********************************************************* */
 
-
-    /* START **************************** */
     if (is_vehicle_active && !dates_span_today) {
        if (is_day_use_vehicle) {
        // console.log('we need to figure this out');
@@ -361,9 +502,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
     }
-     /* END **************************** */
 
-    /* START **************************** */
+/********************************************************* */
+/* OWNER VEHICLES  !is_vehicle_active && dates_span_today   */
+/********************************************************* */
     if (!is_vehicle_active && dates_span_today) {
       if (is_day_use_vehicle) {
          if (formvehicle.startdate !== formvehicle.enddate  && theCurrentVehicle.multiday === 0) {
@@ -388,36 +530,69 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
         
          if (veh_grp_ary.ownervehs.count > 0  && theCurrentVehicle.carownertype === 'tenant') {
-          console.log('fail 100')
+         // console.log('formsdate',formsdate)
+         // console.log('maxenddateofgroup',maxenddateofgroup)
+
+           if (formsdate === maxenddateofgroup) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
+           } else {
+            console.log('fail 100')
            robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 11 };
+          }
            return robj;
         }
-       // JJVFIX only works if one renter in unit
-         if (veh_grp_ary.rentervehs.count > (0 + overlapbump)  ) {
-          console.log('fail 11')
-             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
-        return robj;
-        }
-   
+
       
+       // if (veh_grp_ary.rentervehs.count - enddateIsTodayCount - enddateIsTodayCountOwner > (0 + overlapbump)) {
+       // weeds out any renters in there
+        if (veh_grp_ary.rentervehs.count - enddateIsTodayCount  > (0)) {
 
-      // console.log('allActiveVehiclesCount',allActiveVehiclesCount)
-      // console.log('maxactiveallowed',maxactiveallowed)
-      // console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
+          console.log('fail 11')
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+           if (formedate <= minstartdaterenters) {
+             robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
+          }
+          return robj;
+        }
 
-      if (allActiveVehiclesCount >= maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump) {
-        console.log('fail 12')
-        robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };
-        return robj;
-      } 
+       
+    //   console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
+
+    //  const overlap = overlapbump > enddateIsTodayCount ? overlapbump : enddateIsTodayCount
+     //  console.log('505 maxactiveallowed', maxactiveallowed)
+      // console.log('enddateIsTodayCount', enddateIsTodayCount)
+      // console.log('enddateIsTodayCountOwner', enddateIsTodayCountOwner)
+      // console.log('allActiveVehiclesCount',  allActiveVehiclesCount )
+    //  console.log('overlapbump',  overlapbump )
+
+    let overx = 0;
+
+       if (formsdate < minstartdaterenters && formedate > minstartdaterenters) {
+           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 6 };
+          return robj;
+         }
+
+       let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount;
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overx);
+         console.log('509 left',left,'right',right)
+
+
+        if (left >= right) {
+           console.log('fail 5');
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };
+          return robj;
+        }
+
+
       else {
+        console.log('we have okd the vehicle addition')
         robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
         return robj;
       }   
     }
-     /* END **************************** */
-
-    /* START **************************** */
+/*********************************************************   */
+/* OWNER VEHICLES  !is_vehicle_active && !dates_span_today   */
+/*********************************************************   */
     if (!is_vehicle_active && !dates_span_today) {
        if (is_day_use_vehicle) {
          if (formvehicle.startdate !== formvehicle.enddate  && theCurrentVehicle.multiday === 0) {
@@ -434,23 +609,21 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
      /* END **************************** */
   }
 
-  /*********************** */
-  /* RENTER VEHICLES */
-  /*********************** */
+  /*********************************************** */
+  /* RENTER VEHICLES                               */
+  /*********************************************** */
 
 
   if (createdfrom === 'rentervehicles') {
-  //   console.log('XXX RENTER VEHICLES veh_grp_ary.allactivevehs.count',veh_grp_ary.allactivevehs.count)
-    //   console.log('XXX maxactiveallowed',maxactiveallowed)
-    //   console.log('XXX veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
-    //   console.log('XXX overlapbump',overlapbump)
-    //   console.log('XXX formdayusecnt',formdayusecnt)
-    //   console.log('')
-   // console.log('formvehicle',formvehicle);
-
- //  console.log('enddateIsTodayCount',enddateIsTodayCount)
+ 
+// JJVFIX should use renter?
+  maxactiveallowed = unit.parking_allowed_renter 
+  maxdayuse = unit.daypasses_allowed_owner
 
     if (!vehicleId) {
+/********************************************************* */
+/* RENTER VEHICLES  !dates_span_today                       */
+/********************************************************* */
       if (!dates_span_today) {
         robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
         return robj;
@@ -459,6 +632,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       // this logic was in place when daypasses were created by owner
       // since daypasses are created my()
     //  console.log('dates_span_today',dates_span_today)
+
+/********************************************************* */
+/* RENTER VEHICLES  dates_span_today                       */
+/********************************************************* */
       if (dates_span_today) {
         if (formdayusecnt === 1) {  //means we passed in a dayuseonly form
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse) {
@@ -470,32 +647,38 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           }
         }
 
-      //  console.log('this is where we are overlapbump new vehicle',overlapbump)
-        // if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
-        //   robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
-        //   return robj;
-        // } 
         if (enddateIsTodayCount > 0) {
-          maxactiveallowed = maxactiveallowed * 2 - enddateIsTodayCount
+         // maxactiveallowed = maxactiveallowed * 2 - enddateIsTodayCount
+         //  maxactiveallowed = maxactiveallowed + enddateIsTodayCount
         }
-    //   console.log('enddateIsTodayCount',enddateIsTodayCount,'maxactiveallowed',maxactiveallowed)
+      //  console.log('RV 596 veh_grp_ary.allactivevehs',veh_grp_ary.allactivevehs.array,'overlapbump',overlapbump,'maxactiveallowed',maxactiveallowed)
+      //  console.log('veh_grp_ary',veh_grp_ary);
+      //  console.log('enddateIsTodayCountOwner',enddateIsTodayCountOwner);
+      //  console.log('enddateIsTodayCount',enddateIsTodayCount);
+      //  console.log('veh_grp_ary.ownervehs.count',veh_grp_ary.ownervehs.count);
+       // enddateIsTodayCountOwner > 1 ? 1 : 0
+      // console.log('731 overlapbump NOT USED',overlapbump);
+       let xover = 0;
 
-
-        if (veh_grp_ary.allactivevehs.count >= (maxactiveallowed + veh_grp_ary.dayusemultivehs.count + overlapbump)) {
-          console.log('RV fail 101')
-          if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
+       if (veh_grp_ary.ownervehs.count - enddateIsTodayCountOwner >  ( xover ) ) {
+            console.log('RV fail 102')
              robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
-          } else {
+             return robj;
+          } 
+        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount - enddateIsTodayCountOwner;
+        let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count );
+         console.log('668 left',left,'right',right)
+
+
+        if (left >= right) {
+           console.log('fail 101');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 2 };
-          }
           return robj;
         }
-        // else if (veh_grp_ary.nonownervehs.count > (0 + overlapbump)) {
-        //   console.log('RV fail 102')
-        //   robj = { oktoadd: false, rpflag: 0, currentVehicle: null, msgType: 11 };
-        //   return robj;
-        // } 
+
         else {
+          console.log('got to here renter added')
+          console.log('')
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
           return robj;
         }
@@ -512,16 +695,31 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 //  console.log('RV theCurrentVehicle',theCurrentVehicle)
 
-
+/********************************************************* */
+/* RENTER VEHICLES  is_vehicle_active && dates_span_today  JJVFIX */
+/********************************************************* */
     if (is_vehicle_active && dates_span_today) {
+
+       if (veh_grp_ary.ownervehs.count - enddateIsTodayCountOwner >  ( overlapbump ) ) {
+            console.log('RV fail 672')
+             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };
+             return robj;
+          } 
+
     // console.log('day use only vacasa room')
       robj = { oktoadd: true, rpflag: 0, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
     }
+/********************************************************* */
+/* RENTER VEHICLES  is_vehicle_active && !dates_span_today */
+/********************************************************* */
     if (is_vehicle_active && !dates_span_today) {
       robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
     }
+/********************************************************* */
+/* RENTER VEHICLES  !is_vehicle_active && dates_span_today */
+/********************************************************* */
     if (!is_vehicle_active && dates_span_today) {
      // console.log('we are here at present')
      //     console.log('this is where we are overlapbump dates_span_today existing vehicle',overlapbump)
@@ -553,6 +751,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       }
 
     }
+/*********************************************************** */
+/* RENTER VEHICLES  !is_vehicle_active && !dates_span_today  */
+/*********************************************************** */
     if (!is_vehicle_active && !dates_span_today) {
       robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0 };
       return robj;
@@ -567,11 +768,11 @@ export const getVehicleTypeGroups = (vehicles, log = false) => {
   const ownerTypes = ['owner', 'friend', 'family', 'friend/family'];
   const todayStr = formatLocalDate(new Date());
 
-  // nonownervehs will include active daypass or multi vehicles
+  // ownervehs will include active daypass or multi vehicles
   //const allActiveVehicles = vehiclearray.filter(v => v.calculatedActiveFlag === true);
   const groups = [
     { name: 'rentervehs', matches: v => v.carownertype === 'renter' && v.calculatedActiveFlag === true },
-    { name: 'nonownervehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly'  && v.calculatedActiveFlag === true },
+  //  { name: 'nonownervehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly'  && v.calculatedActiveFlag === true },
     { name: 'nontenantvehs', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'tenant'  &&  v.carownertype !== 'dayuseonly' && v.calculatedActiveFlag === true },
     { name: 'nonownervehsany', matches: v => v.carownertype !== 'renter' &&  v.carownertype !== 'dayuseonly'},
     { name: 'ownervehs', matches: v => ownerTypes.includes(v.carownertype) && v.calculatedActiveFlag === true },

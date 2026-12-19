@@ -1,22 +1,14 @@
 import React from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
+import { faSquareCheck,faSquare } from '@fortawesome/free-regular-svg-icons';
 
-export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly }) {
+export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, 
+  handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly,handleMakeInactive }) {
   //  console.log('role in VehiclesGrid:', role);
   let flag = 'update';
   return (
-    <div style={{
-      backgroundColor: "white",
-      borderRadius: "8px",
-      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-      overflow: "hidden",
-      border:"0px solid blue",
-      paddingLeft: "0px",
-      paddingRight: "0px",
-    width:"1100px",
-      // maxWidth:"600px"
-    }}>
+    <div className="owner-vehicles-table-panel">
 
       <div className="vehicles-table-owner">
         <>
@@ -80,11 +72,11 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
             )}
           </div>
 
- <div className="standard-table-header" style={{
+          <div className="standard-table-header" style={{
             textDecoration: "underline",
             cursor: "pointer"
           }} onClick={() => handleSort("active")}>
-           Active
+            Active
             {sortColumn === "active" && (
               <FontAwesomeIcon
                 icon={faArrowUp}
@@ -94,25 +86,11 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
           </div>
 
 
-          {/* <div className="standard-table-header ">Type</div> */}
+          {/* <div className="standard-table-header ">&nbsp;</div> */}
 
 
 
-
-
-
-          <div className="standard-table-header ">Vehicle</div>
-          <div className="standard-table-header ">Make</div>
-          <div className="standard-table-header ">Model</div>
-
-         
-          {/* <div className="standard-table-header" style={{ cursor: "pointer" }} onClick={() => handleSort("plate")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Plate {sortColumn === "plate" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
-
-          <div className="standard-table-header" style={{
+  <div className="standard-table-header" style={{
             textDecoration: "underline",
             cursor: "pointer"
           }} onClick={() => handleSort("enddate")}>
@@ -124,20 +102,29 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
               />
             )}
           </div>
-
-          {/* <div className="standard-table-header " style={{ cursor: "pointer" }} onClick={() => handleSort("enddate")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Check Out {sortColumn === "enddate" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
          
-          {/* <div className="standard-table-header " style={{ cursor: "pointer" }} onClick={() => handleSort("active")}>
-              <span style={{ textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                Active {sortColumn === "active" ? (sortDirection === "asc" ? "▲" : "▼") : ""}
-              </span>
-            </div> */}
 
 
+          <div className="standard-table-header ">Make</div>
+          <div className="standard-table-header ">Model</div>
+
+
+         <div className="standard-table-header ">Vehicle</div>
+
+        
+
+          <div className="standard-table-header" style={{
+            textDecoration: "underline",
+            cursor: "pointer"
+          }} onClick={() => handleSort("handicapped")}>
+            HC
+            {sortColumn === "handicapped" && (
+              <FontAwesomeIcon
+                icon={faArrowUp}
+                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+              />
+            )}
+          </div>
           <div className="standard-table-header ">Payment</div>
         </>
 
@@ -149,26 +136,33 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
              <div className="standard-table-cell "> {vehicle.unitnumber}</div>
             <div className="standard-table-cell">{vehicle.carownertype ? vehicle.carownertype.charAt(0).toUpperCase() + vehicle.carownertype.slice(1) : ""}</div>
 
-              <div style={{ marginTop: '5px' }}>
+              <div  className="standard-table-cell">
               <button className="btnxsa btn-secondary"
                 onClick={() => handleDetailsClick(vehicle)}>
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
             </div>
-  <div className="standard-table-cell ">
+            <div className="standard-table-cell ">
               {getVehicleActiveStatusBoolean(vehicle) ? <span className="spanhighlightyes">Yes</span> : <span className="spanhighlightno">No</span>}
             </div>
 
-
-            <div className="standard-table-cell ">{vehicle.vehicle_type}</div>
+            {/* <div className="standard-table-cell ">
+              {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
+               <button className="btnxs btn-default" style={{ width: "100%" }}
+                  onClick={() => handleMakeInactive(vehicle)}>
+                 Make Inactive
+                </button>) 
+            }
+              </div> */}
+            <div className="standard-table-cell ">{vehicle.enddate}</div>
             <div className="standard-table-cell ">{vehicle.make}</div>
             <div className="standard-table-cell ">{vehicle.model}</div>
-
+            <div className="standard-table-cell ">{vehicle.vehicle_type}</div>
           
 
             {/* <div className="standard-table-cell">{vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}</div> */}
 
-            <div className="standard-table-cell ">{utcDateOnly(vehicle.checkout)}</div>
+             {/* <div className="standard-table-cell ">{vehicle.enddate}</div> */}
           
 
             {/* <div className="standard-table-cell">
@@ -176,6 +170,18 @@ export default function VehiclesTableUpdate({ vehicles, role, sortColumn, sortDi
                   <b>Pay Now</b>
                 ) : vehicle.requires_payment == 2 ? (<b>Paid</b>) : (<b>Free</b>)}
               </div> */}
+
+            <div className="standard-table-cell " >
+              {vehicle.handicapped === 1 ? (
+                <FontAwesomeIcon
+                  icon={faSquareCheck}
+                />
+              ) : (
+                <FontAwesomeIcon
+                  icon={faSquare}
+                />
+              )}
+            </div>
 
 
 

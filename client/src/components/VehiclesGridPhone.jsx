@@ -2,7 +2,11 @@ import React from "react";
 import TableButton from "./TableButton";
 import { formatPhoneNumber } from "../utils/vehicleHelpers";
 
-export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDirection, handleSort, handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly }) {
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSquareCheck,faSquare } from '@fortawesome/free-regular-svg-icons';
+
+export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDirection, handleSort, 
+  handleDetailsClick, handlePaymentClick, getVehicleActiveStatusBoolean, utcDateOnly,handleMakeInactive }) {
   // console.log('role in VehiclesGrid:', vehicles);
 
   const today = new Date();
@@ -17,6 +21,8 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
                 {vehicle.plate + (vehicle.plate_state ? ` (${vehicle.plate_state})` : "")}
               </button>
               */
+  
+
   return (
 
     <div style={{
@@ -38,7 +44,7 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           </div>
 
 
-          <div className={`full-row`}>
+          <div className={`full-row`} style={{marginBottom:"5px"}}>
             {vehicle.carownertype === 'dayuseonly' ? 'DAY PASS' : vehicle.carownertype === 'multiday' ? 'CONTRACTOR (Day Pass)' :
               vehicle.carownertype?.toUpperCase() ?? ""}
           </div>
@@ -46,8 +52,10 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           {buttondisabled(vehicle) === 1 ? (
             <div className={`full-row `}>&nbsp;</div>
           ) : (
-            <div className={`full-row `}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}</div>
+            <div className={`full-row`}>{vehicle.carowner_lname || "N/A"}, {vehicle.carowner_fname || "N/A"}</div>
+           
           )}
+         
 
           <div className="full-row" style={{ marginBottom: '10px', marginTop: '5px', fontSize: '14px', fontStyle: 'normal' }}>{vehicle.company || ""}
 
@@ -134,7 +142,35 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
           )} */}
 
 
-          {localStorage.getItem('logonType') === 'admin' && (
+         
+
+           {/* <div className="full-row-firsttwo">
+            {getVehicleActiveStatusBoolean(vehicle) && (vehicle.carownertype !== 'renter' && vehicle.carownertype !== 'dayuseonly') && (
+               <button className="btnxs btn-default" style={{marginRight:"10px"}}
+                  onClick={() => handleMakeInactive(vehicle)}>
+                 Make Inactive
+                </button>) 
+            }
+            </div> */}
+            {/* <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div>
+            <div className="grid-item-bold" style={{marginTop:"5px"}}>&nbsp;</div> */}
+             {vehicle.handicapped === 1 ? (
+               <div className="full-row-right" style={{ marginTop:"5px",marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>
+                HC&nbsp;&nbsp;
+                 <FontAwesomeIcon
+                icon={faSquareCheck}
+              />
+               </div>
+             
+            ) : (
+               <div className="full-row-right" style={{ marginTop:"5px",marginRight: "5px",marginBottom:"5px",fontSize:".8em",fontWeight:"bold" }}>
+               &nbsp;
+               </div>
+
+            )}
+
+
+             {localStorage.getItem('logonType') === 'admin' && (
             <>
               <div className="grid-item-bold" style={{ marginTop: "5px" }}>
                 Role
@@ -142,9 +178,12 @@ export default function VehiclesGridPhone({ vehicles, role, sortColumn, sortDire
               <div className="grid-item-normal " style={{ marginTop: "5px" }}>
                 {vehicle.createdbyrole.charAt(0).toUpperCase() + vehicle.createdbyrole.slice(1)}
               </div>
-              <div className="grid-item-normal " style={{ marginTop: "5px" }}>&nbsp;</div>
+              <div className="grid-item-normal " style={{ marginTop: "5px" }}>
+               &nbsp;
+                </div>
             </>
           )}
+
 
 
 

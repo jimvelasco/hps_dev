@@ -10,6 +10,12 @@ const ViolationSchema = new Schema({
     type: String,
     required: true
   },
+  violation_make: {
+    type: String
+  },
+   violation_model: {
+    type: String
+  },
   violation_location: {
     type: String,
     required: true

@@ -36,7 +36,7 @@ export default function HPSRecordReport() {
     const sdate = new Date();
     sdate.setDate(sdate.getDate() - 30);
     const edate = new Date();
-    edate.setDate(edate.getDate() + 10);
+    edate.setDate(edate.getDate() + 0);
     setStartDate(formatLocalDate(sdate));
     setEndDate(formatLocalDate(edate));
     setRecords([]);

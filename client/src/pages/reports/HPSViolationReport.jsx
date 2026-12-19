@@ -1,0 +1,381 @@
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import axios from "../../services/api";
+import { useHoa } from "../../context/HoaContext";
+import { useLoggedInUser } from "../../hooks/useLoggedInUser";
+import DashboardNavbar from "../../components/DashboardNavbar";
+import { getAWSResource } from "../../utils/awsHelper";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
+
+export default function HPSViolationReport() {
+  const { hoaId } = useParams();
+  const navigate = useNavigate();
+  const { hoa, loading: hoaLoading } = useHoa();
+  const { user: loggedInUser, loading: userLoading } = useLoggedInUser();
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [error, setError] = useState(null);
+  
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+   const [sortColumn, setSortColumn] = useState("date");
+  const [sortDirection, setSortDirection] = useState("asc");
+
+  const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
+
+    const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+
+  useEffect(() => {
+    if (loggedInUser && loggedInUser.role !== 'admin') {
+      setUnitFilter(loggedInUser.unitnumber || "");
+    }
+  }, [loggedInUser]);
+
+  useEffect(() => {
+    const sdate = new Date();
+    sdate.setDate(sdate.getDate() - 30);
+    const edate = new Date();
+    edate.setDate(edate.getDate() + 0);
+    setStartDate(formatLocalDate(sdate));
+    setEndDate(formatLocalDate(edate));
+    setRecords([]);
+    setHasSubmitted(false);
+    setError(null);
+  }, [hoaId]);
+
+  const fetchRecords = async () => {
+    if (startDate && endDate && startDate > endDate) {
+      setError("Start Date must be on or before End Date.");
+      setHasSubmitted(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setHasSubmitted(true);
+    try {
+      const response = await axios.get(`/vehicles/adminviolations/${hoaId}`, {
+        params: { startDate: startDate || undefined, endDate: endDate || undefined }
+      });
+      const sortedRecords = [...response.data].sort((a, b) =>
+        (a.startdate ?? "").localeCompare(b.startdate ?? "")
+      );
+      setRecords(sortedRecords);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Failed to fetch records");
+      setRecords([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const calculateDays = (start, end) => {
+    if (!start || !end) return "N/A";
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diffTime = endDate - startDate;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays >= 0 ? diffDays : "N/A";
+  };
+
+  const handleBackClick = () => {
+    navigate(`/${hoaId}/reports`);
+  };
+
+  const navButtons = [
+    {
+      label: "Back",
+      onClick: handleBackClick,
+      which: "goback"
+    }
+  ];
+
+  let backgroundImage = '';
+  if (hoa) {
+    backgroundImage = getAWSResource(hoa, 'BI');
+  }
+
+  // const filteredRecords = records.filter(record => {
+  //   const matchesOwnerType = ownerTypeFilter === "all" || record.carownertype === ownerTypeFilter;
+  //   const matchesUnit = !unitFilter || record.unitnumber === unitFilter;
+  //   const matchesStartDate = !startDate || (record.startdate && record.startdate >= startDate);
+  //   const matchesEndDate = !endDate || (record.enddate && record.enddate <= endDate);
+  //   return matchesOwnerType && matchesUnit && matchesStartDate && matchesEndDate;
+  // });
+
+  //  const filteredRecords = records.filter(record => {
+  //   const matchesOwnerType = ownerTypeFilter === "all" || record.carownertype === ownerTypeFilter;
+  //   const matchesUnit = !unitFilter || record.unitnumber === unitFilter;
+
+  //   return matchesOwnerType && matchesUnit ;
+  // });
+
+    const filteredRecords = [...records]
+   
+     {/* 
+  "violation_plate": "AAA",
+  "violation_state": "CO",
+  "violation_make": "Chevy",
+  "violation_model": "Blazer",
+  "violation_location": "upper log",
+  "violation_description": "now is the time",
+  "violation_type": "No Parking Zone",
+  "violation_reporter": "JJV",
+  "violation_date": "2026-12-13",
+  "violation_time": "21:13", */}
+
+  // <div className="standard-table-cell" > {record.violation_date}&nbsp;{record.violation_time}</div>
+  // <div className="standard-table-cell" >{record.violation_plate}&nbsp;{record.violation_state}</div>
+  // <div className="standard-table-cell" >{record.violation_make}&nbsp;{record.violation_model}</div>
+  // <div className="standard-table-cell" >{record.violation_type}</div>
+  // <div className="standard-table-cell" >{record.violation_location}</div>
+  // <div className="standard-table-cell" >{record.violation_description}</div>
+  // <div className="standard-table-cell" >{record.violation_reporter}</div>
+
+  const handleDownloadCsv = () => {
+    const escapeCsvValue = (value) => {
+      const text = String(value ?? "");
+      const safeText = /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
+    const rows = [
+      ["Date", "Plate", "Make", "Type", "Location", "Description", "Reporter"],
+      ...filteredRecords.map(record => [
+        `${record.violation_date} ${record.violation_time}` ,
+        `${record.violation_plate} ${record.violation_state}` ,
+        `${record.violation_make} ${record.violation_model}` ,
+        record.violation_type,
+        record.violation_location,
+        record.violation_description,
+        record.violation_reporter
+      ])
+    ];
+    const csv = rows.map(row => row.map(escapeCsvValue).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `hps-violation-report-${hoaId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const uniqueUnits = [...new Set(records.map(r => r.unitnumber))].sort((a, b) => 
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  );
+
+  if (hoaLoading || userLoading) {
+    return <div style={{ padding: "20px" }}>Loading...</div>;
+  }
+
+    const handleSort = (column) => {
+    let newDirection = "asc";
+    if (sortColumn === column && sortDirection === "asc") {
+      newDirection = "desc";
+    }
+    setSortColumn(column);
+    setSortDirection(newDirection);
+    const sorted = [...filteredRecords].sort((a, b) => {
+      let valueA, valueB;
+      if (column === "plate") {
+        valueA = (a.violation_plate || "").toLowerCase();
+        valueB = (b.violation_plate || "").toLowerCase();
+      } else if (column === "date") {
+        valueA = (a.violation_date || "").toLowerCase();
+        valueB = (b.violation_date || "").toLowerCase();
+      } 
+      if (newDirection === "asc") {
+        return String(valueA).localeCompare(String(valueB));
+      } else {
+        return String(valueB).localeCompare(String(valueA));
+      }
+    });
+    setRecords(sorted);
+  };
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      backgroundColor: "#f5f5f5",
+      backgroundImage: `url('${backgroundImage}')`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundAttachment: "fixed"
+    }}>
+      <DashboardNavbar title="Violation Report" title2={hoa && hoa.name} buttons={navButtons} />
+
+      <div className="page-content">
+        <div className="standardtitlebar800">
+          <h1 style={{ fontSize: "24px" }}>Violation Report</h1>
+        </div>
+
+        <div style={{
+          marginTop: "20px",
+          padding: "20px",
+          backgroundColor: "white",
+          borderRadius: "8px",
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)"
+        }}>
+          <div className="generic-grid-three ">
+           
+            <div>
+              <b>Start Date</b>
+            </div>
+            <div>
+              <b>End Date</b>
+            </div>
+            <div>
+             &nbsp;
+            </div>
+            {/* <div>
+             &nbsp;
+            </div> */}
+          </div>
+           <div className="generic-grid-three ">
+           
+            
+            <div>
+              <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => {
+                    setStartDate(e.target.value);
+                    setHasSubmitted(false);
+                    setError(null);
+                  }}
+                  disabled={loading}
+                  className="standardinput"
+                  style={{
+                    padding: "8px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc"
+                  }}
+                />
+            </div>
+             <div>
+              <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => {
+                    setEndDate(e.target.value);
+                    setHasSubmitted(false);
+                    setError(null);
+                  }}
+                  disabled={loading}
+                  className="standardinput"
+                  style={{
+                    padding: "8px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc"
+                  }}
+                />
+            </div>
+
+
+            <div>
+               <button
+                  type="button"
+                  onClick={fetchRecords}
+                  disabled={loading}
+                  className="btns btn-primary"
+                >
+                  Submit
+                </button>
+            </div>
+           
+          </div>
+
+           {loading ? (
+                      <p>Loading records...</p>
+                    ) : error ? (
+                      <p style={{ color: "red" }}>Error: {error}</p>
+                    ) : !hasSubmitted ? (
+                      <p>Select a date range and submit to load records.</p>
+                    ) : filteredRecords.length === 0 ? (
+                      <p>No records found.</p>
+                    ) : (
+                      <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+                        <div style={{marginTop:"20px"}}>Count: {filteredRecords.length}</div>
+                        <button type="button" className="btns btn-primary" onClick={handleDownloadCsv} style={{marginTop:"10px"}}>
+                          Download CSV
+                        </button>
+                      <div style={{ 
+                        display: "grid", 
+                        gridTemplateColumns: " 1fr 1fr 1fr 1fr 1fr 2fr 1fr",
+                        gap: "0px",
+                        marginTop: "10px" ,
+                        minWidth: "800px",
+                        overflowX: "auto"
+                      }}>
+
+ 
+                         {/* <div className="standard-table-header">Date</div> */}
+
+                          <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("date")}>
+                          Date
+                          {sortColumn === "date" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
+
+
+                         {/* <div className="standard-table-header">Plate</div> */}
+
+                        <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("plate")}>
+                          Plate
+                          {sortColumn === "plate" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
+                          <div className="standard-table-header">Make Model</div>
+                         <div className="standard-table-header">Type</div>
+                        
+                          <div className="standard-table-header">Location</div>
+                           <div className="standard-table-header">Description</div>
+                         <div className="standard-table-header">Reporter</div>
+                        
+          
+                         {filteredRecords.map((record, index) => {
+                           
+          
+                           return (
+                             <React.Fragment key={record._id || index}>
+                               <div className="standard-table-cell" > {record.violation_date}&nbsp;{record.violation_time}</div>
+                               <div className="standard-table-cell" >{record.violation_plate}&nbsp;{record.violation_state}</div>
+                               <div className="standard-table-cell" >{record.violation_make}&nbsp;{record.violation_model}</div>
+                               <div className="standard-table-cell" >{record.violation_type}</div>
+                               <div className="standard-table-cell" >{record.violation_location}</div>
+                               <div className="standard-table-cell" >{record.violation_description}</div>
+                               <div className="standard-table-cell" >{record.violation_reporter}</div>
+                             </React.Fragment>
+                           );
+                         })}
+                      </div>
+          
+                      </div>
+                       
+                    )}
+
+        </div>
+      </div>
+    </div>
+  )
+}

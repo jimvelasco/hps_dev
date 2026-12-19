@@ -15,6 +15,8 @@ export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     violation_plate: "",
     violation_state: "",
+    violation_make: "",
+    violation_model: "",
     violation_location: "",
     violation_type: "",
     ...getCurrentDateTime(),
@@ -89,6 +91,8 @@ export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
           setFormData({
             violation_plate: "",
             violation_state: "",
+            violation_make: "",
+            violation_model: "",
             violation_location: "",
             violation_type: "",
             ...getCurrentDateTime(),
@@ -220,6 +224,36 @@ export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
                   placeholder="e.g., CO"
                   maxLength="2"
                   required
+                />
+              </div>
+            </div>
+
+              <div className="violation-form-row">
+              <div className="violation-form-group">
+                <label className="violation-form-label">
+                  Make 
+                </label>
+                <input
+                  className="standardinput"
+                  type="text"
+                  name="violation_make"
+                  value={formData.violation_make}
+                  onChange={handleInputChange}
+                  placeholder="Chevy"
+                />
+              </div>
+
+              <div className="violation-form-group">
+                <label className="violation-form-label">
+                  Model
+                </label>
+                <input
+                  className="standardinput"
+                  type="text"
+                  name="violation_model"
+                  value={formData.violation_model}
+                  onChange={handleInputChange}
+                  placeholder="Blazer"
                 />
               </div>
             </div>

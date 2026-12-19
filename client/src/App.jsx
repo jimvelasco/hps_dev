@@ -25,6 +25,7 @@ import PaymentRanges from "./pages/administration/PaymentRanges";
 import PaymentRefund from "./pages/administration/PaymentRefund";
 import UpdateAllUsers from "./pages/administration/UpdateAllUsers";
 import UpdateAllUnits from "./pages/administration/UpdateAllUnits";
+import UpdatePincodesForUnits from "./pages/administration/UpdatePincodesForUnits";
 import ContactInformation from "./pages/administration/ContactInformation";
 import ParkingTypes from "./pages/administration/ParkingTypes";
 import ConfigParams from "./pages/administration/ConfigParams";
@@ -35,7 +36,7 @@ import ImportCSV from "./pages/administration/ImportCSV";
 import UserReports from "./pages/reports/UserReports";
 import HPSRecordReport from "./pages/reports/HPSRecordReport";
 import HPSUsageReport from "./pages/reports/HPSUsageReport";
-
+import HPSViolationReport from "./pages/reports/HPSViolationReport";
 import OwnerList from "./pages/reports/OwnerList";
 import TestPage from "./pages/TestPage";
 import UserProfile from "./pages/UserProfile";
@@ -268,6 +269,11 @@ function App() {
                 <UpdateAllUnits />
               </ProtectedRoute>
             } />
+            <Route path="/:hoaId/update-pincodes-for-units" element={
+              <ProtectedRoute>
+                <UpdatePincodesForUnits />
+              </ProtectedRoute>
+            } />
             <Route path="/:hoaId/reports" element={
               <ProtectedRoute>
                 <UserReports />
@@ -286,6 +292,11 @@ function App() {
              <Route path="/:hoaId/hps-usage-report" element={
               <ProtectedRoute>
                 <HPSUsageReport />
+              </ProtectedRoute>
+            } />
+             <Route path="/:hoaId/hps-violation-report" element={
+              <ProtectedRoute>
+                <HPSViolationReport />
               </ProtectedRoute>
             } />
             <Route path="/:hoaId/parking-types" element={

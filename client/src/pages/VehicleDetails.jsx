@@ -6,7 +6,7 @@ import { useLoggedInUser } from "../hooks/useLoggedInUser";
 
 import DashboardNavbar from "../components/DashboardNavbar";
 import ModalAlert from "../components/ModalAlert";
-import { utcDateOnly, okToAddUnitVehicle } from "../utils/vehicleHelpers";
+import { utcDateOnly, okToAddUnitVehicle,getVehicleActiveStatusBoolean } from "../utils/vehicleHelpers";
 import { getHoaContactPhoneNumber } from "../utils/hoaHelpers";
 
 import { getAWSResource } from "../utils/awsHelper";
@@ -15,6 +15,12 @@ import { getAWSResource } from "../utils/awsHelper";
 import mongoose from "mongoose";
 
 const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const getYesterdayDateString = () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return formatLocalDate(yesterday);
+};
 
 export default function VehicleDetails() {
   const ObjectId = mongoose.Schema.Types.ObjectId;
@@ -48,7 +54,7 @@ export default function VehicleDetails() {
   let maxactiveallowed = unit.parking_allowed_owner;
   let maxdayuse = unit.daypasses_allowed_owner;
   if (localStorage.getItem('logonType') === 'tenant') {
-    maxactiveallowed = unit.parking_allowed_tenant;
+   // maxactiveallowed = unit.parking_allowed_tenant;
     maxdayuse = unit.daypasses_allowed_tenant
 
   }
@@ -476,6 +482,14 @@ export default function VehicleDetails() {
           setDisableInDateField(false)
           setDisableOutDateField(false)
         }
+         if (createdfrom === 'ownervehicles' && theVehicle.carownertype !== 'dayuseonly' &&  unit.day_use_only !== 1) {
+        //  console.log('rentervehicles dayuseonly')
+          //  console.log('we are from rentervehicles clicked on a multiday');
+          sd =  theVehicle.startdate; //formatLocalDate(new Date());
+          ed = theVehicle.enddate;
+          setDisableInDateField(false)
+          setDisableOutDateField(false)
+        }
         // if (createdfrom === 'rentervehicles' && (theVehicle.multiday === 1)) {
         //   console.log('rentervehicles theVehicle.multiday === 1')
         //   sd = theVehicle.startdate;
@@ -491,14 +505,22 @@ export default function VehicleDetails() {
         //   setDisableOutDateField(false)
         // }
         if (createdfrom === 'rentervehicles' && (theVehicle.carownertype === 'renter')) {
-   //       console.log('rentervehicles renter')
+          //       console.log('rentervehicles renter')
+          let datePlus = 3;
+          let enableend = false;
+          let todaystr = formatLocalDate(new Date());
+          if (theVehicle.enddate === todaystr) {
+            datePlus = 0;
+            enableend = true
+
+          }
           const edate = new Date();
-          edate.setDate(edate.getDate() + 3);
+          edate.setDate(edate.getDate() + datePlus);
 
           sd = formatLocalDate(new Date());
           ed = formatLocalDate(edate);
           setDisableInDateField(true)
-          setDisableOutDateField(false)
+          setDisableOutDateField(enableend)
         }
 
         //  if (createdfrom === 'ownervehicles' && (theVehicle.carownertype === 'tenant')) {
@@ -587,6 +609,14 @@ export default function VehicleDetails() {
     // console.log('back clicked in Vehicle Details')
     // navigate(`/${hoaId}/ownervehicles`);
     navigate(-1);
+  };
+  const handleMakeDatesInactive = () => {
+    const date = getYesterdayDateString();
+    setFormData(prev => ({
+      ...prev,
+      startdate: date,
+      enddate: date
+    }));
   };
 
   const handleFormChange = (e) => {
@@ -848,6 +878,9 @@ export default function VehicleDetails() {
       }
         if (oktoaddobj.msgType === 14) {
         msg = (<>The Owner may only have<br /> {maxactiveallowed} <br /> Tenant vehicle templates.<br /> If issues, please contact your Owner <br />or HOA Management.</>);
+      }
+      if (oktoaddobj.msgType === 16) {
+        msg = (<>The Owner may only have<br /> {unit.parking_allowed_tenant} <br /> Tenant vehicle templates.<br /> If issues, please contact your Owner <br />or HOA Management.</>);
       }
        if (oktoaddobj.msgType === 15) {
         msg = (<>There may be an Owner <br />or Tenant in the unit.<br />If issues, first contact your rental manager <br />or HOA Management.</>);
@@ -1149,7 +1182,7 @@ export default function VehicleDetails() {
                       onChange={handleFormChange}
                       disabled={isModifyMode || createdfrom === "rentervehicles"}
                     >
-                      <option value="" >Select owner type</option>
+                      <option value="" >Select parking type</option>
                       {vehicleOwnerTypeAry.map(type => (
                         <option key={type.value} value={type.value}>
                           {type.label}
@@ -1392,6 +1425,17 @@ export default function VehicleDetails() {
                     disabled={disableOutDateField}
                   />
                 </div>
+
+                {/* <div className="button-grid">
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleBackClick}
+                  >
+                    Make Inactive
+                  </button>
+                </div> */}
+                
+
                 {/* <div className="unit-checkbox-row">
                   <input
                     type="checkbox"
@@ -1405,6 +1449,45 @@ export default function VehicleDetails() {
                   />
                   <label className="input-label" htmlFor="vehicle-multiday">Multiple Days</label>
                 </div> */}
+                {/* {getVehicleActiveStatusBoolean(vehicle) ? (
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleMakeInactive}
+                  >
+                    Make Inactive 
+                  </button>) : ( */}
+
+                
+                {/* {(logonType === 'admin' ||
+                  (formData.carownertype !== 'renter' && formData.carownertype !== 'dayuseonly')) && (
+                  <button className="btns btn-primary"
+                    type="button"
+                    onClick={handleMakeDatesInactive}
+                    disabled={
+                      formData.enddate <= getYesterdayDateString() 
+                    }
+                  >
+                    Make Inactive
+                  </button>
+
+                )} */}
+
+                <button className="btns btn-primary"
+                  type="button"
+                  onClick={handleMakeDatesInactive}
+                  disabled={
+                    logonType !== 'admin' && (
+                      formData.enddate <= getYesterdayDateString() ||
+                      formData.carownertype === 'renter' ||
+                      formData.carownertype === 'dayuseonly'
+                    )
+                  }
+                >
+                  Make Inactive
+                </button>
+
+               
+                
 
                 <div className="unit-checkbox-row">
                   <input
@@ -1419,6 +1502,8 @@ export default function VehicleDetails() {
                   />
                   <label className="input-label" htmlFor="vehicle-handicapped">Handicapped</label>
                 </div>
+
+                
 
 
                 {/* <div style={{ marginBottom: "15px", display: "invisible" }}>

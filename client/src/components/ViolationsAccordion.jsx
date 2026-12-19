@@ -31,6 +31,8 @@ export default function ViolationsAccordion({ hoaId }) {
         //   { label: "License Plate:", value: violation.violation_plate },
         //   { label: "State:", value: violation.violation_state },
           { label: "Location:", value: violation.violation_location },
+          { label: "Make:", value: violation.violation_make },
+          { label: "Model:", value: violation.violation_model },
           { label: "Type:", value: violation.violation_type },
           { label: "Date:", value: violation.violation_date },
           { label: "Time:", value: violation.violation_time },
@@ -212,7 +214,7 @@ export default function ViolationsAccordion({ hoaId }) {
         <p>No violations found.</p>
       )}
 
-      <div style={{ textAlign: 'center', marginBottom: '10px' }}>
+      <div style={{ textAlign: 'center', marginBottom: '10px' ,marginTop: '10px'}}>
         <button className="navbutton" onClick={handleShowNewViolation}>New</button>
       </div>
       <div className="accordion-container">

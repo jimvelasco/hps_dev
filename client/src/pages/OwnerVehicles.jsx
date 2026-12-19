@@ -1,6 +1,6 @@
 import React, { use, useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faSquareCheck, faSquare, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useHoa } from "../context/HoaContext";
 import { useError } from "../context/ErrorContext";
@@ -9,7 +9,10 @@ import axios from "../services/api";
 import DashboardNavbar from "../components/DashboardNavbar";
 import VehiclesGridPhone from "../components/VehiclesGridPhone";
 import VehiclesTableUpdate from "../components/VehiclesTableUpdate";
-import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
+import ViolationsAccordion from "../components/ViolationsAccordion";
+
+import { getVehicleActiveStatusBoolean, utcDateOnly, daypassVehicleCount, anyDaypassVehicleCount, 
+  getVehicleTypeGroups, handleFilterApply } from "../utils/vehicleHelpers";
 import { doesUnitHaveDayUse } from "../utils/unitHelpers";
 import { getHoaDayUseOnlyVehicles,getHoaActiveDayUseOnlyVehicles } from "../utils/hoaHelpers";
 
@@ -27,6 +30,7 @@ export default function OwnerVehicles() {
   const [vehicles, setVehicles] = useState([]);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState(null);
+  const [vehiclesRefreshVersion, setVehiclesRefreshVersion] = useState(0);
   const [sortColumn, setSortColumn] = useState("plate");
   const [sortDirection, setSortDirection] = useState("asc");
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
@@ -43,6 +47,7 @@ export default function OwnerVehicles() {
   const [isVisible, setIsVisible] = useState(false);
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const [showTable, setShowTable] = useState(false);
+  const [showViolations, setShowViolations] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showUnitId, setShowUnitId] = useState("");
   const [unitForOwner, setUnitForOwner] = useState(null);
@@ -63,7 +68,7 @@ export default function OwnerVehicles() {
   //     { value: 'dayuseonly', label: 'Day Pass' }
   //   ]
   const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
-  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  vehicleOwnerTypeAry.some(type => type.value === filterType)
+  const activeFilterType = filterType === "all" || filterType === "dayuseonly"  || filterType === "renter" ||  filterType === "handicapped" ||vehicleOwnerTypeAry.some(type => type.value === filterType)
     ? filterType
     : vehicleOwnerTypeAry[0]?.value ?? "all";
 
@@ -260,7 +265,7 @@ export default function OwnerVehicles() {
 
       fetchVehicles();
     }
-  }, [hoaId, ownerId, role]);
+  }, [hoaId, ownerId, role, vehiclesRefreshVersion]);
 
   // useEffect(() => {
   //   const veh_grp_ary = getVehicleTypeGroups(rawVehicles);
@@ -420,6 +425,9 @@ useEffect(() => {
       } else if (column === "active") {
         valueA = a.calculatedActiveFlag || "";
         valueB = b.calculatedActiveFlag || "";
+      } else if (column === "handicapped") {
+        valueA = a.handicapped || "";
+        valueB = b.handicapped || "";
       }
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
@@ -613,7 +621,7 @@ useEffect(() => {
       let msg = (<>Vehicle limit reached. <br /> You may only have <br />{parkingLimitInventory} vehicles in your inventory.</>);
 
 
-      if (vehicles.length >= parkingLimitInventory + veh_grp_ary.rentervehs.count ) { // dont count active renter vehs
+      if (vehicles.length >= parkingLimitInventory + veh_grp_ary.rentervehs.count  + veh_grp_ary.dayusemultivehs.count) { // dont count active renter vehs
         setModal({
           isOpen: true,
           type: "alert",
@@ -688,6 +696,45 @@ useEffect(() => {
   //   setShowVisible(!isVisible)
   // }
 
+  const handleMakeInactive = (vehicle) => {
+    const closeModal = () => setModal(prev => ({ ...prev, isOpen: false }));
+
+    setModal({
+      isOpen: true,
+      type: "confirm",
+      title: "Make Vehicle Inactive",
+      message: "Are you sure you want to make this vehicle inactive?",
+      confirmText: "Yes",
+      cancelText: "No",
+      onCancel: closeModal,
+      onConfirm: async () => {
+        closeModal();
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const inactiveDate = formatLocalDate(yesterday);
+
+        try {
+          await axios.put(`/vehicles/${vehicle._id}`, {
+            ...vehicle,
+            startdate: inactiveDate,
+            enddate: inactiveDate
+          });
+          setVehiclesRefreshVersion(prev => prev + 1);
+        } catch (err) {
+          setModal({
+            isOpen: true,
+            type: "alert",
+            title: "Error",
+            message: err.response?.data?.message || err.message || "Failed to inactivate vehicle.",
+            confirmText: "OK",
+            onConfirm: closeModal
+          });
+        }
+      }
+    });
+  };
+
   const handleShowTable = () => {
     if (showTable) {
       setShowTable(false)
@@ -695,6 +742,14 @@ useEffect(() => {
       setShowTable(true)
     }
   };
+  const handleShowViolations = () => {
+    if (showViolations) {
+      setShowViolations(false)
+    } else {
+      setShowViolations(true)
+    }
+  };
+
 
   const navButtons = [
     {
@@ -725,7 +780,7 @@ useEffect(() => {
   const renderTitleBarTable = () => {
     return (<div >
 
-      <div className="button-grid">
+    
         {loggedInUser && loggedInUser.role === "admin" && (
           <>
             <div>
@@ -741,6 +796,7 @@ useEffect(() => {
                 ))}
                  <option value="renter" >Renter</option>
                 <option value="dayuseonly" >Day Pass</option>
+                <option value="handicapped" >Handicapped</option>
                 <option value="all" >All</option>
               </select>
 
@@ -749,7 +805,7 @@ useEffect(() => {
           </>
 
         )}
-
+  <div className="button-grid">
 
         {loggedInUser && loggedInUser.role !== "admin" && (
           <>
@@ -761,6 +817,19 @@ useEffect(() => {
               />  Add Vehicle
             </button>
           </>
+        )}
+
+         {loggedInUser && loggedInUser.role === "admin" && (
+          <div>
+           <button className="navbutton3"
+            onClick={handleShowViolations}>
+            {showViolations ?
+              (<span className="strike">
+                Violations</span>)
+              : (<span>Violations</span>)
+            }
+          </button>
+          </div>
         )}
 
         <button className="navbutton3"
@@ -779,6 +848,8 @@ useEffect(() => {
             : (<span>Table</span>)
           }
         </button>
+        
+        
       </div>
     </div>)
   }
@@ -804,6 +875,7 @@ useEffect(() => {
                 ))}
                 <option value="renter" >Renter</option>
                  <option value="dayuseonly" >Day Pass</option>
+                 <option value="handicapped" >Handicapped</option>
                 <option value="all" >All</option>
 
               </select>
@@ -816,7 +888,7 @@ useEffect(() => {
       {loggedInUser && loggedInUser.role !== "admin" && (
         <div className="button-grid">
 
-          <button className="navbutton3"
+          <button className="navbutton4"
             onClick={() => handleCreateClick('standard')}>
             <FontAwesomeIcon
               icon={faPlus}
@@ -828,7 +900,21 @@ useEffect(() => {
 
 
       <div className="button-grid">
-        <button className="navbutton3"
+         {loggedInUser && loggedInUser.role === "admin" && (
+          <div>
+           <button className="navbutton4"
+            onClick={handleShowViolations}>
+            {showViolations ?
+              (<span className="strike">
+                Violations</span>)
+              : (<span>Violations</span>)
+            }
+          </button>
+          </div>
+        )}
+
+
+        <button className="navbutton4"
           onClick={handleShowFilterClick}>
           {showFilters ?
             (<span className="strike">
@@ -837,7 +923,7 @@ useEffect(() => {
           }
         </button>
         <div>
-          <button className="navbutton3"
+          <button className="navbutton4"
             onClick={handleShowTable}>
             {showTable ?
               (<span className="strike">
@@ -846,6 +932,8 @@ useEffect(() => {
             }
           </button>
         </div>
+       
+
       </div>
 
 
@@ -862,186 +950,192 @@ useEffect(() => {
   // };
 
 
+
+  const showVehiclesTable = showTable && !vehiclesLoading && filteredVehicles.length > 0;
+  const isIPhone = /iPhone/i.test(navigator.userAgent);
+
   return (
-    <div style={{ minHeight: "100vh", backgroundImage: `url('${backgroundImage}')`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
-      <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
-      <div className="page-content">
+    <div className="owner-vehicles-page" style={{ backgroundImage: `url('${backgroundImage}')` }}>
+      <div
+        className={showVehiclesTable ? "owner-vehicles-table-scroll" : undefined}
+        role={showVehiclesTable ? "region" : undefined}
+        aria-label={showVehiclesTable ? "Owner vehicles" : undefined}
+        tabIndex={showVehiclesTable ? 0 : undefined}
+      >
+        <div className="owner-vehicles-controls">
+          <DashboardNavbar title={titlestr} title2={ttitle2} buttons={navButtons} />
+          <div className="page-content">
 
 
 
 
-        <div className="tableview">
-          <div className="standardtitlebar800" style={{ border: "0px solid yellow ", width: "520px" }}>
-            {renderTitleBarTable()}
-          </div>
-        </div>
-        <div className="phoneview">
-          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarPhone()}
-          </div>
-        </div>
-
-        {loggedInUser?.role === "admin" && (
-          <>
-            <div className="standardtitlebar380" style={{ width: "300px" }}>
-              <label className="search-label" htmlFor="unit-search" style={{ marginRight: "10px" }}>Unit</label>
-              <input
-                id="unit-search"
-                className="standardinput plate-search-input"
-                type="search"
-                value={unitSearch}
-                onChange={(event) => setUnitSearch(event.target.value)}
-                placeholder="Enter unit number"
-              />
-            </div>
-            <div className="standardtitlebar380" style={{ width: "300px" }}>
-              <label className="search-label" htmlFor="plate-search" style={{ marginRight: "10px" }}>Plate</label>
-              <input
-                id="plate-search"
-                className="standardinput plate-search-input"
-                type="search"
-                value={plateSearch}
-                onChange={(event) => setPlateSearch(event.target.value)}
-                placeholder="Enter license plate"
-              />
-            </div>
-          </>
-        )}
-
-
-
-
-        {/* for testing <div className="phoneview">
-          <div className="standardtitlebar800" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarTable()}
-          </div>
-        </div>
-        <div className="tableview">
-          <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
-            {renderTitleBarPhone()}
-          </div>
-        </div> */}
-
-        {overActiveLimitMsg !== null && (
-          <div className="standardtitlebar320"><b>{overActiveLimitMsg}</b></div>
-
-        )}
-
-
-        <div style={{ display: isVisible ? "block" : "block" }}>
-
-
-
-          {showFilters && (
-
-            <div className="standardtitlebar800">
-              <div className="button-grid">
-                <button className="navbutton4"
-                  onClick={() => handleSort("owner")}>
-                  Name
-                </button>
-                <button className="navbutton4"
-                  onClick={() => handleSort("unit")}>
-                  Unit
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("ownertype")}>
-                  Type
-                </button>
-                <button className="navbutton4"
-                  onClick={() => handleSort("plate")}>
-                  Plate
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("enddate")}>
-                  Checkout
-                </button>
-                <button className="navbutton4 "
-                  onClick={() => handleSort("active")}>
-                  Active
-                </button>
+            <div className="tableview">
+              <div className="standardtitlebar800" style={{ border: "0px solid yellow ", width: "520px" }}>
+                {renderTitleBarTable()}
               </div>
             </div>
-          )}
+            <div className="phoneview">
+              <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarPhone()}
+              </div>
+            </div>
 
-        </div>
-        {/* <div className="standardtitlebar2">
-          <span><b>Vehicle List</b></span>
-          
-        </div> */}
+            {loggedInUser?.role === "admin" && [
+              { id: "unit-search", label: "Unit", placeholder: "Enter unit number", value: unitSearch, setValue: setUnitSearch },
+              { id: "plate-search", label: "Plate", placeholder: "Enter license plate", value: plateSearch, setValue: setPlateSearch }
+            ].map(({ id, label, placeholder, value, setValue }) => (
+              <div key={id} className="standardtitlebar380 onsite-plate-search-bar">
+                <label className="search-label" htmlFor={id}>{label}</label>
+                <span className={isIPhone ? "onsite-plate-search-iphone" : undefined}>
+                  <input
+                    id={id}
+                    className="standardinput plate-search-input"
+                    type="search"
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                    placeholder={placeholder}
+                  />
+                  {isIPhone && value && (
+                    <button
+                      type="button"
+                      className="onsite-plate-search-clear"
+                      aria-label={`Clear ${label.toLowerCase()} search`}
+                      onClick={() => setValue("")}
+                    >
+                      <FontAwesomeIcon icon={faXmark} />
+                    </button>
+                  )}
+                </span>
+              </div>
+            ))}
 
 
 
 
+            {/* for testing <div className="phoneview">
+              <div className="standardtitlebar800" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarTable()}
+              </div>
+            </div>
+            <div className="tableview">
+              <div className="standardtitlebar320" style={{ border: "0px solid yellow " }}>
+                {renderTitleBarPhone()}
+              </div>
+            </div> */}
 
-        {vehiclesError && (
-          <div className="displayerror">
-            <p><strong>Error:</strong> {vehiclesError}</p>
+            {overActiveLimitMsg !== null && (
+              <div className="standardtitlebar320"><b>{overActiveLimitMsg}</b></div>
+
+            )}
 
 
-          </div>
-        )}
+            <div style={{ display: isVisible ? "block" : "block" }}>
 
-        {vehiclesLoading ? (
-          <div className="ajaxloading">
-            <p style={{ color: "#666" }}>Loading vehicles...</p>
-          </div>
-        ) : filteredVehicles.length > 0 ? (
-          <>
 
-            {showTable ? (
-              <div style={{ overflowX: "auto", maxWidth: "100%" }}>
-                <div style={{
-                  minWidth: "800px",
-                  overflowX: "auto"
-                }}>
 
-                  <div className='grid-flex-container'>
-                    <VehiclesTableUpdate
-                      vehicles={filteredVehicles}
-                      role={role}
-                      sortColumn={sortColumn}
-                      sortDirection={sortDirection}
-                      handleSort={handleSort}
-                      handleDetailsClick={handleDetailsClick}
-                      handlePaymentClick={handlePaymentClick}
-                      getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                      utcDateOnly={utcDateOnly}
-                    />
+              {showFilters && (
+
+                <div className="standardtitlebar800">
+                  <div className="button-grid">
+                    <button className="navbutton4"
+                      onClick={() => handleSort("owner")}>
+                      Name
+                    </button>
+                    <button className="navbutton4"
+                      onClick={() => handleSort("unit")}>
+                      Unit
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("ownertype")}>
+                      Type
+                    </button>
+                    <button className="navbutton4"
+                      onClick={() => handleSort("plate")}>
+                      Plate
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("enddate")}>
+                      Checkout
+                    </button>
+                    <button className="navbutton4 "
+                      onClick={() => handleSort("active")}>
+                      Active
+                    </button>
+                     <button className="navbutton4 "
+                      onClick={() => handleSort("handicapped")}>
+                      HC
+                    </button>
                   </div>
                 </div>
+              )}
+
+            </div>
+            {/* <div className="standardtitlebar2">
+              <span><b>Vehicle List</b></span>
+
+            </div> */}
+
+
+
+
+
+            {vehiclesError && (
+              <div className="displayerror">
+                <p><strong>Error:</strong> {vehiclesError}</p>
+
+
               </div>
+            )}
 
-            ) :
-
-              (
-
-                <div className='grid-flex-container'>
-
-                  <VehiclesGridPhone
-                    vehicles={filteredVehicles}
-                    role={role}
-
-                    handleDetailsClick={handleDetailsClick}
-                    handlePaymentClick={handlePaymentClick}
-                    getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
-                    utcDateOnly={utcDateOnly}
-                  />
-                </div>
-              )
-
-
-            }
-          </>
-        ) : (
-          <div className="noresultsfound">
-            <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>
-              {unitQuery && loggedInUser?.role === "admin" ? "No matching units found." : "No vehicles found."}
-            </p>
           </div>
+        </div>
 
-        )}
+        <div className="page-content">
+          {vehiclesLoading ? (
+            <div className="ajaxloading">
+              <p style={{ color: "#666" }}>Loading vehicles...</p>
+            </div>
+          ) : showVehiclesTable ? (
+            <VehiclesTableUpdate
+              vehicles={filteredVehicles}
+              role={role}
+              sortColumn={sortColumn}
+              sortDirection={sortDirection}
+              handleSort={handleSort}
+              handleDetailsClick={handleDetailsClick}
+              handlePaymentClick={handlePaymentClick}
+              getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+              utcDateOnly={utcDateOnly}
+              handleMakeInactive={handleMakeInactive}
+            />
+          ) : filteredVehicles.length > 0 ? (
+            <div className="grid-flex-container">
+              <VehiclesGridPhone
+                vehicles={filteredVehicles}
+                role={role}
+                handleDetailsClick={handleDetailsClick}
+                handlePaymentClick={handlePaymentClick}
+                getVehicleActiveStatusBoolean={getVehicleActiveStatusBoolean}
+                utcDateOnly={utcDateOnly}
+                handleMakeInactive={handleMakeInactive}
+              />
+            </div>
+          ) : (
+            <div className="noresultsfound">
+              <p style={{ color: "#666", fontWeight: "bold", textAlign: "center" }}>
+                {unitQuery && loggedInUser?.role === "admin" ? "No matching units found." : "No vehicles found."}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
+     {showViolations && (
+         <div className="violation-accordian-container">
+        <ViolationsAccordion hoaId={hoaId} />
+        </div>
+     )}
+
+
       <ModalAlert
         isOpen={modal.isOpen}
         type={modal.type}
