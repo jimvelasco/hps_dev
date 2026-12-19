@@ -25,6 +25,7 @@ export default function OnsiteVehicles() {
   const [vehicles, setVehicles] = useState([]);
   const [ownerVehicles, setOwnerVehicles] = useState([]);
   const [plateSearch, setPlateSearch] = useState("");
+  const isIPhone = /iPhone/i.test(navigator.userAgent);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState(null);
   const [isPlateVisible, setIsPlateVisible] = useState(true);
@@ -529,16 +530,28 @@ export default function OnsiteVehicles() {
         </div>
 
 
-         <div className="standardtitlebar380" style={{width:"300px"}}>
-        <label htmlFor="plate-search" style={{marginRight:"10px"}}>Filter</label>
-          <input
-            id="plate-search"
-            className="standardinput plate-search-input"
-            type="search"
-            value={plateSearch}
-            onChange={(event) => setPlateSearch(event.target.value)}
-            placeholder="Enter license plate"
-          />
+        <div className="standardtitlebar380 onsite-plate-search-bar">
+          <label htmlFor="plate-search">Filter</label>
+          <span className={isIPhone ? "onsite-plate-search-iphone" : undefined}>
+            <input
+              id="plate-search"
+              className="standardinput plate-search-input"
+              type="search"
+              value={plateSearch}
+              onChange={(event) => setPlateSearch(event.target.value)}
+              placeholder="Enter license plate"
+            />
+            {isIPhone && plateSearch && (
+              <button
+                type="button"
+                className="onsite-plate-search-clear"
+                aria-label="Clear plate search"
+                onClick={() => setPlateSearch("")}
+              >
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            )}
+          </span>
         </div>
         <div className="standardtitlebar320" style={{marginTop:"15px"}}>Onsite Vehicles</div>
 

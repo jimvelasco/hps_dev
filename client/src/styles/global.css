@@ -766,6 +766,42 @@ input.standardinput.plate-search-input {
   width: 200px;
 }
 
+.standardtitlebar380.onsite-plate-search-bar {
+  width: 300px;
+}
+
+.onsite-plate-search-bar label {
+  margin-right: 10px;
+}
+
+.onsite-plate-search-iphone {
+  display: inline-block;
+  position: relative;
+}
+
+.onsite-plate-search-iphone .plate-search-input {
+  min-height: 44px;
+  padding-right: 44px;
+}
+
+.onsite-plate-search-iphone .plate-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.onsite-plate-search-clear {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+}
+
 input.input-date {
   padding: 8px 12px;
   border-radius: 4px;
