@@ -782,6 +782,7 @@ input.standardinput.plate-search-input {
 .onsite-plate-search-iphone .plate-search-input {
   min-height: 44px;
   padding-right: 44px;
+  font-size: 16px;
 }
 
 .onsite-plate-search-iphone .plate-search-input::-webkit-search-cancel-button {
