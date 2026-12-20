@@ -118,7 +118,12 @@ const getAdminVehiclesByHoaId = async (req, res) => {
 const getAdminAllVehiclesByHoaId = async (req, res) => {
   try {
     const { hoaId } = req.params;
-    const { startDate, endDate } = req.query;
+    const { startDate, endDate, dateFilter = "start" } = req.query;
+
+    if (!["start", "end", "both"].includes(dateFilter)) {
+      return res.status(400).json({ message: "Date filter must be start, end, or both" });
+    }
+
     const isValidDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
@@ -129,14 +134,13 @@ const getAdminAllVehiclesByHoaId = async (req, res) => {
 
     const query = { hoaid: hoaId };
     if (startDate || endDate) {
-      query.startdate = {};
-      if (startDate) query.startdate.$gte = startDate;
-      if (endDate) query.startdate.$lte = endDate;
+      const dateRange = {};
+      if (startDate) dateRange.$gte = startDate;
+      if (endDate) dateRange.$lte = endDate;
+
+      if (dateFilter !== "end") query.startdate = dateRange;
+      if (dateFilter !== "start") query.enddate = dateRange;
     }
-
-
-
-    //console.log('getAdminAllVehiclesByHoaId query is ',query)
 
     const vehicles = await Vehicle.find(query);
     res.json(vehicles);
