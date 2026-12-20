@@ -226,6 +226,25 @@ h6 {
   /* border-left: 1px solid black */
 }
 
+.hps-violation-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.hps-violation-report-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 2fr 1fr;
+  margin-top: 10px;
+  min-width: 800px;
+}
+
+.hps-violation-report-grid-selectable {
+  grid-template-columns: 64px repeat(5, 1fr) 2fr 1fr;
+  min-width: 864px;
+}
+
 .standard-table-row {
   display: contents;
 }

@@ -1,4 +1,5 @@
 import Violation from "../models/Violation.js";
+import User from "../models/User.js";
 
 const getViolationsByHoaId = async (req, res) => {
   try {
@@ -73,10 +74,36 @@ const deleteViolation = async (req, res) => {
   }
 };
 
+const deleteViolations = async (req, res) => {
+  const { hoaId } = req.params;
+  const violationIds = req.body?.violationIds;
+
+  if (!Array.isArray(violationIds) || !violationIds.length ||
+      violationIds.some(id => typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id))) {
+    return res.status(400).json({ message: "Provide a non-empty list of valid violation IDs" });
+  }
+
+  try {
+    const userId = req.user?.userId;
+    if (req.user?.role !== "admin" || req.user.hoaId !== hoaId || !userId ||
+        !await User.exists({ _id: userId, hoaid: hoaId, role: "admin" })) {
+      return res.status(403).json({ message: "Only an admin for this HOA can delete violations" });
+    }
+
+    const ids = [...new Set(violationIds.map(id => id.toLowerCase()))];
+    const { deletedCount } = await Violation.deleteMany({ hoaid: hoaId, _id: { $in: ids } });
+    res.json({ deletedCount });
+  } catch (error) {
+    console.error("Failed to delete violations:", error.message);
+    res.status(500).json({ message: "Failed to delete violations" });
+  }
+};
+
 export {
   getViolationsByHoaId,
   getViolationById,
   createViolation,
   updateViolation,
-  deleteViolation
+  deleteViolation,
+  deleteViolations
 };
