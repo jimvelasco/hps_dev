@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import axios from "../../services/api";
 import { useHoa } from "../../context/HoaContext";
 import { useLoggedInUser } from "../../hooks/useLoggedInUser";
@@ -28,6 +30,9 @@ export default function HPSRecordReport() {
   const [endDate, setEndDate] = useState("");
   const [dateFilter, setDateFilter] = useState("start");
   const tableHeaderRef = useRef(null);
+  const [sortColumn, setSortColumn] = useState("sdate");
+  const [sortDirection, setSortDirection] = useState("asc");
+  
 
   const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
 
@@ -181,6 +186,31 @@ export default function HPSRecordReport() {
   if (hoaLoading || userLoading) {
     return <div style={{ padding: "20px" }}>Loading...</div>;
   }
+
+   const handleSort = (column) => {
+    let newDirection = "asc";
+    if (sortColumn === column && sortDirection === "asc") {
+      newDirection = "desc";
+    }
+    setSortColumn(column);
+    setSortDirection(newDirection);
+    const sorted = [...records].sort((a, b) => {
+      let valueA, valueB;
+      if (column === "sdate") {
+        valueA = (a.enddate || "").toLowerCase();
+        valueB = (b.enddate || "").toLowerCase();
+      } else if (column === "edate") {
+        valueA = (a.enddate || "").toLowerCase();
+        valueB = (b.enddate || "").toLowerCase();
+      } 
+      if (newDirection === "asc") {
+        return String(valueA).localeCompare(String(valueB));
+      } else {
+        return String(valueB).localeCompare(String(valueA));
+      }
+    });
+    setRecords(sorted);
+  };
 
   return (
     <div style={{
@@ -406,8 +436,37 @@ export default function HPSRecordReport() {
                         </button>
                         <div className="hps-usage-report-header" ref={tableHeaderRef}>
                           <div className="hps-usage-report-grid">
-                            <div className="standard-table-header">Start Date</div>
-                            <div className="standard-table-header">End Date</div>
+                            {/* <div className="standard-table-header">Start Date</div> */}
+
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("sdate")}>
+                            Start Date
+                            {sortColumn === "sdate" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
+
+                            {/* <div className="standard-table-header">End Date</div> */}
+
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("edate")}>
+                            End Date
+                            {sortColumn === "edate" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
+
+
                             <div className="standard-table-header">Days</div>
                             <div className="standard-table-header">Unit</div>
                             <div className="standard-table-header">Name</div>
