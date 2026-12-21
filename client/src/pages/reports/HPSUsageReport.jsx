@@ -202,6 +202,12 @@ export default function HPSRecordReport() {
       } else if (column === "edate") {
         valueA = (a.enddate || "").toLowerCase();
         valueB = (b.enddate || "").toLowerCase();
+      } else if (column === "unit") {
+        valueA = (a.unitnumber || "").toLowerCase();
+        valueB = (b.unitnumber || "").toLowerCase();
+      } else if (column === "type") {
+        valueA = (a.carownertype || "").toLowerCase();
+        valueB = (b.carownertype || "").toLowerCase();
       } 
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
@@ -468,9 +474,33 @@ export default function HPSRecordReport() {
 
 
                             <div className="standard-table-header">Days</div>
-                            <div className="standard-table-header">Unit</div>
+                            {/* <div className="standard-table-header">Unit</div> */}
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("unit")}>
+                            Unit
+                            {sortColumn === "unit" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
                             <div className="standard-table-header">Name</div>
-                            <div className="standard-table-header">Type</div>
+                            {/* <div className="standard-table-header">Type</div> */}
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("type")}>
+                            Type
+                            {sortColumn === "type" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>                            
                             <div className="standard-table-header">Plate</div>
                           </div>
                         </div>

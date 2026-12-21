@@ -228,6 +228,12 @@ export default function HPSViolationReport() {
       } else if (column === "date") {
         valueA = (a.violation_date || "").toLowerCase();
         valueB = (b.violation_date || "").toLowerCase();
+      }  else if (column === "type") {
+        valueA = (a.violation_type || "").toLowerCase();
+        valueB = (b.violation_type || "").toLowerCase();
+      }  else if (column === "reporter") {
+        valueA = (a.violation_reporter || "").toLowerCase();
+        valueB = (b.violation_reporter || "").toLowerCase();
       } 
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
@@ -402,11 +408,37 @@ export default function HPSViolationReport() {
                           )}
                         </div>
                           <div className="standard-table-header">Make Model</div>
-                         <div className="standard-table-header">Type</div>
+                         {/* <div className="standard-table-header">Type</div> */}
+
+                          <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("type")}>
+                          Type
+                          {sortColumn === "type" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
                         
                           <div className="standard-table-header">Location</div>
                            <div className="standard-table-header">Description</div>
-                         <div className="standard-table-header">Reporter</div>
+                         {/* <div className="standard-table-header">Reporter</div> */}
+                          <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("reporter")}>
+                          Reporter
+                          {sortColumn === "reporter" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
+
                         
           
                          {filteredRecords.map((record, index) => {
