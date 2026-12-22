@@ -93,11 +93,16 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
   };
 
   const accordionStyles = `
+   .accordion-container-wrapper{
+     border: 0px solid red;
+        max-height: 300px;
+       overflow-y: auto; 
+     
+    }
     .accordion-container {
       display: flex;
       flex-direction: column;
       gap: 5px;
-   
       width: 100%;
       font-size: 14px;
     }
@@ -156,6 +161,7 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease-out;
+     
     }
 
     .accordion-content.open {
@@ -217,6 +223,7 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
       <div style={{ textAlign: 'center', marginBottom: '10px' ,marginTop: '10px'}}>
         <button className="navbutton" onClick={handleShowNewViolation}>New Violation</button>
       </div>
+      <div className="accordion-container-wrapper">
       <div className="accordion-container">
         {violations.map((item, index) => (
           <div key={index} className="accordion-item">
@@ -238,6 +245,7 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
             </div>
           </div>
         ))}
+      </div>
       </div>
       <ViolationForm
         isOpen={violationFormDefaults !== null}
