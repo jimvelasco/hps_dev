@@ -95,7 +95,7 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
   const accordionStyles = `
    .accordion-container-wrapper{
      border: 0px solid red;
-        max-height: 300px;
+        max-height: 260px;
        overflow-y: auto; 
      
     }
