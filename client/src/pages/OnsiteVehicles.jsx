@@ -438,8 +438,8 @@ export default function OnsiteVehicles() {
 
 
     return (
-      <div className='onsite-grid-container-2'>
-         
+      // <div className='onsite-grid-container-2'>
+      <div className="grid-flex-container">
       {/* <div className="standardtitlebar380" style={{marginTop:"15px"}}>Onsite Vehicles</div> */}
         <div className="grid-flex-container">
           {!showTable && (
@@ -450,20 +450,20 @@ export default function OnsiteVehicles() {
           )}
         </div>
 
-        <div className="flex-container bg_lightgray" style={{
+        {/* <div className="flex-container bg_lightgray" style={{
           overflowY: 'auto',
           border: "0px solid yellow",
           maxWidth: maxwid
-        }}>
-          <div style={{ display: 'flex', width: "100%", justifyContent: "space-between" }}>
+        }}> */}
+          {/* <div style={{ display: 'flex', width: "100%", justifyContent: "space-between" }}>
             <div className="header-title" style={{ marginLeft: "10px" }}>Violations</div>
             <div onClick={handleShowGrid} className="close-button" >
               <FontAwesomeIcon
                 icon={faXmark}
               />
             </div>
-          </div>
-          <div style={{
+          </div> */}
+          {/* <div style={{
             maxHeight: '350px',
             width: '90%',
             overflowY: 'auto',
@@ -471,13 +471,26 @@ export default function OnsiteVehicles() {
             // backgroundColor: "#e0e0e0"
           }}>
             <ViolationsAccordion hoaId={hoaId} />
-          </div>
+          </div> */}
 
+        <div className="violation-accordian-container">
+          <div style={{ display: 'flex', width: "95%", justifyContent: "space-between" }}>
+            <div className="header-title" style={{ marginLeft: "10px" }}>Violations</div>
+            <div onClick={handleShowGrid} className="close-button" >
+              <FontAwesomeIcon
+                icon={faXmark}
+              />
+            </div>
+          </div>
+          <ViolationsAccordion hoaId={hoaId} initialPlate={plateSearch} />
         </div>
+
+        {/* </div> */}
       </div>
 
     )
   }
+
   const renderGridIsNotVisible = () => {
     return (
       

@@ -5,11 +5,11 @@ import { useLoggedInUser } from "../hooks/useLoggedInUser";
 import ViolationForm from "./ViolationForm";
 import ModalAlert from "./ModalAlert";
 
-export default function ViolationsAccordion({ hoaId }) {
+export default function ViolationsAccordion({ hoaId, initialPlate }) {
   const [expandedIndices, setExpandedIndices] = useState([]);
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [showViolationForm, setShowViolationForm] = useState(false);
+  const [violationFormDefaults, setViolationFormDefaults] = useState(null);
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const { setAppError } = useError();
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
@@ -73,11 +73,11 @@ export default function ViolationsAccordion({ hoaId }) {
   };
 
   const handleShowNewViolation = () => {
-    setShowViolationForm(true);
+    setViolationFormDefaults({ initialPlate });
   };
 
   const handleCloseViolationForm = () => {
-    setShowViolationForm(false);
+    setViolationFormDefaults(null);
   };
 
   const handleViolationSuccess = () => {
@@ -215,7 +215,7 @@ export default function ViolationsAccordion({ hoaId }) {
       )}
 
       <div style={{ textAlign: 'center', marginBottom: '10px' ,marginTop: '10px'}}>
-        <button className="navbutton" onClick={handleShowNewViolation}>New</button>
+        <button className="navbutton" onClick={handleShowNewViolation}>New Violation</button>
       </div>
       <div className="accordion-container">
         {violations.map((item, index) => (
@@ -240,8 +240,9 @@ export default function ViolationsAccordion({ hoaId }) {
         ))}
       </div>
       <ViolationForm
-        isOpen={showViolationForm}
+        isOpen={violationFormDefaults !== null}
         hoaId={hoaId}
+        initialPlate={violationFormDefaults?.initialPlate}
         onClose={handleCloseViolationForm}
         onSuccess={handleViolationSuccess}
       />
