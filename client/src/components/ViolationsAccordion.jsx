@@ -128,7 +128,24 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
       user-select: none;
       font-weight: 500;
       transition: background-color 0.2s;
-      min-height: 40px;
+      min-height: 30px;
+    
+    }
+      .accordion-header-2 {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0px;
+      // background-color: #1976d2;
+     // background-color: #ffc107;
+     background-color: #1976d2;
+     
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      transition: background-color 0.2s;
+      min-height: 30px;
     
     }
     .header-title {
@@ -227,7 +244,9 @@ export default function ViolationsAccordion({ hoaId, initialPlate }) {
       <div className="accordion-container">
         {violations.map((item, index) => (
           <div key={index} className="accordion-item">
-            <div className="accordion-header btn-secondary" onClick={() => toggleItem(index)} >
+            {/* <div className="btnxs btn-secondary" style={{width:"100%"}} onClick={() => toggleItem(index)} > */}
+                          <div className="accordion-header btn-secondary" onClick={() => toggleItem(index)} >
+
               <div>{item.title}</div>
             </div>
             <div className={`accordion-content ${expandedIndices.includes(index) ? "open" : ""}`}>
