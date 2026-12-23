@@ -841,6 +841,9 @@ export default function VehicleDetails() {
 
       // message when trying to add third vehicle from form
       if (oktoaddobj.msgType === 2) {
+        if (createdfrom === 'rentervehicles') {
+          maxactiveallowed = stateUnit.parking_allowed_renter
+        }
         msg = (<>You are not allowed to have more<br />parking than allowed<br />  {maxactiveallowed} <br />
           If issues, adjust your registrations or <br /> contact HOA Management. <br />{phonetocall}</>);
       }
