@@ -1131,7 +1131,6 @@ useEffect(() => {
       </div>
      {showViolations && (
         <div className="violation-accordian-container">
-          <div style={{ display: 'flex', width: "90%", justifyContent: "space-between" }}>
           <div className="header-title" style={{ marginLeft: "10px" }}>Violations</div>
           <div onClick={handleShowViolations} className="close-button" >
             <FontAwesomeIcon
@@ -1139,6 +1138,7 @@ useEffect(() => {
             />
           </div>
           </div>
+          <ViolationsAccordion hoaId={hoaId} initialPlate={plateSearch} />
         </div>
      )}
 
