@@ -223,8 +223,8 @@ export default function RentersLogin() {
     let backgroundImage = '';
     if (hoa) {
         backgroundImage = getAWSResource(hoa, 'BI');
-        console.log('hoa.config_params.daypass_enabled',hoa.config_params?.daypass_enabled)
-         console.log('hoa.config_params',hoa.config_params)
+     //   console.log('hoa.config_params.daypass_enabled',hoa.config_params?.daypass_enabled)
+     //    console.log('hoa.config_params',hoa.config_params)
     }
 
     return (
