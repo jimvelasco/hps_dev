@@ -5,11 +5,11 @@ import { useLoggedInUser } from "../hooks/useLoggedInUser";
 import ViolationForm from "./ViolationForm";
 import ModalAlert from "./ModalAlert";
 
-export default function ViolationsAccordion({ hoaId }) {
+export default function ViolationsAccordion({ hoaId, initialPlate }) {
   const [expandedIndices, setExpandedIndices] = useState([]);
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [showViolationForm, setShowViolationForm] = useState(false);
+  const [violationFormDefaults, setViolationFormDefaults] = useState(null);
   const [modal, setModal] = useState({ isOpen: false, type: "alert", title: "", message: "", onConfirm: null, onCancel: null });
   const { setAppError } = useError();
   const { user: loggedInUser, loading: userLoading, clearLoggedInUser } = useLoggedInUser();
@@ -73,11 +73,11 @@ export default function ViolationsAccordion({ hoaId }) {
   };
 
   const handleShowNewViolation = () => {
-    setShowViolationForm(true);
+    setViolationFormDefaults({ initialPlate });
   };
 
   const handleCloseViolationForm = () => {
-    setShowViolationForm(false);
+    setViolationFormDefaults(null);
   };
 
   const handleViolationSuccess = () => {
@@ -93,11 +93,16 @@ export default function ViolationsAccordion({ hoaId }) {
   };
 
   const accordionStyles = `
+   .accordion-container-wrapper{
+     border: 0px solid red;
+        max-height: 260px;
+       overflow-y: auto; 
+     
+    }
     .accordion-container {
       display: flex;
       flex-direction: column;
       gap: 5px;
-   
       width: 100%;
       font-size: 14px;
     }
@@ -123,7 +128,24 @@ export default function ViolationsAccordion({ hoaId }) {
       user-select: none;
       font-weight: 500;
       transition: background-color 0.2s;
-      min-height: 40px;
+      min-height: 30px;
+    
+    }
+      .accordion-header-2 {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0px;
+      // background-color: #1976d2;
+     // background-color: #ffc107;
+     background-color: #1976d2;
+     
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      transition: background-color 0.2s;
+      min-height: 30px;
     
     }
     .header-title {
@@ -156,6 +178,7 @@ export default function ViolationsAccordion({ hoaId }) {
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease-out;
+     
     }
 
     .accordion-content.open {
@@ -215,12 +238,15 @@ export default function ViolationsAccordion({ hoaId }) {
       )}
 
       <div style={{ textAlign: 'center', marginBottom: '10px' ,marginTop: '10px'}}>
-        <button className="navbutton" onClick={handleShowNewViolation}>New</button>
+        <button className="navbutton" onClick={handleShowNewViolation}>New Violation</button>
       </div>
+      <div className="accordion-container-wrapper">
       <div className="accordion-container">
         {violations.map((item, index) => (
           <div key={index} className="accordion-item">
-            <div className="accordion-header btn-secondary" onClick={() => toggleItem(index)} >
+            {/* <div className="btnxs btn-secondary" style={{width:"100%"}} onClick={() => toggleItem(index)} > */}
+                          <div className="accordion-header btn-secondary" onClick={() => toggleItem(index)} >
+
               <div>{item.title}</div>
             </div>
             <div className={`accordion-content ${expandedIndices.includes(index) ? "open" : ""}`}>
@@ -239,9 +265,11 @@ export default function ViolationsAccordion({ hoaId }) {
           </div>
         ))}
       </div>
+      </div>
       <ViolationForm
-        isOpen={showViolationForm}
+        isOpen={violationFormDefaults !== null}
         hoaId={hoaId}
+        initialPlate={violationFormDefaults?.initialPlate}
         onClose={handleCloseViolationForm}
         onSuccess={handleViolationSuccess}
       />

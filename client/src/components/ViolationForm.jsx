@@ -11,7 +11,7 @@ const getCurrentDateTime = () => {
   };
 };
 
-export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
+export default function ViolationForm({ isOpen, hoaId, initialPlate, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     violation_plate: "",
     violation_state: "",
@@ -44,15 +44,20 @@ export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
 
   useEffect(() => {
     if (isOpen) {
-      setFormData(prev => ({ ...prev, ...getCurrentDateTime() }));
+      setFormData(prev => ({
+        ...prev,
+        ...getCurrentDateTime(),
+        violation_plate: initialPlate?.toUpperCase() ?? prev.violation_plate
+      }));
     }
-  }, [isOpen]);
+  }, [isOpen, initialPlate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    const shouldUppercase = name === "violation_plate" || name === "violation_state";
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: shouldUppercase ? value.toUpperCase() : value
     }));
   };
 
@@ -192,7 +197,7 @@ export default function ViolationForm({ isOpen, hoaId, onClose, onSuccess }) {
       <style>{formStyles}</style>
       <div className="violation-form-container">
         <div className="violation-form-content">
-          <h2 style={{ marginTop: 0, color: "#333" }}>New Violation</h2>
+          <h3 style={{ marginTop: 0, color: "#333",marginBottom:"10px" }}>New Violation</h3>
 
           <form onSubmit={handleSubmit}>
             <div className="violation-form-row">

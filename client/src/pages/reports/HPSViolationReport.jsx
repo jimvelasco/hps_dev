@@ -4,6 +4,7 @@ import axios from "../../services/api";
 import { useHoa } from "../../context/HoaContext";
 import { useLoggedInUser } from "../../hooks/useLoggedInUser";
 import DashboardNavbar from "../../components/DashboardNavbar";
+import ModalAlert from "../../components/ModalAlert";
 import { getAWSResource } from "../../utils/awsHelper";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
@@ -24,16 +25,15 @@ export default function HPSViolationReport() {
    const [sortColumn, setSortColumn] = useState("date");
   const [sortDirection, setSortDirection] = useState("asc");
 
-  const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [pendingDeleteIds, setPendingDeleteIds] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState(null);
+  const canDelete = loggedInUser?.role === "admin" && loggedInUser.hoaid === hoaId;
+  const deleteControlsLocked = isDeleting || pendingDeleteIds !== null;
+  const pendingDeleteCount = pendingDeleteIds?.length ?? 0;
 
-    const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
-
-  useEffect(() => {
-    if (loggedInUser && loggedInUser.role !== 'admin') {
-      setUnitFilter(loggedInUser.unitnumber || "");
-    }
-  }, [loggedInUser]);
+  const formatLocalDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
   useEffect(() => {
     const sdate = new Date();
@@ -43,11 +43,16 @@ export default function HPSViolationReport() {
     setStartDate(formatLocalDate(sdate));
     setEndDate(formatLocalDate(edate));
     setRecords([]);
+    setSelectedIds(new Set());
+    setPendingDeleteIds(null);
+    setDeleteFeedback(null);
     setHasSubmitted(false);
     setError(null);
   }, [hoaId]);
 
   const fetchRecords = async () => {
+    setSelectedIds(new Set());
+    setDeleteFeedback(null);
     if (startDate && endDate && startDate > endDate) {
       setError("Start Date must be on or before End Date.");
       setHasSubmitted(false);
@@ -73,6 +78,40 @@ export default function HPSViolationReport() {
     }
   };
 
+
+  const toggleSelection = (id) => {
+    setSelectedIds(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!canDelete || isDeleting || !pendingDeleteIds?.length) return;
+
+    const idsToDelete = new Set(pendingDeleteIds);
+    setPendingDeleteIds(null);
+    setIsDeleting(true);
+    setDeleteFeedback(null);
+
+    try {
+      const { data: { deletedCount } } = await axios.delete(`/violations/${encodeURIComponent(hoaId)}/bulk`, {
+        data: { violationIds: [...idsToDelete] }
+      });
+      setRecords(current => current.filter(record => !idsToDelete.has(record._id)));
+      setSelectedIds(new Set());
+      setDeleteFeedback({ message: `Deleted ${deletedCount} violation ${deletedCount === 1 ? "record" : "records"}.` });
+    } catch (err) {
+      setDeleteFeedback({
+        isError: true,
+        message: err.response?.data?.message || "Failed to delete the selected violations. Please try again."
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const calculateDays = (start, end) => {
     if (!start || !end) return "N/A";
@@ -189,6 +228,12 @@ export default function HPSViolationReport() {
       } else if (column === "date") {
         valueA = (a.violation_date || "").toLowerCase();
         valueB = (b.violation_date || "").toLowerCase();
+      }  else if (column === "type") {
+        valueA = (a.violation_type || "").toLowerCase();
+        valueB = (b.violation_type || "").toLowerCase();
+      }  else if (column === "reporter") {
+        valueA = (a.violation_reporter || "").toLowerCase();
+        valueB = (b.violation_reporter || "").toLowerCase();
       } 
       if (newDirection === "asc") {
         return String(valueA).localeCompare(String(valueB));
@@ -248,8 +293,9 @@ export default function HPSViolationReport() {
                     setStartDate(e.target.value);
                     setHasSubmitted(false);
                     setError(null);
+                    setDeleteFeedback(null);
                   }}
-                  disabled={loading}
+                  disabled={loading || deleteControlsLocked}
                   className="standardinput"
                   style={{
                     padding: "8px",
@@ -266,8 +312,9 @@ export default function HPSViolationReport() {
                     setEndDate(e.target.value);
                     setHasSubmitted(false);
                     setError(null);
+                    setDeleteFeedback(null);
                   }}
-                  disabled={loading}
+                  disabled={loading || deleteControlsLocked}
                   className="standardinput"
                   style={{
                     padding: "8px",
@@ -282,7 +329,7 @@ export default function HPSViolationReport() {
                <button
                   type="button"
                   onClick={fetchRecords}
-                  disabled={loading}
+                  disabled={loading || deleteControlsLocked}
                   className="btns btn-primary"
                 >
                   Submit
@@ -290,6 +337,15 @@ export default function HPSViolationReport() {
             </div>
            
           </div>
+
+           {deleteFeedback && (
+             <p
+               className={deleteFeedback.isError ? "displayerror" : undefined}
+               role={deleteFeedback.isError ? "alert" : "status"}
+             >
+               {deleteFeedback.message}
+             </p>
+           )}
 
            {loading ? (
                       <p>Loading records...</p>
@@ -302,17 +358,23 @@ export default function HPSViolationReport() {
                     ) : (
                       <div style={{ overflowX: "auto", maxWidth: "100%" }}>
                         <div style={{marginTop:"20px"}}>Count: {filteredRecords.length}</div>
-                        <button type="button" className="btns btn-primary" onClick={handleDownloadCsv} style={{marginTop:"10px"}}>
-                          Download CSV
-                        </button>
-                      <div style={{ 
-                        display: "grid", 
-                        gridTemplateColumns: " 1fr 1fr 1fr 1fr 1fr 2fr 1fr",
-                        gap: "0px",
-                        marginTop: "10px" ,
-                        minWidth: "800px",
-                        overflowX: "auto"
-                      }}>
+                        <div className="hps-violation-report-actions">
+                          <button type="button" className="btns btn-primary" onClick={handleDownloadCsv} disabled={deleteControlsLocked}>
+                            Download CSV
+                          </button>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              className="btns btn-danger"
+                              disabled={selectedIds.size === 0 || deleteControlsLocked}
+                              onClick={() => setPendingDeleteIds([...selectedIds])}
+                            >
+                              {isDeleting ? "Deleting..." : "Delete"}
+                            </button>
+                          )}
+                        </div>
+                      <div className={`hps-violation-report-grid${canDelete ? " hps-violation-report-grid-selectable" : ""}`}>
+                        {canDelete && <div className="standard-table-header">Select</div>}
 
  
                          {/* <div className="standard-table-header">Date</div> */}
@@ -346,11 +408,37 @@ export default function HPSViolationReport() {
                           )}
                         </div>
                           <div className="standard-table-header">Make Model</div>
-                         <div className="standard-table-header">Type</div>
+                         {/* <div className="standard-table-header">Type</div> */}
+
+                          <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("type")}>
+                          Type
+                          {sortColumn === "type" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
                         
                           <div className="standard-table-header">Location</div>
                            <div className="standard-table-header">Description</div>
-                         <div className="standard-table-header">Reporter</div>
+                         {/* <div className="standard-table-header">Reporter</div> */}
+                          <div className="standard-table-header" style={{
+                          textDecoration: "underline",
+                          cursor: "pointer"
+                        }} onClick={() => handleSort("reporter")}>
+                          Reporter
+                          {sortColumn === "reporter" && (
+                            <FontAwesomeIcon
+                              icon={faArrowUp}
+                              style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                            />
+                          )}
+                        </div>
+
                         
           
                          {filteredRecords.map((record, index) => {
@@ -358,6 +446,17 @@ export default function HPSViolationReport() {
           
                            return (
                              <React.Fragment key={record._id || index}>
+                               {canDelete && (
+                                 <div className="standard-table-cell">
+                                   <input
+                                     type="checkbox"
+                                     aria-label={`Select violation for ${record.violation_plate} on ${record.violation_date} at ${record.violation_time}`}
+                                     checked={selectedIds.has(record._id)}
+                                     disabled={deleteControlsLocked || !record._id}
+                                     onChange={() => toggleSelection(record._id)}
+                                   />
+                                 </div>
+                               )}
                                <div className="standard-table-cell" > {record.violation_date}&nbsp;{record.violation_time}</div>
                                <div className="standard-table-cell" >{record.violation_plate}&nbsp;{record.violation_state}</div>
                                <div className="standard-table-cell" >{record.violation_make}&nbsp;{record.violation_model}</div>
@@ -376,6 +475,16 @@ export default function HPSViolationReport() {
 
         </div>
       </div>
+
+      <ModalAlert
+        isOpen={canDelete && pendingDeleteCount > 0}
+        type="delete"
+        title="Delete Selected Violations?"
+        message={`You are about to permanently delete ${pendingDeleteCount} violation ${pendingDeleteCount === 1 ? "record" : "records"}. This cannot be undone.`}
+        confirmText="Delete"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setPendingDeleteIds(null)}
+      />
     </div>
   )
 }

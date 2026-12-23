@@ -1,10 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import axios from "../../services/api";
 import { useHoa } from "../../context/HoaContext";
 import { useLoggedInUser } from "../../hooks/useLoggedInUser";
 import DashboardNavbar from "../../components/DashboardNavbar";
 import { getAWSResource } from "../../utils/awsHelper";
+
+const dateFilterOptions = [
+  { value: "start", label: "Vehicle start dates are between the form dates" },
+  { value: "end", label: "Vehicle end dates are between form dates" },
+  { value: "both", label: "Vehicle start date and end date are between form dates" }
+];
 
 export default function HPSRecordReport() {
   const { hoaId } = useParams();
@@ -20,6 +28,11 @@ export default function HPSRecordReport() {
   const [deleteDate, setDeleteDate] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [dateFilter, setDateFilter] = useState("start");
+  const tableHeaderRef = useRef(null);
+  const [sortColumn, setSortColumn] = useState("sdate");
+  const [sortDirection, setSortDirection] = useState("asc");
+  
 
   const vehicleOwnerTypeAry = hoa?.parking_types_array ?? [];
 
@@ -39,6 +52,7 @@ export default function HPSRecordReport() {
     edate.setDate(edate.getDate() + 0);
     setStartDate(formatLocalDate(sdate));
     setEndDate(formatLocalDate(edate));
+    setDateFilter("start");
     setRecords([]);
     setHasSubmitted(false);
     setError(null);
@@ -56,7 +70,7 @@ export default function HPSRecordReport() {
     setHasSubmitted(true);
     try {
       const response = await axios.get(`/vehicles/adminallvehicles/${hoaId}`, {
-        params: { startDate: startDate || undefined, endDate: endDate || undefined }
+        params: { startDate: startDate || undefined, endDate: endDate || undefined, dateFilter }
       });
       const sortedRecords = [...response.data].sort((a, b) =>
         (a.startdate ?? "").localeCompare(b.startdate ?? "")
@@ -172,6 +186,37 @@ export default function HPSRecordReport() {
   if (hoaLoading || userLoading) {
     return <div style={{ padding: "20px" }}>Loading...</div>;
   }
+
+   const handleSort = (column) => {
+    let newDirection = "asc";
+    if (sortColumn === column && sortDirection === "asc") {
+      newDirection = "desc";
+    }
+    setSortColumn(column);
+    setSortDirection(newDirection);
+    const sorted = [...records].sort((a, b) => {
+      let valueA, valueB;
+      if (column === "sdate") {
+        valueA = (a.enddate || "").toLowerCase();
+        valueB = (b.enddate || "").toLowerCase();
+      } else if (column === "edate") {
+        valueA = (a.enddate || "").toLowerCase();
+        valueB = (b.enddate || "").toLowerCase();
+      } else if (column === "unit") {
+        valueA = (a.unitnumber || "").toLowerCase();
+        valueB = (b.unitnumber || "").toLowerCase();
+      } else if (column === "type") {
+        valueA = (a.carownertype || "").toLowerCase();
+        valueB = (b.carownertype || "").toLowerCase();
+      } 
+      if (newDirection === "asc") {
+        return String(valueA).localeCompare(String(valueB));
+      } else {
+        return String(valueB).localeCompare(String(valueA));
+      }
+    });
+    setRecords(sorted);
+  };
 
   return (
     <div style={{
@@ -301,7 +346,26 @@ export default function HPSRecordReport() {
                     border: "1px solid #ccc"
                   }}
                 />
+              {/* <fieldset className="hps-usage-date-filter" aria-label="Vehicle date filter" disabled={loading}>
+                {dateFilterOptions.map(({ value, label }) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="dateFilter"
+                      value={value}
+                      checked={dateFilter === value}
+                      onChange={(e) => {
+                        setDateFilter(e.target.value);
+                        setHasSubmitted(false);
+                        setError(null);
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset> */}
             </div>
+
              <div>
               <input
                   type="date"
@@ -334,6 +398,33 @@ export default function HPSRecordReport() {
             </div>
            
           </div>
+           <div className="generic-grid-fr " style={{marginTop:"10px"}}>
+            <div>&nbsp;</div>
+            <div>&nbsp;</div>
+            
+              {/* <fieldset className="hps-usage-date-filter" aria-label="Vehicle date filter" disabled={loading}> */}
+                {dateFilterOptions.map(({ value, label }) => (
+                  <div>
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="dateFilter"
+                      value={value}
+                      checked={dateFilter === value}
+                      onChange={(e) => {
+                        setDateFilter(e.target.value);
+                        setHasSubmitted(false);
+                        setError(null);
+                      }}
+                    />
+                    {label}
+                  </label>
+                  </div>
+                ))}
+              {/* </fieldset> */}
+                         </div>
+
+
 
            {loading ? (
                       <p>Loading records...</p>
@@ -344,27 +435,84 @@ export default function HPSRecordReport() {
                     ) : filteredRecords.length === 0 ? (
                       <p>No records found.</p>
                     ) : (
-                      <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+                      <div>
                         <div style={{marginTop:"20px"}}>Count: {filteredRecords.length}</div>
                         <button type="button" className="btns btn-primary" onClick={handleDownloadCsv} style={{marginTop:"10px"}}>
                           Download CSV
                         </button>
-                      <div style={{ 
-                        display: "grid", 
-                        gridTemplateColumns: " 1fr 1fr 1fr 1fr 1fr 1fr 1fr",
-                        gap: "0px",
-                        marginTop: "10px" ,
-                        minWidth: "800px",
-                        overflowX: "auto"
-                      }}>
-                         <div className="standard-table-header">Start Date</div>
-                         <div className="standard-table-header">End Date</div>
-                          <div className="standard-table-header">Days</div>
-                         <div className="standard-table-header">Unit</div>
-                        
-                          <div className="standard-table-header">Name</div>
-                           <div className="standard-table-header">Type</div>
-                         <div className="standard-table-header">Plate</div>
+                        <div className="hps-usage-report-header" ref={tableHeaderRef}>
+                          <div className="hps-usage-report-grid">
+                            {/* <div className="standard-table-header">Start Date</div> */}
+
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("sdate")}>
+                            Start Date
+                            {sortColumn === "sdate" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
+
+                            {/* <div className="standard-table-header">End Date</div> */}
+
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("edate")}>
+                            End Date
+                            {sortColumn === "edate" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
+
+
+                            <div className="standard-table-header">Days</div>
+                            {/* <div className="standard-table-header">Unit</div> */}
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("unit")}>
+                            Unit
+                            {sortColumn === "unit" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>
+                            <div className="standard-table-header">Name</div>
+                            {/* <div className="standard-table-header">Type</div> */}
+                          <div className="standard-table-header" style={{
+                            textDecoration: "underline",
+                            cursor: "pointer"
+                          }} onClick={() => handleSort("type")}>
+                            Type
+                            {sortColumn === "type" && (
+                              <FontAwesomeIcon
+                                icon={faArrowUp}
+                                style={{ transform: sortDirection === "desc" ? "rotate(180deg)" : "none" }}
+                              />
+                            )}
+                          </div>                            
+                            <div className="standard-table-header">Plate</div>
+                          </div>
+                        </div>
+                        <div
+                          className="hps-usage-report-rows"
+                          onScroll={(event) => {
+                            if (tableHeaderRef.current) {
+                              tableHeaderRef.current.scrollLeft = event.currentTarget.scrollLeft;
+                            }
+                          }}
+                        >
+                          <div className="hps-usage-report-grid">
                         
           
                          {filteredRecords.map((record, index) => {
@@ -404,10 +552,9 @@ export default function HPSRecordReport() {
                              </React.Fragment>
                            );
                          })}
+                          </div>
+                        </div>
                       </div>
-          
-                      </div>
-                       
                     )}
 
         </div>

@@ -25,10 +25,14 @@ export default function RentersLogin() {
     useEffect(() => {
         localStorage.removeItem("token");
         // console.log("RentersLogin component mounted");
-        if (hoa && hoa.use_demo_mode) {
+        if (hoa && hoa.use_demo_mode === 1) {
             setSelectedUnit('889');
             setPin('8891');
+            // console.log('hoa.config_params',hoa.config_params);
 
+        }
+        if (hoa && hoa.config_params.daypass_enabled === 0) {
+          // setOtherType('renter');
         }
 
     }, []);
@@ -87,6 +91,7 @@ export default function RentersLogin() {
             //   console.log('unit numbers array all',unitNumbersAll);
             setUnitsAFR(unitNumbersAFR);
             setUnits(unitNumbersAll);
+            
         } catch (err) {
             // console.error("Error fetching units:", err);
             setAppError("Failed to load unit numbers");
@@ -223,6 +228,8 @@ export default function RentersLogin() {
     let backgroundImage = '';
     if (hoa) {
         backgroundImage = getAWSResource(hoa, 'BI');
+     //   console.log('hoa.config_params.daypass_enabled',hoa.config_params?.daypass_enabled)
+     //    console.log('hoa.config_params',hoa.config_params)
     }
 
     return (
@@ -268,7 +275,7 @@ export default function RentersLogin() {
                             >
                                 <option value="">-- Select type --</option>
                                 <option value="renter">Short Term Renter</option>
-                                <option value="dayuseonly">Day Pass</option>
+                                {hoa?.config_params?.daypass_enabled === 1 && (<option value="dayuseonly">Day Pass</option>)}
 
                             </select>
                         </div>
