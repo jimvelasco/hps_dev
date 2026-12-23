@@ -270,7 +270,7 @@ export default function RentersLogin() {
                             >
                                 <option value="">-- Select type --</option>
                                 <option value="renter">Short Term Renter</option>
-                                {hoa && hoa.config_params?.daypass_enabled === 1 && (<option value="dayuseonly">Day Pass</option>)}
+                                {hoa?.config_params?.daypass_enabled === 1 && (<option value="dayuseonly">Day Pass</option>)}
 
                             </select>
                         </div>
