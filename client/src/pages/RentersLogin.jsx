@@ -25,10 +25,14 @@ export default function RentersLogin() {
     useEffect(() => {
         localStorage.removeItem("token");
         // console.log("RentersLogin component mounted");
-        if (hoa && hoa.use_demo_mode) {
+        if (hoa && hoa.use_demo_mode === 1) {
             setSelectedUnit('889');
             setPin('8891');
+            // console.log('hoa.config_params',hoa.config_params);
 
+        }
+        if (hoa && hoa.config_params.daypass_enabled === 0) {
+          // setOtherType('renter');
         }
 
     }, []);
@@ -87,6 +91,7 @@ export default function RentersLogin() {
             //   console.log('unit numbers array all',unitNumbersAll);
             setUnitsAFR(unitNumbersAFR);
             setUnits(unitNumbersAll);
+            
         } catch (err) {
             // console.error("Error fetching units:", err);
             setAppError("Failed to load unit numbers");
