@@ -1139,7 +1139,6 @@ useEffect(() => {
             />
           </div>
           </div>
-          <ViolationsAccordion hoaId={hoaId} />
         </div>
      )}
 
