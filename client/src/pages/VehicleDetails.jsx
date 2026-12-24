@@ -807,7 +807,7 @@ export default function VehicleDetails() {
         isOpen: true,
         type: "alert",
         title: "Validation Error",
-        message: <>Checkin date cannot be <br /> later that today {formatLocalDate(new Date())}</>,
+        message: <>Checkin date cannot be <br /> later that today <br />{formatLocalDate(new Date())}</>,
         confirmText: "OK",
         onConfirm: () => {
           setModal(prev => ({ ...prev, isOpen: false }))
@@ -815,6 +815,26 @@ export default function VehicleDetails() {
       });
       return;
     }
+
+
+    const tomorrowdate = new Date();
+    tomorrowdate.setDate(tomorrowdate.getDate() + 1);
+    const tomorrow = formatLocalDate(tomorrowdate);
+  // console.log('tomorrow',tomorrow);
+    if (formData.enddate < tomorrow && createdfrom === 'rentervehicles') {
+      setModal({
+        isOpen: true,
+        type: "alert",
+        title: "Validation Error",
+        message: <>Checkout date must be  <br /> greater that today <br /> {formatLocalDate(new Date())}</>,
+        confirmText: "OK",
+        onConfirm: () => {
+          setModal(prev => ({ ...prev, isOpen: false }))
+        }
+      });
+      return;
+    }
+
 
 
 

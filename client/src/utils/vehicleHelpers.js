@@ -248,7 +248,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
   let msgType = 0;
   let robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 0 };
-  let freeparkinglimit = unit.renter_free_parking;
+ 
  // console.log('free parking for unit is', freeparkinglimit);
 
 
@@ -264,9 +264,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
     
 
-     if (veh_grp_ary.rentervehs.count >= freeparkinglimit) {
-      irpflag = 0; // would be 1 if payment implemeted
-     }
+    //  if (veh_grp_ary.rentervehs.count >= freeparkinglimit) {
+    //   irpflag = 0; // would be 1 if payment implemeted
+    //  }
    
     let parkingLimitInventory = Number(unit.inventory_allowed_owner);
 
@@ -617,8 +617,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 
   if (createdfrom === 'rentervehicles') {
- 
-// JJVFIX should use renter?
+
+   
+
+// JJVFIX should use renter for maxdayuse?  no daypasses are for owners only
   maxactiveallowed = unit.parking_allowed_renter 
   maxdayuse = unit.daypasses_allowed_owner
 
@@ -679,8 +681,21 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         }
 
         else {
-          console.log('got to here renter added')
-          console.log('')
+          //irpflag = 1;
+           let freeparkinglimit = unit.renter_free_parking;
+          if (veh_grp_ary.rentervehs.count - enddateIsTodayCount >= freeparkinglimit) {
+            console.log('RENTER ADDED we would be setting the pay flag to 1')
+          // irpflag = 1; // would be 1 if payment implemeted
+          }
+
+          // console.log('')
+          // console.log('veh_grp_ary.rentervehs.count', veh_grp_ary.rentervehs.count)
+          // console.log('enddateIsTodayCount', enddateIsTodayCount)
+          // console.log('freeparkinglimit', freeparkinglimit)
+          // console.log('irpflag', irpflag)
+           console.log('got to here renter added')
+          // console.log('')
+
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: null, msgType: 0 };
           return robj;
         }
