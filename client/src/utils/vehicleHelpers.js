@@ -327,11 +327,17 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           }
         }
 
+        //  if (formvehicle.carownertype === 'tenant' ) { 
+        //   console.log('fail 2a');
+        //   robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 17 };  // cannot have a an active tenant template
+        //   return robj;
+        // }
+
       
 
-        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count) >= parkingLimitInventory) { // active or not
+        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.tenantvehsany.count) >= tenantTemplatesAllowed) { // active or not
           console.log('fail 2');
-          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 14 };  // owner may have only x tenant templates
+          robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 16 };  // owner may have only x tenant templates
           return robj;
         }
         if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nontenantvehs.count) >= maxactiveallowed) { // family friends owner etc ,no renters or daypass
