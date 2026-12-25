@@ -774,7 +774,7 @@ const minPincodeLength =
                 </div>
 
 
-                {/* <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px" }}>
                   <label className="input-label" style={{ marginBottom: "5px", fontWeight: "normal" }}>Day Passes Allowed</label>
                   <input
                     type="number"
@@ -784,7 +784,7 @@ const minPincodeLength =
                     onChange={handleInputChange}
                     disabled={!isAdminView}
                   />
-                </div> */}
+                </div>
 
 
 
