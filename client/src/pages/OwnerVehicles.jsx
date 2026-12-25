@@ -889,7 +889,8 @@ useEffect(() => {
         <div className="button-grid">
 
           <button className="navbutton4"
-            onClick={() => handleCreateClick('standard')}>
+            onClick={() => handleCreateClick('standard')}
+             disabled={disableAddButton}>
             <FontAwesomeIcon
               icon={faPlus}
             />  Add Vehicle
