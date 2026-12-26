@@ -308,14 +308,6 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 /* OWNER VEHICLES   date_span_today               */
 /************************************************ */
       if (dates_span_today) {
-              //  console.log('dates DO span today');
-       
-       
-
-        const tenantvehiclebump = (formvehicle.carownertype === 'tenant') ? 1 : 0;
-        const nontenantvehiclebump = (formvehicle.carownertype !== 'tenant') ? 1 : 0;
-
-       
 
         if (formdayusecnt === 1) {  //means we passed in a dayuseonly form
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse ) {
@@ -332,6 +324,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
         //   robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 17 };  // cannot have a an active tenant template
         //   return robj;
         // }
+
+         if (formvehicle.carownertype === 'tenant' ) { 
+           maxactiveallowed = unit.parking_allowed_tenant;
+         }
 
       
 
@@ -431,6 +427,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           robj = { oktoadd: true, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 0};
           return robj;
        }
+         if (theCurrentVehicle.carownertype === 'tenant' ) { 
+           maxactiveallowed = unit.parking_allowed_tenant;
+         }
+       
      
 
       //  console.log('IS ACTIVE AND DATES SPAN TODAY')
@@ -529,6 +529,10 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       }
     //  console.log('WE ARE HERE EXISTING VEHICLE')
      // console.log('(!is_vehicle_active && dates_span_today  AVEH GRP ARY',veh_grp_ary,'maxactiveallowed',maxactiveallowed);
+
+      if (theCurrentVehicle.carownertype === 'tenant') {
+        maxactiveallowed = unit.parking_allowed_tenant;
+      }
 
 
         if (veh_grp_ary.tenantvehs.count > 0  && theCurrentVehicle.carownertype !== 'tenant') {
