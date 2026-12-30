@@ -820,8 +820,8 @@ export default function VehicleDetails() {
     const tomorrowdate = new Date();
     tomorrowdate.setDate(tomorrowdate.getDate() + 1);
     const tomorrow = formatLocalDate(tomorrowdate);
-  // console.log('tomorrow',tomorrow);
-    if (formData.enddate < tomorrow && createdfrom === 'rentervehicles' && stateUnit.day_use_only !== 1) {
+  // console.log('tomorrow pincodeaction',tomorrow,pincodeAction);
+    if (formData.enddate < tomorrow && createdfrom === 'rentervehicles' && stateUnit.day_use_only !== 1 && pincodeAction !== 'dayuseonly') {
       setModal({
         isOpen: true,
         type: "alert",
