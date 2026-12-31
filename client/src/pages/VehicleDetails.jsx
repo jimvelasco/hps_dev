@@ -820,7 +820,7 @@ export default function VehicleDetails() {
     const tomorrowdate = new Date();
     tomorrowdate.setDate(tomorrowdate.getDate() + 1);
     const tomorrow = formatLocalDate(tomorrowdate);
-  // console.log('tomorrow pincodeaction',tomorrow,pincodeAction);
+   console.log('tomorrow pincodeaction',tomorrow,pincodeAction);
     if (formData.enddate < tomorrow && createdfrom === 'rentervehicles' && stateUnit.day_use_only !== 1 && pincodeAction !== 'dayuseonly') {
       setModal({
         isOpen: true,
@@ -865,6 +865,14 @@ export default function VehicleDetails() {
           maxactiveallowed = stateUnit.parking_allowed_renter
         }
         msg = (<>You are not allowed to have more<br />parking than allowed<br />  {maxactiveallowed} <br />
+          If issues, adjust your registrations or <br /> contact HOA Management. <br />{phonetocall}</>);
+      }
+      if (oktoaddobj.msgType === 22) {
+        let maxactiveallowed_dp = 0;
+        if (createdfrom === 'rentervehicles') {
+          maxactiveallowed_dp = stateUnit.daypasses_allowed_owner;
+        }
+        msg = (<>You are not allowed to have more<br />parking than allowed<br />  {maxactiveallowed_dp} <br />
           If issues, adjust your registrations or <br /> contact HOA Management. <br />{phonetocall}</>);
       }
       // owner vehicles tried to add a daypass record when one already exists
