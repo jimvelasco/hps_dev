@@ -632,6 +632,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
 // JJVFIX should use renter for maxdayuse?  no daypasses are for owners only
   maxactiveallowed = unit.parking_allowed_renter 
+  if (unit.day_use_only === 1) {
+    maxactiveallowed = 1; // JJVFIX unit.daypasses_allowed_owner;
+  }
   maxdayuse = unit.daypasses_allowed_owner
 
     if (!vehicleId) {
@@ -756,6 +759,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
       if (alltypesary.includes(theCurrentVehicle.carownertype)) {
         if (veh_grp_ary.tenantvehs.count > 0) {
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 8 };  // tenant in unit
+          console.log('fail rv 1')
           return robj;
         }
       }
@@ -764,12 +768,16 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 
       if (veh_grp_ary.dayusemultivehs.count >= daypassesallowed) {
        robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 3 };  // day pass limit reached
-          return robj;
+          console.log('fail rv 2')
+       return robj;
     }
-
-
+//console.log('allActiveVehiclesCount',allActiveVehiclesCount)
+//console.log('maxactiveallowed',maxactiveallowed)
+//console.log('veh_grp_ary.dayusemultivehs.count',veh_grp_ary.dayusemultivehs.count)
       if (allActiveVehiclesCount >= maxactiveallowed + veh_grp_ary.dayusemultivehs.count) {
-        robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 2 };  // max allowed reached
+        robj = { oktoadd: false, rpflag: irpflag, currentVehicle: theCurrentVehicle, msgType: 22 };  // max allowed reached
+        console.log('fail rv 3')
+
         return robj;
       }
       else {
