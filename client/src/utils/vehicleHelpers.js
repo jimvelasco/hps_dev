@@ -351,7 +351,8 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 16 };  // owner may have only x tenant templates
           return robj;
         }
-        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nontenantvehs.count) >= maxactiveallowed) { // family friends owner etc ,no renters or daypass
+       // if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nontenantvehs.count) >= maxactiveallowed) { // family friends owner etc ,no renters or daypass
+        if (formvehicle.carownertype === 'tenant' && (veh_grp_ary.nontenantvehs.count) > 0) { // family friends owner etc ,no renters or daypass
           console.log('fail 22');
           robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };  // owner in unit
           return robj;
@@ -679,7 +680,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 /********************************************************* */
       if (dates_span_today) {
         console.log('HERE maxactiveallowed dstoday before dayuseonly_vehicle',maxactiveallowed);
-        if (dayuseonly_vehicle) {  //means we passed in a dayuseonly form
+        if (dayuseonly_vehicle) {  //means we passed in a dayuseonly form. maxactiveallowed has no meaning here
           //console.log('HERE maxactiveallowed',maxactiveallowed);
           if (veh_grp_ary.dayusemultivehs.count >= maxdayuse) {
             robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 3 };  // day pass limit reached
@@ -706,7 +707,7 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
              robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };  // owner in unit
              return robj;
           } 
-        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount - enddateIsTodayCountOwner;
+        let left = veh_grp_ary.allactivevehs.count - enddateIsTodayCount - enddateIsTodayCountOwner;  // enddateIsTodayCount is renter value
         let right = (maxactiveallowed + veh_grp_ary.dayusemultivehs.count );
          console.log('710 left',left,'right',right)
 
@@ -754,8 +755,9 @@ export const okToAddUnitVehicle = (formvehicle, vehiclearray, ownerOfUnit, vehic
 /* RENTER VEHICLES  is_vehicle_active && dates_span_today  JJVFIX */
 /********************************************************* */
     if (is_vehicle_active && dates_span_today) {
+      let overx = 0;
 
-       if (veh_grp_ary.ownervehs.count - enddateIsTodayCountOwner >  ( overlapbump ) ) {
+       if (veh_grp_ary.ownervehs.count - enddateIsTodayCountOwner >  ( overx ) ) {
             console.log('RV fail 672')
              robj = { oktoadd: false, rpflag: irpflag, currentVehicle: null, msgType: 11 };  // owner in unit
              return robj;
